@@ -58,3 +58,32 @@ float calculate_vertical_distance(sfml_t *sfml, float ray_angle)
     }
     return (FLT_MAX);
 }
+
+// float calculate_vertical_distance(sfml_t *sfml, float ray_angle)
+// {
+//     float xintercept = 0;
+//     float yintercept = 0;
+//     float xstep = 0;
+//     float ystep = 0;
+//     float next_x = 0;
+//     float next_y = 0;
+//     float check_x = 0;
+//     float check_y = 0;
+//     float distance;
+
+//     init_vertical_intercepts_and_steps(sfml, ray_angle, &xintercept,
+//         &yintercept, &xstep, &ystep);
+//     next_x = xintercept;
+//     next_y = yintercept;
+//     while (is_within_bounds(next_x, next_y)) {
+//         adjust_for_ray_direction(ray_angle, next_x, &check_x);
+//         check_y = next_y;
+//         distance = check_for_wall_hit(sfml, check_x, check_y,
+//         next_x, next_y);
+//         if (distance >= 0)
+//             return (distance);
+//         next_x += xstep;
+//         next_y += ystep;
+//     }
+//     return (FLT_MAX);
+// }
