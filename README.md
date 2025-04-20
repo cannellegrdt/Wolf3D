@@ -11,8 +11,8 @@ General:
 
 - [x] The window must be closed using events.
 - [x] The windows must have differents modes:
--       Window mode
--       Full - screen mode
+- Window mode
+- Full - screen mode
 - [x] The game manages inputs from the mouse click and keyboard.
 - [ ] The game contains animated sprites rendered thanks to sprite sheets.
 - [ ] Animations in your program are frame rate independent.
@@ -43,11 +43,11 @@ User interface:
 
 - [ ] Interface (HUD) displaying essential information such as health, ammunition, etc. . .
 - [ ] The main menu must contain:
--       A " start the game " button
--       Setting buttons such as :
--       Volume options for sound and music .
--       Window resolution options .
--       A " leave the game " button
+- A " start the game " button
+- Setting buttons such as :
+- Volume options for sound and music .
+- Window resolution options .
+- A " leave the game " button
 
 ### SHOULD
 
