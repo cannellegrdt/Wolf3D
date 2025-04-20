@@ -34,7 +34,7 @@ void events(sfml_t *sfml)
     }
 }
 
-static void move_player(sfml_t *sfml, float speed, float angle)
+void move_player(sfml_t *sfml, float speed, float angle)
 {
     float new_x = sfml->game->player->x + cos(angle) * speed;
     float new_y = sfml->game->player->y + sin(angle) * speed;
@@ -43,29 +43,4 @@ static void move_player(sfml_t *sfml, float speed, float angle)
         sfml->game->player->x = new_x;
     if (!will_collide_with_wall(sfml, sfml->game->player->x, new_y))
         sfml->game->player->y = new_y;
-}
-
-void update_player(sfml_t *sfml)
-{
-    float current_speed = MOVEMENT_SPEED;
-
-    if (sfKeyboard_isKeyPressed(sfKeyLShift) ||
-        sfKeyboard_isKeyPressed(sfKeyRShift))
-        current_speed = SPRINT_SPEED;
-    if (sfKeyboard_isKeyPressed(sfKeyLeft)) {
-        sfml->game->player->angle -= ROTATION_SPEED;
-        sfml->game->player->angle = normalize_angle(sfml->game->player->angle);
-    }
-    if (sfKeyboard_isKeyPressed(sfKeyRight)) {
-        sfml->game->player->angle += ROTATION_SPEED;
-        sfml->game->player->angle = normalize_angle(sfml->game->player->angle);
-    }
-    if (sfKeyboard_isKeyPressed(sfKeyUp))
-        move_player(sfml, current_speed, sfml->game->player->angle);
-    if (sfKeyboard_isKeyPressed(sfKeyDown))
-        move_player(sfml, current_speed, sfml->game->player->angle - PI);
-    if (sfKeyboard_isKeyPressed(sfKeyQ))
-        move_player(sfml, current_speed, sfml->game->player->angle - PI / 2);
-    if (sfKeyboard_isKeyPressed(sfKeyD))
-        move_player(sfml, current_speed, sfml->game->player->angle + PI / 2);
 }

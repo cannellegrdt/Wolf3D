@@ -10,5 +10,6 @@
 void init_music(sfml_t *sfml)
 {
     sfml->music = sfMusic_createFromFile(music("E1M1"));
+    sfMusic_setLoop(sfml->music, 1);
     sfMusic_play(sfml->music);
 }

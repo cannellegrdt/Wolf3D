@@ -2,38 +2,10 @@
 ** EPITECH PROJECT, 2025
 ** wolf3d
 ** File description:
-** render.c
+** render_walls.c
 */
 
 #include "wolf3d.h"
-
-void render_ceiling(sfml_t *sfml)
-{
-    sfRectangleShape* ceiling = sfRectangleShape_create();
-
-    sfRectangleShape_setSize(ceiling,
-        (sfVector2f){WINDOW_WIDTH, WINDOW_HEIGHT / 2});
-    sfRectangleShape_setPosition(ceiling,
-        (sfVector2f){0, 0});
-    sfRectangleShape_setFillColor(ceiling,
-        sfColor_fromRGB(50, 50, 50));
-    sfRenderWindow_drawRectangleShape(sfml->window, ceiling, NULL);
-    sfRectangleShape_destroy(ceiling);
-}
-
-void render_floor(sfml_t *sfml)
-{
-    sfRectangleShape* floor = sfRectangleShape_create();
-
-    sfRectangleShape_setSize(floor,
-        (sfVector2f){WINDOW_WIDTH, WINDOW_HEIGHT / 2});
-    sfRectangleShape_setPosition(floor,
-        (sfVector2f){0, WINDOW_HEIGHT / 2});
-    sfRectangleShape_setFillColor(floor,
-        sfColor_fromRGB(60, 40, 30));
-    sfRenderWindow_drawRectangleShape(sfml->window, floor, NULL);
-    sfRectangleShape_destroy(floor);
-}
 
 void render_wall_columns(sfml_t *sfml)
 {

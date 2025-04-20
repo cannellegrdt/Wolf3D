@@ -14,7 +14,8 @@ void init_cameras(sfml_t *sfml)
     sfView_setSize(sfml->game->cameras->camGame,
         (sfVector2f){WINDOW_WIDTH, WINDOW_HEIGHT});
     sfView_setCenter(sfml->game->cameras->camGame,
-        (sfVector2f){WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2});
+        (sfVector2f){WINDOW_WIDTH / 2,
+            (WINDOW_HEIGHT / 2) + PLAYER_HEIGHT});
     sfml->game->cameras->camHUD = sfView_create();
     sfView_setSize(sfml->game->cameras->camHUD,
         (sfVector2f){WINDOW_WIDTH, WINDOW_HEIGHT});

@@ -29,15 +29,17 @@
     #define TILE_SIZE 64
     #define MAP_WIDTH 8
     #define MAP_HEIGHT 8
-    #define FOV (PI / 3)
+    #define PLAYER_HEIGHT 70
+    #define FOV (PI / 2)
     #define NUM_RAYS 500
 
-    #define WINDOW_WIDTH 800
-    #define WINDOW_HEIGHT 600
+    #define WINDOW_WIDTH 1920
+    #define WINDOW_HEIGHT 1080
 
-    #define ROTATION_SPEED 0.02f
+    #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 0.9f
     #define MOVEMENT_SPEED 0.5f
+    #define MOUSE_SENSITIVITY 0.0025f
 
     #define MAX_PATH 32
     #define IMAGE_EXT ".png"
@@ -128,6 +130,7 @@ void free_music(sfml_t *sfml);
 void init_player(sfml_t *sfml);
 void free_player(sfml_t *sfml);
 void update_player(sfml_t *sfml);
+void move_player(sfml_t *sfml, float speed, float angle);
 
 /// MAP ///
 void init_map(sfml_t *sfml);
@@ -143,6 +146,8 @@ void cast_all_rays(sfml_t *sfml);
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
 float normalize_angle(float angle);
 float distance_between_points(float x1, float y1, float x2, float y2);
+void render_ceiling(sfml_t *sfml);
+void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
 
 /// TOOLS ///
