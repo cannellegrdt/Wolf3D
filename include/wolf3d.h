@@ -44,6 +44,15 @@
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
+typedef struct ray_data_s {
+    float xintercept;
+    float yintercept;
+    float xstep;
+    float ystep;
+    float next_x;
+    float next_y;
+} ray_data_t;
+
 typedef struct player_s {
     float x;
     float y;

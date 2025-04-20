@@ -202,7 +202,8 @@ void cast_ray(sfml_t *sfml, float ray_angle, int ray_id)
 //         *ystep = -*ystep;
 // }
 
-// static void init_vertical_intercepts_and_steps(sfml_t *sfml, float ray_angle,
+// static void init_vertical_intercepts_and_steps(sfml_t *sfml,
+//   float ray_angle,
 //     float *xintercept, float *yintercept, float *xstep, float *ystep)
 // {
 //     *xintercept = get_vertical_x_intercept(sfml, ray_angle);
