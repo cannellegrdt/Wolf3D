@@ -9,7 +9,7 @@
 
 void init_cameras(sfml_t *sfml)
 {
-    sfml->game->cameras = malloc(sizeof(cameras_t));
+    sfml->game->cameras = salloc(sizeof(cameras_t));
     sfml->game->cameras->camGame = sfView_create();
     sfView_setSize(sfml->game->cameras->camGame,
         (sfVector2f){WINDOW_WIDTH, WINDOW_HEIGHT});

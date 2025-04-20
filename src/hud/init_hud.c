@@ -51,7 +51,7 @@ void init_doom_guy(sfml_t *sfml)
 
 void init_hud(sfml_t *sfml)
 {
-    sfml->game->hud = malloc(sizeof(hud_t));
+    sfml->game->hud = salloc(sizeof(hud_t));
     init_stbar(sfml);
     init_doom_guy(sfml);
 }

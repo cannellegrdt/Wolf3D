@@ -10,7 +10,7 @@
 void init_sfml(sfml_t *sfml)
 {
     srand(time(NULL));
-    sfml->game = malloc(sizeof(game_t));
+    sfml->game = salloc(sizeof(game_t));
     init_clock(sfml);
     init_window(sfml);
     init_cameras(sfml);
