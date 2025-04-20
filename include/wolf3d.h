@@ -26,15 +26,14 @@
 
     #define PI 3.14159265358979323846
 
+    #define WINDOW_WIDTH 1280
+    #define WINDOW_HEIGHT 720
+
     #define TILE_SIZE 64
     #define MAP_WIDTH 8
     #define MAP_HEIGHT 8
-    #define PLAYER_HEIGHT 70
     #define FOV (PI / 2)
     #define NUM_RAYS 500
-
-    #define WINDOW_WIDTH 1920
-    #define WINDOW_HEIGHT 1080
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 0.9f
@@ -87,6 +86,15 @@ typedef struct sfml_s {
     sfClock *clock;
     game_t *game;
 } sfml_t;
+
+/// CODING STYLE ///
+typedef struct {
+    int index;
+    float strip_width;
+    float height;
+    float top_pixel;
+} wall_strip_params_t;
+/// CODING STYLE ///
 
 /// PATHS ///
 char *image(char const *img);
