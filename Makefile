@@ -28,4 +28,8 @@ fclean: clean
 
 re: fclean all
 
+coding-style:	fclean
+	clear
+	mango
+
 .PHONY: all clean fclean re

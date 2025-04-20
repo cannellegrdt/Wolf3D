@@ -163,4 +163,5 @@ void *salloc(size_t size);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);
 float distance_between_points(float x1, float y1, float x2, float y2);
+
 #endif
