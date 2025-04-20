@@ -1,0 +1,7 @@
+*.o
+*.a
+*.lib
+*.out
+
+/wolf3d
+/.vscode
