@@ -7,10 +7,14 @@
 
 #include "wolf3d.h"
 
-int main(void)
+int main(int ac, char **av)
 {
     sfml_t sfml = {0};
 
+    if (ac != 1) {
+        fprintf(stderr, "Usage: %s\n", av[0]);
+        return ERROR;
+    }
     init_sfml(&sfml);
     while (sfRenderWindow_isOpen(sfml.window)) {
         while (sfRenderWindow_pollEvent(sfml.window, &sfml.event))
@@ -21,5 +25,5 @@ int main(void)
         sfRenderWindow_display(sfml.window);
     }
     free_sfml(&sfml);
-    return 0;
+    return NOERROR;
 }

@@ -44,6 +44,12 @@
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
+    #define ERROR 84
+    #define NOERROR 0
+
+    #define MYFALSE 0
+    #define MYTRUE 1
+
 typedef struct ray_data_s {
     float xintercept;
     float yintercept;

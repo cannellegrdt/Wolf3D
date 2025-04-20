@@ -13,6 +13,6 @@ int is_wall(sfml_t *sfml, float x, float y)
     int map_y = (int)(y / TILE_SIZE);
 
     if (map_x < 0 || map_x >= MAP_WIDTH || map_y < 0 || map_y >= MAP_HEIGHT)
-        return 1;
+        return MYTRUE;
     return sfml->game->map[map_y][map_x];
 }

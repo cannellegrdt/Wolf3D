@@ -15,13 +15,13 @@ static int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
 
     if (new_x < padding || new_x >= MAP_WIDTH * TILE_SIZE - padding ||
         new_y < padding || new_y >= MAP_HEIGHT * TILE_SIZE - padding) {
-        return 1;
+        return MYTRUE;
     }
     map_x = (int)(new_x / TILE_SIZE);
     map_y = (int)(new_y / TILE_SIZE);
     if (sfml->game->map[map_y][map_x] != 0)
-        return 1;
-    return 0;
+        return MYTRUE;
+    return NOERROR;
 }
 
 void events(sfml_t *sfml)

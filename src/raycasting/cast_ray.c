@@ -38,9 +38,9 @@ static int check_wall_hit(sfml_t *sfml, float check_x, float check_y,
             sfml->game->rays[ray_id].wall_hit_content =
                 sfml->game->map[map_y][map_x];
         sfml->game->rays[ray_id].was_hit_vertical = 0;
-        return (1);
+        return (MYTRUE);
     }
-    return (0);
+    return (NOERROR);
 }
 
 static void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
