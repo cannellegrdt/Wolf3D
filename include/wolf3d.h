@@ -158,6 +158,22 @@ void render_ceiling(sfml_t *sfml);
 void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
 
+float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
+void get_horizontal_steps(float ray_angle, float *xstep, float *ystep);
+float get_horizontal_x_intercept(sfml_t *sfml, float ray_angle,
+    float yintercept);
+float get_horizontal_y_intercept(sfml_t *sfml, float ray_angle);
+float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
+
+float calculate_vertical_distance(sfml_t *sfml, float ray_angle);
+void get_vertical_steps(float ray_angle, float *xstep, float *ystep);
+float get_vertical_y_intercept(sfml_t *sfml, float ray_angle,
+    float xintercept);
+float get_vertical_x_intercept(sfml_t *sfml, float ray_angle);
+void adjust_for_ray_direction(float ray_angle, float next_x,
+    float *check_x);
+int is_within_bounds(float next_x, float next_y);
+
 /// TOOLS ///
 void *salloc(size_t size);
 void cat(char *dest, const char *src);
