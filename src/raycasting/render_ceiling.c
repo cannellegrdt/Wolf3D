@@ -36,7 +36,7 @@ void render_ceiling(sfml_t *sfml)
     sfRectangleShape_setSize(ceiling,
         (sfVector2f){window_size.x, window_size.y / 2});
     sfRectangleShape_setFillColor(ceiling,
-        sfColor_fromRGB(100, 100, 100));
+        sfColor_fromRGB(51, 26, 15));
     sfRectangleShape_setPosition(ceiling,
         (sfVector2f){0, 0});
     sfRenderWindow_drawRectangleShape(sfml->window, ceiling, NULL);

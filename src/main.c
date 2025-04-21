@@ -13,7 +13,7 @@ int main(int ac, char **av)
 
     if (ac != 1) {
         fprintf(stderr, "Usage: %s\n", av[0]);
-        return ERROR;
+        return 84;
     }
     init_sfml(&sfml);
     while (sfRenderWindow_isOpen(sfml.window)) {
@@ -25,5 +25,5 @@ int main(int ac, char **av)
         sfRenderWindow_display(sfml.window);
     }
     free_sfml(&sfml);
-    return NOERROR;
+    return 0;
 }
