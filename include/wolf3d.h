@@ -33,7 +33,7 @@
     #define MAP_WIDTH 8
     #define MAP_HEIGHT 8
     #define FOV (PI / 2)
-    #define NUM_RAYS 500
+    #define NUM_RAYS 600
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 0.9f
@@ -91,7 +91,7 @@ typedef struct game_s {
     hud_t *hud;
     player_t *player;
     int map[MAP_HEIGHT][MAP_WIDTH];
-    ray_t rays[NUM_RAYS];
+    ray_t *rays;
 } game_t;
 
 typedef struct sfml_s {
@@ -109,6 +109,20 @@ typedef struct {
     float height;
     float top_pixel;
 } wall_strip_params_t;
+
+typedef struct collision_check_s {
+    float check_x;
+    float check_y;
+    float next_x;
+    float next_y;
+} collision_check_t;
+
+typedef struct wall_hit_data_s {
+    float ray_angle;
+    int ray_id;
+    float horz_dist;
+    float vert_dist;
+} wall_hit_data_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -128,6 +142,11 @@ void free_sfml(sfml_t *sfml);
 /// WINDOW ///
 void init_window(sfml_t *sfml);
 void free_window(sfml_t *sfml);
+
+/// GAME ///
+void init_game(sfml_t *sfml);
+void free_game(sfml_t *sfml);
+void init_rays(ray_t *ray);
 
 /// CAMERS ///
 void init_cameras(sfml_t *sfml);
@@ -157,42 +176,44 @@ void move_player(sfml_t *sfml, float speed, float angle);
 
 /// MAP ///
 void init_map(sfml_t *sfml);
-int is_wall(sfml_t *sfml, float x, float y);
 void draw_floor_and_ceiling(sfml_t *sfml);
 
 /// RAY CASTING ///
-int is_ray_facing_down(float angle);
-int is_ray_facing_right(float angle);
-int is_ray_facing_up(float angle);
-int is_ray_facing_left(float angle);
 void cast_all_rays(sfml_t *sfml);
-void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
-float normalize_angle(float angle);
-float distance_between_points(float x1, float y1, float x2, float y2);
+void adjust_for_ray_direction(float ray_angle, float next_coord,
+    float *check_coord, int is_x_axis);
 void render_ceiling(sfml_t *sfml);
 void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
 
+// Horizontal ray functions
 float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
-void get_horizontal_steps(float ray_angle, float *xstep, float *ystep);
-float get_horizontal_x_intercept(sfml_t *sfml, float ray_angle,
-    float yintercept);
-float get_horizontal_y_intercept(sfml_t *sfml, float ray_angle);
-float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
+void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
+    int ray_id);
 
+// Vertical ray functions
 float calculate_vertical_distance(sfml_t *sfml, float ray_angle);
-void get_vertical_steps(float ray_angle, float *xstep, float *ystep);
-float get_vertical_y_intercept(sfml_t *sfml, float ray_angle,
-    float xintercept);
-float get_vertical_x_intercept(sfml_t *sfml, float ray_angle);
-void adjust_for_ray_direction(float ray_angle, float next_x,
-    float *check_x);
+void calculate_wall_hit_from_vertical(sfml_t *sfml, float ray_angle,
+    int ray_id);
+
+// Main ray functions
+void calculate_wall_hit(sfml_t *sfml, float ray_angle, int ray_id);
+void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
+
+// Utilities
+int is_wall(sfml_t *sfml, float x, float y);
 int is_within_bounds(float next_x, float next_y);
+int is_ray_facing_up(float angle);
+int is_ray_facing_down(float angle);
+int is_ray_facing_left(float angle);
+int is_ray_facing_right(float angle);
+void init_next_coordinates(float xintercept, float yintercept,
+    float *next_x, float *next_y);
+float calculate_actual_distance(float x1, float y1, float x2, float y2);
+int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 
 /// TOOLS ///
 void *salloc(size_t size);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);
-float distance_between_points(float x1, float y1, float x2, float y2);
-
 #endif

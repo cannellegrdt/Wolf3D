@@ -13,8 +13,10 @@ void *salloc(size_t size)
 
     if (size <= 0 || size > INT32_MAX)
         return NULL;
-    do {
+    for (int i = 0; i < 5; i++) {
         ptr = malloc(size);
-    } while (ptr == NULL);
+        if (ptr != NULL)
+            break;
+    }
     return ptr;
 }
