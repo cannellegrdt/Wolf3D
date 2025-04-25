@@ -41,9 +41,16 @@ static void draw_mini_map_player(sfml_t *sfml)
 static void update_mini_map_camera(sfml_t *sfml)
 {
     player_t *player = sfml->game->player;
-    sfView *view = sfml->game->cameras->camHUD;
+    sfView *view = sfml->game->cameras->camGame;
 
     sfView_setCenter(view, (sfVector2f){player->x, player->y});
+}
+
+static void draw_mini_map_text(sfml_t *sfml)
+{
+    mini_map_t *mini_map = sfml->game->mini_map;
+
+    sfRenderWindow_drawText(sfml->window, mini_map->title, NULL);
 }
 
 void render_mini_map(sfml_t *sfml)
@@ -55,5 +62,6 @@ void render_mini_map(sfml_t *sfml)
         mini_map->background, NULL);
     draw_mini_map_walls(sfml);
     draw_mini_map_player(sfml);
-    sfRenderWindow_drawText(sfml->window, mini_map->title, NULL);
+    sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
+    draw_mini_map_text(sfml);
 }

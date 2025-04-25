@@ -13,13 +13,15 @@ void toggle_mini_map(sfml_t *sfml)
 
     if (sfml->game->substate == NORMAL) {
         sfml->game->substate = MINI_MAP;
-        sfView_setSize(sfml->game->cameras->camHUD,
+        sfView_setSize(sfml->game->cameras->camGame,
             (sfVector2f){window_size.x, window_size.y});
     } else {
         sfml->game->substate = NORMAL;
-        sfView_setCenter(sfml->game->cameras->camHUD,
-            (sfVector2f){window_size.x / 2, window_size.y / 2});
-        sfView_setSize(sfml->game->cameras->camHUD,
+        sfView_setSize(sfml->game->cameras->camGame,
             (sfVector2f){window_size.x, window_size.y});
+        sfView_setCenter(sfml->game->cameras->camGame,
+            (sfVector2f){window_size.x / 2,
+                (window_size.y / 2) +
+                sfSprite_getScale(sfml->game->hud->stbar).y + PLAYER_HEIGHT});
     }
 }

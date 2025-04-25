@@ -24,7 +24,7 @@ void draw(sfml_t *sfml)
             draw_hud(sfml);
             break;
         case MINI_MAP:
-            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
+            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
             render_mini_map(sfml);
             break;
         default:

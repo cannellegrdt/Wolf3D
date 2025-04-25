@@ -47,14 +47,11 @@ static void init_mini_map_player(mini_map_t *mini_map)
 
 static void init_mini_map_text(sfml_t *sfml, mini_map_t *mini_map)
 {
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-
     mini_map->title = sfText_create();
     sfText_setString(mini_map->title, "MINI MAP");
     sfText_setFont(mini_map->title, sfml->fonts->eternal_ui);
-    sfText_setCharacterSize(mini_map->title, 24);
-    sfText_setPosition(mini_map->title,
-        (sfVector2f){-(window_size.x) / 2 + 10, -(window_size.y) / 2 + 10});
+    sfText_setCharacterSize(mini_map->title, 32);
+    sfText_setPosition(mini_map->title, (sfVector2f){10, 0});
 }
 
 void init_mini_map(sfml_t *sfml)
