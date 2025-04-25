@@ -46,6 +46,7 @@ void render_wall_columns(sfml_t *sfml)
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     float strip_width = (float)window_size.x / NUM_RAYS;
     wall_strip_params_t params;
+    float bob_offset = sfml->game->player->bob_offset;
 
     for (int i = 0; i < NUM_RAYS; i++) {
         if (sfml->game->rays[i].distance == FLT_MAX)
@@ -54,7 +55,8 @@ void render_wall_columns(sfml_t *sfml)
         params.strip_width = strip_width;
         params.height = calculate_projected_wall_height(
             calculate_perpendicular_distance(sfml->game, i), window_size.y);
-        params.top_pixel = (window_size.y / 2) - (params.height / 2);
+        params.top_pixel = (window_size.y / 2) - (params.height / 2) +
+            bob_offset;
         render_wall_strip(sfml, params);
     }
 }

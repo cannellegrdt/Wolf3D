@@ -7,6 +7,28 @@
 
 #include "wolf3d.h"
 
+static void apply_momentum(sfml_t *sfml, float dt_factor)
+{
+    player_t *player = sfml->game->player;
+    float new_x = player->x + player->momentum_x * dt_factor;
+    float new_y = player->y + player->momentum_y * dt_factor;
+
+    if (!will_collide_with_wall(sfml, new_x, player->y))
+        player->x = new_x;
+    else
+        player->momentum_x = 0;
+    if (!will_collide_with_wall(sfml, player->x, new_y))
+        player->y = new_y;
+    else
+        player->momentum_y = 0;
+    player->momentum_x *= powf(FRICTION, dt_factor);
+    player->momentum_y *= powf(FRICTION, dt_factor);
+    if (fabsf(player->momentum_x) < MOMENTUM_THRESHOLD)
+        player->momentum_x = 0;
+    if (fabsf(player->momentum_y) < MOMENTUM_THRESHOLD)
+        player->momentum_y = 0;
+}
+
 static int keyboard_movement(void)
 {
     if (sfKeyboard_isKeyPressed(sfKeyZ)
@@ -25,17 +47,19 @@ static void handle_mouse_movement(sfml_t *sfml)
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     int center_x = window_size.x / 2;
     int center_y = window_size.y / 2;
-    float rotation;
     float movement;
 
     if (mouse_pos.x != center_x) {
-        rotation = (mouse_pos.x - center_x) * MOUSE_SENSITIVITY;
-        sfml->game->player->angle += rotation;
+        sfml->game->player->angle += (mouse_pos.x - center_x) *
+            MOUSE_SENSITIVITY;
         sfml->game->player->angle = normalize_angle(sfml->game->player->angle);
     }
     if (mouse_pos.y != center_y && !keyboard_movement()) {
         movement = (center_y - mouse_pos.y) * MOUSE_SENSITIVITY * 10;
-        move_player(sfml, movement, sfml->game->player->angle);
+        sfml->game->player->momentum_x += cos(sfml->game->player->angle)
+            * movement;
+        sfml->game->player->momentum_y += sin(sfml->game->player->angle)
+            * movement;
     }
     sfMouse_setPositionRenderWindow((sfVector2i){center_x, center_y},
         sfml->window);
@@ -54,30 +78,17 @@ static void update_player_rotation(sfml_t *sfml)
     handle_mouse_movement(sfml);
 }
 
-static void update_player_movement(sfml_t *sfml)
-{
-    float current_speed = MOVEMENT_SPEED;
-
-    if (sfKeyboard_isKeyPressed(sfKeyLShift) ||
-        sfKeyboard_isKeyPressed(sfKeyRShift))
-        current_speed = SPRINT_SPEED;
-    if (sfKeyboard_isKeyPressed(sfKeyUp) || sfKeyboard_isKeyPressed(sfKeyZ))
-        move_player(sfml, current_speed, sfml->game->player->angle);
-    if (sfKeyboard_isKeyPressed(sfKeyDown) || sfKeyboard_isKeyPressed(sfKeyS))
-        move_player(sfml, current_speed, sfml->game->player->angle - PI);
-    if (sfKeyboard_isKeyPressed(sfKeyQ))
-        move_player(sfml, current_speed, sfml->game->player->angle - PI / 2);
-    if (sfKeyboard_isKeyPressed(sfKeyD))
-        move_player(sfml, current_speed, sfml->game->player->angle + PI / 2);
-}
-
 void update_player(sfml_t *sfml)
 {
-    float dt = sfTime_asMilliseconds(sfClock_getElapsedTime(sfml->clock));
+    sfTime elapsed = sfClock_getElapsedTime(sfml->clock);
+    float dt = sfTime_asSeconds(elapsed);
+    float dt_factor = dt * 60.0f;
 
-    if (dt > 5) {
-        update_player_rotation(sfml);
-        update_player_movement(sfml);
-    }
+    if (dt > 0.1f)
+        dt = 0.1f;
+    update_player_rotation(sfml);
+    update_player_movement(sfml, dt_factor);
+    apply_momentum(sfml, dt_factor);
+    update_camera_bob(sfml, dt_factor);
     restart_clock(sfml);
 }

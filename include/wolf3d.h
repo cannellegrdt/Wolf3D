@@ -33,18 +33,24 @@
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
     #define FOV (PI / 2)
-    #define NUM_RAYS 400
+    #define NUM_RAYS 600
     #define PLAYER_HEIGHT 30
+
+    #define ROTATION_SPEED 0.0125f
+    #define SPRINT_SPEED 7.125f
+    #define MOVEMENT_SPEED 0.625f
+    #define MOUSE_SENSITIVITY 0.0025f
+
+    #define ACCELERATION 0.425f
+    #define FRICTION 0.92f
+    #define MAX_MOMENTUM 1.8f
+    #define MOMENTUM_THRESHOLD 0.02f
+    #define BOB_SPEED 10.0f
 
     #define MINI_MAP_MIN_ZOOM_X 640.0f
     #define MINI_MAP_MIN_ZOOM_Y 360.0f
     #define MINI_MAP_MAX_ZOOM_X 1280.0f
     #define MINI_MAP_MAX_ZOOM_Y 720.0f
-
-    #define ROTATION_SPEED 0.0125f
-    #define SPRINT_SPEED 0.9f
-    #define MOVEMENT_SPEED 0.5f
-    #define MOUSE_SENSITIVITY 0.0025f
 
     #define MAX_PATH 32
     #define IMAGE_EXT ".png"
@@ -70,6 +76,13 @@ typedef struct player_s {
     float x;
     float y;
     float angle;
+    float momentum_x;
+    float momentum_y;
+    int always_run;
+    float bob_offset;
+    float bob_phase;
+    float bob_amplitude;
+    int is_moving;
 } player_t;
 
 typedef struct ray_data_s {
@@ -152,6 +165,13 @@ typedef struct wall_hit_data_s {
     float horz_dist;
     float vert_dist;
 } wall_hit_data_t;
+
+typedef struct player_movement_s {
+    float current_speed;
+    float acceleration;
+    int forward_key;
+    int strafe_key;
+} player_movement_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -206,6 +226,8 @@ void init_player(sfml_t *sfml);
 void free_player(sfml_t *sfml);
 void update_player(sfml_t *sfml);
 int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y);
+void update_player_movement(sfml_t *sfml, float dt_factor);
+void update_camera_bob(sfml_t *sfml, float dt_factor);
 void move_player(sfml_t *sfml, float speed, float angle);
 
 /// MAP ///

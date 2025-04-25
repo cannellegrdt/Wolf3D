@@ -38,6 +38,8 @@ static void key_press_events(sfml_t *sfml)
         render_mini_map(sfml);
         toggle_mini_map(sfml);
     }
+    if (sfml->event.key.code == sfKeyRControl)
+        sfml->game->player->always_run = !sfml->game->player->always_run;
 }
 
 void events(sfml_t *sfml)
@@ -52,8 +54,8 @@ void events(sfml_t *sfml)
 
 void move_player(sfml_t *sfml, float speed, float angle)
 {
-    float new_x = sfml->game->player->x + cos(angle) * speed;
-    float new_y = sfml->game->player->y + sin(angle) * speed;
+    float new_x = sfml->game->player->x + cos(angle) * speed * 0.1f;
+    float new_y = sfml->game->player->y + sin(angle) * speed * 0.1f;
 
     if (!will_collide_with_wall(sfml, new_x, sfml->game->player->y))
         sfml->game->player->x = new_x;

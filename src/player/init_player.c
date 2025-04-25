@@ -13,4 +13,11 @@ void init_player(sfml_t *sfml)
     sfml->game->player->x = TILE_SIZE + TILE_SIZE / 2;
     sfml->game->player->y = TILE_SIZE + TILE_SIZE / 2;
     sfml->game->player->angle = PI / 2;
+    sfml->game->player->momentum_x = 0.0f;
+    sfml->game->player->momentum_y = 0.0f;
+    sfml->game->player->always_run = 0;
+    sfml->game->player->bob_offset = 0.0f;
+    sfml->game->player->bob_phase = 0.0f;
+    sfml->game->player->bob_amplitude = 2.0f;
+    sfml->game->player->is_moving = 0;
 }
