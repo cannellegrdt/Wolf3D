@@ -23,8 +23,10 @@ static void init_mini_map_wall(mini_map_t *mini_map)
     mini_map->wall_tile = sfRectangleShape_create();
     sfRectangleShape_setSize(mini_map->wall_tile,
         (sfVector2f){TILE_SIZE, TILE_SIZE});
-    sfRectangleShape_setFillColor(mini_map->wall_tile,
+    sfRectangleShape_setOutlineColor(mini_map->wall_tile,
         sfColor_fromRGB(200, 0, 0));
+    sfRectangleShape_setOutlineThickness(mini_map->wall_tile, 1);
+    sfRectangleShape_setFillColor(mini_map->wall_tile, sfTransparent);
 }
 
 static void init_mini_map_player(mini_map_t *mini_map)
@@ -41,13 +43,6 @@ static void init_mini_map_player(mini_map_t *mini_map)
     bounds = sfSprite_getLocalBounds(mini_map->player_marker);
     sfSprite_setOrigin(mini_map->player_marker,
         (sfVector2f){bounds.width / 2, bounds.height / 2});
-}
-
-static void init_mini_map_grid(mini_map_t *mini_map)
-{
-    mini_map->grid_line = sfRectangleShape_create();
-    sfRectangleShape_setFillColor(mini_map->grid_line,
-        sfColor_fromRGB(64, 64, 64));
 }
 
 static void init_mini_map_text(sfml_t *sfml, mini_map_t *mini_map)
@@ -69,7 +64,6 @@ void init_mini_map(sfml_t *sfml)
     init_mini_map_background(mini_map);
     init_mini_map_wall(mini_map);
     init_mini_map_player(mini_map);
-    init_mini_map_grid(mini_map);
     init_mini_map_text(sfml, mini_map);
     sfml->game->mini_map = mini_map;
 }

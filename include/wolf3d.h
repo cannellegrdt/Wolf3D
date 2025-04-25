@@ -108,7 +108,6 @@ typedef struct mini_map_s {
     sfRectangleShape *wall_tile;
     sfSprite *player_marker;
     sfTexture *player_marker_texture;
-    sfRectangleShape *grid_line;
     sfText *title;
 } mini_map_t;
 
@@ -221,6 +220,7 @@ void init_mini_map(sfml_t *sfml);
 void free_mini_map(sfml_t *sfml);
 void mini_map_zoom(sfml_t *sfml);
 void render_mini_map(sfml_t *sfml);
+void draw_wall_sides(sfml_t *sfml, int x, int y);
 void toggle_mini_map(sfml_t *sfml);
 
 /// RAY CASTING ///
