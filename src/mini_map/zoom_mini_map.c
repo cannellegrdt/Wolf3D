@@ -10,7 +10,7 @@
 static void zoom_in(sfml_t *sfml)
 {
     sfVector2f prev_size = sfView_getSize(sfml->game->cameras->camHUD);
-    float zoom_factor = 0.9f;
+    float zoom_factor = 0.975f;
 
     sfView_setSize(sfml->game->cameras->camHUD,
         (sfVector2f){prev_size.x * zoom_factor, prev_size.y * zoom_factor});
@@ -19,7 +19,7 @@ static void zoom_in(sfml_t *sfml)
 static void zoom_out(sfml_t *sfml)
 {
     sfVector2f prev_size = sfView_getSize(sfml->game->cameras->camHUD);
-    float zoom_factor = 1.1f;
+    float zoom_factor = 1.025f;
 
     sfView_setSize(sfml->game->cameras->camHUD,
         (sfVector2f){prev_size.x * zoom_factor, prev_size.y * zoom_factor});
@@ -28,14 +28,22 @@ static void zoom_out(sfml_t *sfml)
 void mini_map_zoom(sfml_t *sfml)
 {
     sfVector2f current_size;
-    float min_zoom = TILE_SIZE * 2.0f;
-    float max_zoom = MAP_WIDTH * TILE_SIZE * 3.0f;
 
     if (sfml->game->substate != MINI_MAP)
         return;
     current_size = sfView_getSize(sfml->game->cameras->camHUD);
-    if (sfml->event.mouseWheelScroll.delta > 0 && current_size.x > min_zoom)
+    if (sfml->event.mouseWheelScroll.delta > 0)
         zoom_in(sfml);
-    if (sfml->event.mouseWheelScroll.delta < 0 && current_size.x < max_zoom)
+    else if (sfml->event.mouseWheelScroll.delta < 0)
         zoom_out(sfml);
+    current_size = sfView_getSize(sfml->game->cameras->camHUD);
+    if (current_size.x < MINI_MAP_MIN_ZOOM_X ||
+        current_size.y < MINI_MAP_MIN_ZOOM_Y) {
+        sfView_setSize(sfml->game->cameras->camHUD,
+            (sfVector2f){MINI_MAP_MIN_ZOOM_X, MINI_MAP_MIN_ZOOM_Y});
+    } else if (current_size.x > MINI_MAP_MAX_ZOOM_X ||
+        current_size.y > MINI_MAP_MAX_ZOOM_Y) {
+        sfView_setSize(sfml->game->cameras->camHUD,
+            (sfVector2f){MINI_MAP_MAX_ZOOM_X, MINI_MAP_MAX_ZOOM_Y});
+    }
 }

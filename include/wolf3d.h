@@ -36,6 +36,11 @@
     #define NUM_RAYS 400
     #define PLAYER_HEIGHT 30
 
+    #define MINI_MAP_MIN_ZOOM_X 640.0f
+    #define MINI_MAP_MIN_ZOOM_Y 360.0f
+    #define MINI_MAP_MAX_ZOOM_X 1280.0f
+    #define MINI_MAP_MAX_ZOOM_Y 720.0f
+
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 0.9f
     #define MOVEMENT_SPEED 0.5f
