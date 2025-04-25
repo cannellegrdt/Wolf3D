@@ -13,6 +13,8 @@ void free_cameras(sfml_t *sfml)
     sfml->game->cameras->camGame = NULL;
     sfView_destroy(sfml->game->cameras->camHUD);
     sfml->game->cameras->camHUD = NULL;
+    sfView_destroy(sfml->game->cameras->camMenu);
+    sfml->game->cameras->camMenu = NULL;
     free(sfml->game->cameras);
     sfml->game->cameras = NULL;
 }

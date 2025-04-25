@@ -7,15 +7,6 @@
 
 #include "wolf3d.h"
 
-/*
-** EPITECH PROJECT, 2025
-** wolf3d
-** File description:
-** update_player.c
-*/
-
-#include "wolf3d.h"
-
 static int keyboard_movement(void)
 {
     if (sfKeyboard_isKeyPressed(sfKeyZ)
@@ -82,6 +73,11 @@ static void update_player_movement(sfml_t *sfml)
 
 void update_player(sfml_t *sfml)
 {
-    update_player_rotation(sfml);
-    update_player_movement(sfml);
+    float dt = sfTime_asMilliseconds(sfClock_getElapsedTime(sfml->clock));
+
+    if (dt > 5) {
+        update_player_rotation(sfml);
+        update_player_movement(sfml);
+    }
+    restart_clock(sfml);
 }

@@ -15,9 +15,19 @@ void draw_hud(sfml_t *sfml)
 
 void draw(sfml_t *sfml)
 {
-    sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
-    cast_all_rays(sfml);
-    render_walls(sfml);
-    sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
-    draw_hud(sfml);
+    switch (sfml->game->substate) {
+        case NORMAL:
+            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
+            cast_all_rays(sfml);
+            render_walls(sfml);
+            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
+            draw_hud(sfml);
+            break;
+        case MINI_MAP:
+            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
+            render_mini_map(sfml);
+            break;
+        default:
+            break;
+    }
 }

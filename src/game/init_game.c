@@ -10,10 +10,12 @@
 void init_game(sfml_t *sfml)
 {
     sfml->game = salloc(sizeof(game_t));
+    sfml->game->substate = NORMAL;
+    init_hud(sfml);
+    init_cameras(sfml);
+    init_player(sfml);
+    init_mini_map(sfml);
     sfml->game->rays = salloc(sizeof(ray_t) * NUM_RAYS);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
-    init_player(sfml);
-    init_hud(sfml);
-    init_cameras(sfml);
 }

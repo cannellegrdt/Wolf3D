@@ -7,9 +7,9 @@
 
 #include "wolf3d.h"
 
-static int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
+int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
 {
-    float padding = 10.0f;
+    float padding = 20.0f;
     int map_x;
     int map_y;
 
@@ -24,16 +24,30 @@ static int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
     return 0;
 }
 
+static void key_press_events(sfml_t *sfml)
+{
+    if (sfml->event.key.code == sfKeyEscape) {
+        if (sfml->game->substate == MINI_MAP)
+            toggle_mini_map(sfml);
+        else
+            sfRenderWindow_close(sfml->window);
+    }
+    if (sfml->event.key.code == sfKeyR)
+        reset_map(sfml);
+    if (sfml->event.key.code == sfKeyTab) {
+        render_mini_map(sfml);
+        toggle_mini_map(sfml);
+    }
+}
+
 void events(sfml_t *sfml)
 {
     if (sfml->event.type == sfEvtClosed)
         sfRenderWindow_close(sfml->window);
-    if (sfml->event.type == sfEvtKeyPressed) {
-        if (sfml->event.key.code == sfKeyEscape)
-            sfRenderWindow_close(sfml->window);
-        if (sfml->event.key.code == sfKeyR)
-            reset_map(sfml);
-    }
+    if (sfml->event.type == sfEvtKeyPressed)
+        key_press_events(sfml);
+    if (sfml->event.type == sfEvtMouseWheelScrolled)
+        mini_map_zoom(sfml);
 }
 
 void move_player(sfml_t *sfml, float speed, float angle)

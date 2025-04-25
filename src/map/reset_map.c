@@ -9,12 +9,8 @@
 
 void reset_map(sfml_t *sfml)
 {
-    sfml->game->player->x = TILE_SIZE + TILE_SIZE / 2;
-    sfml->game->player->y = TILE_SIZE + TILE_SIZE / 2;
-    sfml->game->player->angle = PI / 2;
-    for (int i = 2; i < MAP_HEIGHT - 2; i++) {
-        for (int j = 2; j < MAP_WIDTH - 2; j++)
-            determine_map_content(sfml, i, j);
+    for (int i = 1; i < MAP_HEIGHT - 1; i++) {
+        for (int j = 1; j < MAP_WIDTH - 1; j++)
+            determine_map_content(sfml, i, j, 1);
     }
-    sfml->game->map[1][1] = 0;
 }

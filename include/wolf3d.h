@@ -30,10 +30,10 @@
     #define WINDOW_HEIGHT 720
 
     #define TILE_SIZE 64
-    #define MAP_WIDTH 8
-    #define MAP_HEIGHT 8
+    #define MAP_WIDTH 32
+    #define MAP_HEIGHT 32
     #define FOV (PI / 2)
-    #define NUM_RAYS 600
+    #define NUM_RAYS 400
     #define PLAYER_HEIGHT 30
 
     #define ROTATION_SPEED 0.0125f
@@ -44,6 +44,22 @@
     #define MAX_PATH 32
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
+
+enum gamestate {
+    MENU,
+    GAME,
+    INTERMISSION,
+    EXIT
+};
+
+enum substate {
+    NORMAL,
+    MINI_MAP
+};
+
+typedef struct fonts_s {
+    sfFont *eternal_ui;
+} fonts_t;
 
 typedef struct player_s {
     float x;
@@ -72,6 +88,7 @@ typedef struct ray_s {
 typedef struct cameras_s {
     sfView *camGame;
     sfView *camHUD;
+    sfView *camMenu;
 } cameras_t;
 
 typedef struct hud_s {
@@ -81,11 +98,22 @@ typedef struct hud_s {
     sfSprite *doom_guy;
 } hud_t;
 
+typedef struct mini_map_s {
+    sfRectangleShape *background;
+    sfRectangleShape *wall_tile;
+    sfSprite *player_marker;
+    sfTexture *player_marker_texture;
+    sfRectangleShape *grid_line;
+    sfText *title;
+} mini_map_t;
+
 typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
     player_t *player;
     int map[MAP_HEIGHT][MAP_WIDTH];
+    enum substate substate;
+    mini_map_t *mini_map;
     ray_t *rays;
 } game_t;
 
@@ -94,6 +122,8 @@ typedef struct sfml_s {
     sfEvent event;
     sfMusic *music;
     sfClock *clock;
+    enum gamestate state;
+    fonts_t *fonts;
     game_t *game;
 } sfml_t;
 
@@ -138,6 +168,10 @@ void free_sfml(sfml_t *sfml);
 void init_window(sfml_t *sfml);
 void free_window(sfml_t *sfml);
 
+/// FONTS ///
+void init_fonts(sfml_t *sfml);
+void free_fonts(sfml_t *sfml);
+
 /// GAME ///
 void init_game(sfml_t *sfml);
 void free_game(sfml_t *sfml);
@@ -167,13 +201,22 @@ void free_music(sfml_t *sfml);
 void init_player(sfml_t *sfml);
 void free_player(sfml_t *sfml);
 void update_player(sfml_t *sfml);
+int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y);
 void move_player(sfml_t *sfml, float speed, float angle);
 
 /// MAP ///
-void init_map(sfml_t *sfml);
-void determine_map_content(sfml_t *sfml, int i, int j);
+void init_map(sfml_t *sfml, FILE *file);
+void open_map(sfml_t *sfml, char *filename);
+void determine_map_content(sfml_t *sfml, int i, int j, int check_player);
 void reset_map(sfml_t *sfml);
 void draw_floor_and_ceiling(sfml_t *sfml);
+
+/// MINI MAP ///
+void init_mini_map(sfml_t *sfml);
+void free_mini_map(sfml_t *sfml);
+void mini_map_zoom(sfml_t *sfml);
+void render_mini_map(sfml_t *sfml);
+void toggle_mini_map(sfml_t *sfml);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);

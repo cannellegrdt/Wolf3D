@@ -30,14 +30,13 @@ static sfColor determine_wall_color(ray_t *ray)
 static void render_wall_strip(sfml_t *sfml, wall_strip_params_t params)
 {
     sfRectangleShape *wall_strip = sfRectangleShape_create();
-    sfColor color;
 
     sfRectangleShape_setSize(wall_strip,
         (sfVector2f){params.strip_width + 1, params.height});
     sfRectangleShape_setPosition(wall_strip,
         (sfVector2f){params.index * params.strip_width, params.top_pixel});
-    color = determine_wall_color(&sfml->game->rays[params.index]);
-    sfRectangleShape_setFillColor(wall_strip, color);
+    sfRectangleShape_setFillColor(wall_strip,
+        determine_wall_color(&sfml->game->rays[params.index]));
     sfRenderWindow_drawRectangleShape(sfml->window, wall_strip, NULL);
     sfRectangleShape_destroy(wall_strip);
 }
