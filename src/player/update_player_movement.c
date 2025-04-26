@@ -7,28 +7,37 @@
 
 #include "wolf3d.h"
 
-static void apply_doom_strafe_bug(sfml_t *sfml, float acceleration,
+/*
+** EPITECH PROJECT, 2025
+** wolf3d
+** File description:
+** update_player_movement.c
+*/
+
+#include "wolf3d.h"
+
+static void apply_doom_strafe(sfml_t *sfml, float dt_factor,
     int forward_key, int strafe_key)
 {
     player_t *player = sfml->game->player;
-    int center_x = sfRenderWindow_getSize(sfml->window).x / 2;
-    int is_turning = (sfMouse_getPositionRenderWindow(sfml->window).x
-        != center_x) || sfKeyboard_isKeyPressed(sfKeyLeft) ||
-        sfKeyboard_isKeyPressed(sfKeyRight);
-    float strafe_thrust = (forward_key > 0 && strafe_key != 0 && is_turning)
-        ? 50.0f : STRAFE_THRUST;
+    float strafe_thrust = (forward_key > 0 && strafe_key != 0 && (
+        (sfMouse_getPositionRenderWindow(sfml->window).x
+        != (int)(sfRenderWindow_getSize(sfml->window).x / 2)) ||
+        sfKeyboard_isKeyPressed(sfKeyLeft) ||
+        sfKeyboard_isKeyPressed(sfKeyRight))) ? 50.0f : STRAFE_THRUST;
+    float accel_factor = ACCELERATION * dt_factor;
 
     if (forward_key != 0) {
         player->momentum_x += cos(player->angle) * FORWARD_THRUST
-            * acceleration * forward_key;
+            * accel_factor * forward_key;
         player->momentum_y += sin(player->angle) * FORWARD_THRUST
-            * acceleration * forward_key;
+            * accel_factor * forward_key;
     }
     if (strafe_key != 0) {
         player->momentum_x += cos(player->angle + PI / 2) * strafe_thrust
-            * acceleration * strafe_key;
+            * accel_factor * strafe_key;
         player->momentum_y += sin(player->angle + PI / 2) * strafe_thrust
-            * acceleration * strafe_key;
+            * accel_factor * strafe_key;
     }
 }
 
@@ -67,7 +76,6 @@ static void limit_player_momentum_to_max(sfml_t *sfml, float max_momentum)
 
 void update_player_movement(sfml_t *sfml, float dt_factor)
 {
-    float acceleration = ACCELERATION * dt_factor;
     int forward_key = 0;
     int strafe_key = 0;
     float is_sprinting = (sfKeyboard_isKeyPressed(sfKeyLShift) ||
@@ -81,7 +89,7 @@ void update_player_movement(sfml_t *sfml, float dt_factor)
         strafe_key = -1;
     if (sfKeyboard_isKeyPressed(sfKeyD))
         strafe_key = 1;
-    apply_doom_strafe_bug(sfml, acceleration, forward_key, strafe_key);
+    apply_doom_strafe(sfml, dt_factor, forward_key, strafe_key);
     limit_player_momentum_to_max(sfml, calculate_max_momentum(sfml,
         forward_key, strafe_key, is_sprinting));
 }

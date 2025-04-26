@@ -60,12 +60,10 @@ void update_camera_bob(sfml_t *sfml, float dt_factor)
         player->momentum_y * player->momentum_y);
 
     if (momentum_magnitude > 0.1f) {
-        player->is_moving = 1;
         update_bob_phase(sfml, dt_factor);
         calculate_bob_offset(sfml);
         update_sideways_bob(sfml);
     } else {
-        player->is_moving = 0;
         if (fabsf(player->bob_offset) > 0.01f) {
             update_bob_phase(sfml, dt_factor);
             player->bob_offset *= 0.8f;

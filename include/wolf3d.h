@@ -95,7 +95,6 @@ typedef struct player_s {
     float bob_offset;
     float bob_phase;
     float bob_amplitude;
-    int is_moving;
 } player_t;
 
 typedef struct ray_data_s {
