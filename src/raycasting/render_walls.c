@@ -21,22 +21,59 @@ static float calculate_projected_wall_height(float perpendicular_distance,
     return (TILE_SIZE / perpendicular_distance) * distance_proj_plane;
 }
 
-static sfColor determine_wall_color(ray_t *ray)
+static sfColor determine_wall_color(ray_t *ray, float brightness)
 {
     return ray->was_hit_vertical ? sfColor_fromRGB(150, 150, 150)
-        : sfColor_fromRGB(200, 0, 0);
+        : sfColor_fromRGB(200 * brightness, 0, 0);
 }
+// Little test (epic fail)
+// static void render_textured_wall_strip(sfml_t *sfml,
+//     wall_strip_params_t params)
+// {
+//     ray_t *ray = &sfml->game->rays[params.index];
+//     texture_t *texture = &sfml->game->wall_texture;
+//     float wall_hit_pos = (ray->was_hit_vertical) ?
+//         fmod(ray->wall_hit_y, TILE_SIZE) :
+//         fmod(ray->wall_hit_x, TILE_SIZE);
+//     int tex_x = (int)wall_hit_pos % texture->width;
+//     sfRectangleShape *wall_strip = sfRectangleShape_create();
+//     sfIntRect texture_rect;
+//     float brightness;
 
+//     sfRectangleShape_setSize(wall_strip, (sfVector2f)
+//         {params.strip_width, params.height});
+//     sfRectangleShape_setPosition(wall_strip, (sfVector2f)
+//         {params.index * params.strip_width, params.top_pixel});
+//     texture_rect = (sfIntRect) {
+//         .left = tex_x,
+//         .top = 0,
+//         .width = 1,
+//         .height = texture->height
+//     };
+//     sfRectangleShape_setTexture(wall_strip, texture->texture, sfFalse);
+//     sfRectangleShape_setTextureRect(wall_strip, texture_rect);
+//     sfRectangleShape_setScale(wall_strip, (sfVector2f){1, 1});
+//     brightness = 1.0f / (1.0f + ray->distance * 0.002f);
+//     sfRectangleShape_setFillColor(wall_strip, sfColor_fromRGB(
+//         255 * brightness,
+//         255 * brightness,
+//         255 * brightness
+//     ));
+//     sfRenderWindow_drawRectangleShape(sfml->window, wall_strip, NULL);
+//     sfRectangleShape_destroy(wall_strip);
+// }
 static void render_wall_strip(sfml_t *sfml, wall_strip_params_t params)
 {
     sfRectangleShape *wall_strip = sfRectangleShape_create();
+    float brightness = 1.0f / (1.0f + sfml->game->rays[params.index].distance
+        * 0.002f);
 
     sfRectangleShape_setSize(wall_strip,
         (sfVector2f){params.strip_width + 1, params.height});
     sfRectangleShape_setPosition(wall_strip,
         (sfVector2f){params.index * params.strip_width, params.top_pixel});
-    sfRectangleShape_setFillColor(wall_strip,
-        determine_wall_color(&sfml->game->rays[params.index]));
+    sfRectangleShape_setFillColor(wall_strip, determine_wall_color(
+        &sfml->game->rays[params.index], brightness));
     sfRenderWindow_drawRectangleShape(sfml->window, wall_strip, NULL);
     sfRectangleShape_destroy(wall_strip);
 }

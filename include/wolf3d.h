@@ -38,7 +38,7 @@
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
-    #define MOVEMENT_SPEED 0.625f
+    #define MOVEMENT_SPEED 0.725f
     #define MOUSE_SENSITIVITY 0.0025f
 
     #define ACCELERATION 0.425f
@@ -51,6 +51,10 @@
     #define MINI_MAP_MIN_ZOOM_Y 360.0f
     #define MINI_MAP_MAX_ZOOM_X 1280.0f
     #define MINI_MAP_MAX_ZOOM_Y 720.0f
+
+    #define WALL_TEXTURE "wall"
+    #define FLOOR_TEXTURE "floor"
+    #define CEILING_TEXTURE "ceiling"
 
     #define MAX_PATH 32
     #define IMAGE_EXT ".png"
@@ -67,6 +71,13 @@ enum substate {
     NORMAL,
     MINI_MAP
 };
+
+typedef struct texture_s {
+    sfTexture *texture;
+    sfImage *image;
+    int width;
+    int height;
+} texture_t;
 
 typedef struct fonts_s {
     sfFont *eternal_ui;
@@ -132,6 +143,9 @@ typedef struct game_s {
     enum substate substate;
     mini_map_t *mini_map;
     ray_t *rays;
+    texture_t wall_texture;
+    texture_t floor_texture;
+    texture_t ceiling_texture;
 } game_t;
 
 typedef struct sfml_s {
@@ -254,6 +268,8 @@ void adjust_for_ray_direction(float ray_angle, float next_coord,
 void render_ceiling(sfml_t *sfml);
 void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
+void load_textures(sfml_t *sfml);
+void free_textures(sfml_t *sfml);
 float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
 void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
     int ray_id);

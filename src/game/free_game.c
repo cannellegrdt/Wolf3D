@@ -13,6 +13,7 @@ void free_game(sfml_t *sfml)
     free_player(sfml);
     free_hud(sfml);
     free_mini_map(sfml);
+    free_textures(sfml);
     free(sfml->game->rays);
     sfml->game->rays = NULL;
     free(sfml->game);
