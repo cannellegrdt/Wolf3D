@@ -40,6 +40,8 @@
     #define SPRINT_SPEED 7.125f
     #define MOVEMENT_SPEED 0.725f
     #define MOUSE_SENSITIVITY 0.0025f
+    #define STRAFE_THRUST 40.0f
+    #define FORWARD_THRUST 50.0f
 
     #define ACCELERATION 0.425f
     #define FRICTION 0.92f
