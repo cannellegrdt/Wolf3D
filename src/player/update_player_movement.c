@@ -7,15 +7,6 @@
 
 #include "wolf3d.h"
 
-/*
-** EPITECH PROJECT, 2025
-** wolf3d
-** File description:
-** update_player_movement.c
-*/
-
-#include "wolf3d.h"
-
 static void apply_doom_strafe(sfml_t *sfml, float dt_factor,
     int forward_key, int strafe_key)
 {

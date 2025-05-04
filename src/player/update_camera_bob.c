@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** wolf3d
 ** File description:
-** update_camera_bop.c
+** update_camera_bob.c
 */
 
 #include "wolf3d.h"
