@@ -187,6 +187,41 @@ typedef struct player_movement_s {
     int forward_key;
     int strafe_key;
 } player_movement_t;
+
+typedef struct floor_render_params_s {
+    float ray_dir_x0;
+    float ray_dir_y0;
+    float ray_dir_x1;
+    float ray_dir_y1;
+    float player_height;
+    float tile_world_size;
+    int block_size;
+    sfVector2u window_size;
+    texture_t *floor_texture;
+    sfRenderWindow *window;
+    player_t *player;
+} floor_render_params_t;
+
+typedef struct floor_row_data_s {
+    float row_distance;
+    float floor_step_x;
+    float floor_step_y;
+    float floor_x_start;
+    float floor_y_start;
+    float brightness;
+} floor_row_data_t;
+
+typedef struct triangle_params_s {
+    float brightness;
+    float next_brightness;
+    float ray_angle;
+    float next_ray_angle;
+    float row_distance;
+    float next_row_distance;
+    sfVertexArray *vertices;
+    int x;
+    int y;
+} triangle_params_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -277,6 +312,14 @@ void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
 float calculate_vertical_distance(sfml_t *sfml, float ray_angle);
 void calculate_wall_hit_from_vertical(sfml_t *sfml, float ray_angle,
     int ray_id);
+void render_textured_floor(sfml_t *sfml);
+void add_triangle(triangle_params_t params, sfml_t *sfml);
+void render_row(triangle_params_t params, sfVector2u window_size,
+    sfml_t *sfml);
+sfVertexArray *create_vertex_array(void);
+void calculate_ray_angle(triangle_params_t *params, unsigned int x,
+    sfVector2u window_size, float player_angle);
+
 
 /// TOOLS ///
 void *salloc(size_t size);

@@ -7,38 +7,36 @@
 
 #include "wolf3d.h"
 
-// void render_ceiling(sfml_t *sfml)
-// {
-//     sfTexture *ceiling_texture = sfTexture_createFromFile(image("ceiling"),
-//         NULL);
-//     sfSprite *ceiling = sfSprite_create();
-//     sfVector2u tex_size = sfTexture_getSize(ceiling_texture);
-//     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-//     sfVector2f scale = {
-//         (float)window_size.x / tex_size.x,
-//         (float)(window_size.y / 2) / tex_size.y
-//     };
-
-//     sfTexture_setSmooth(ceiling_texture, sfFalse);
-//     sfSprite_setTexture(ceiling, ceiling_texture, sfTrue);
-//     sfSprite_setScale(ceiling, scale);
-//     sfSprite_setPosition(ceiling, (sfVector2f){0, 0});
-//     sfRenderWindow_drawSprite(sfml->window, ceiling, NULL);
-//     sfSprite_destroy(ceiling);
-//     sfTexture_destroy(ceiling_texture);
-// }
+static void init_ceiling_params(triangle_params_t *params, int y,
+    int horizon, float distance_proj_plane)
+{
+    params->row_distance = PLAYER_HEIGHT * distance_proj_plane / (horizon - y);
+    params->next_row_distance = PLAYER_HEIGHT * distance_proj_plane /
+    (horizon - (y + 1));
+    params->brightness = 1.0f / (1.0f + params->row_distance * 0.01f);
+    params->next_brightness = 1.0f /
+    (1.0f + params->next_row_distance * 0.01f);
+}
 
 void render_ceiling(sfml_t *sfml)
 {
-    sfRectangleShape *ceiling = sfRectangleShape_create();
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    texture_t *ceiling_texture = &sfml->game->ceiling_texture;
+    int horizon = window_size.y / 2 + sfml->game->player->bob_offset;
+    float distance_proj_plane = (window_size.y / 2) / tan(FOV / 2);
+    sfVertexArray *ceiling_vertices = create_vertex_array();
+    sfRenderStates states;
+    triangle_params_t params;
 
-    sfRectangleShape_setSize(ceiling,
-        (sfVector2f){window_size.x, window_size.y / 2});
-    sfRectangleShape_setFillColor(ceiling,
-        sfColor_fromRGB(51, 26, 15));
-    sfRectangleShape_setPosition(ceiling,
-        (sfVector2f){0, 0});
-    sfRenderWindow_drawRectangleShape(sfml->window, ceiling, NULL);
-    sfRectangleShape_destroy(ceiling);
+    params.vertices = ceiling_vertices;
+    for (int y = 0; y < horizon; y += 1) {
+        init_ceiling_params(&params, y, horizon, distance_proj_plane);
+        params.y = y;
+        render_row(params, window_size, sfml);
+    }
+    states = (sfRenderStates){ .blendMode = sfBlendAlpha, .transform =
+        sfTransform_Identity, .texture = ceiling_texture->texture,
+        .shader = NULL };
+    sfRenderWindow_drawVertexArray(sfml->window, ceiling_vertices, &states);
+    sfVertexArray_destroy(ceiling_vertices);
 }

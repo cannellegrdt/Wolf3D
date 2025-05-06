@@ -98,8 +98,10 @@ void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
         check_x = data.next_x;
         if (check_wall_hit(sfml,
             (collision_check_t){check_x, check_y, data.next_x, data.next_y},
-            ray_id))
+            ray_id)) {
+            sfml->game->rays[ray_id].was_hit_vertical = 0;
             break;
+        }
         data.next_x += data.xstep;
         data.next_y += data.ystep;
     }
