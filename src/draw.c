@@ -20,6 +20,7 @@ void draw(sfml_t *sfml)
             sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
             cast_all_rays(sfml);
             render_walls(sfml);
+            render_sprites(sfml);
             sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
             draw_hud(sfml);
             break;

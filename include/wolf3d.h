@@ -74,6 +74,22 @@ enum substate {
     MINI_MAP
 };
 
+typedef struct sprite_s {
+    float x;
+    float y;
+    int texture_id;
+    float distance;
+    float angle;
+    float size;
+    int is_visible;
+} sprite_t;
+
+typedef struct sprites_manager_s {
+    sprite_t *sprites;
+    int count;
+    int capacity;
+} sprites_manager_t;
+
 typedef struct texture_s {
     sfTexture *texture;
     sfImage *image;
@@ -147,6 +163,7 @@ typedef struct game_s {
     texture_t wall_texture;
     texture_t floor_texture;
     texture_t ceiling_texture;
+    sprites_manager_t *sprites;
 } game_t;
 
 typedef struct sfml_s {
@@ -320,6 +337,14 @@ sfVertexArray *create_vertex_array(void);
 void calculate_ray_angle(triangle_params_t *params, unsigned int x,
     sfVector2u window_size, float player_angle);
 
+// SPRITES //
+void init_sprites(sfml_t *sfml);
+void free_sprites(sfml_t *sfml);
+void add_sprite(sfml_t *sfml, float x, float y, int texture_id, float size);
+void update_sprites(sfml_t *sfml);
+void sort_sprites_by_distance(sfml_t *sfml);
+void find_visible_sprites(sfml_t *sfml);
+void render_sprites(sfml_t *sfml);
 
 /// TOOLS ///
 void *salloc(size_t size);
