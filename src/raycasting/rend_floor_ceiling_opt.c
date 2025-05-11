@@ -16,50 +16,14 @@ sfColor get_distance_color(float brightness)
     return sfColor_fromRGB(value, value, value);
 }
 
-sfVector2f calculate_texture_coords(float ray_angle, float distance,
-    player_t *player, int tex_width, int tex_height)
-{
-    float distance_factor = 1.05f;
-    float world_x = player->x + cosf(ray_angle) * distance * distance_factor;
-    float world_y = player->y + sinf(ray_angle) * distance * distance_factor;
-    float tex_x = fmodf(world_x, TILE_SIZE) / TILE_SIZE * tex_width;
-    float tex_y = fmodf(world_y, TILE_SIZE) / TILE_SIZE * tex_height;
-
-    if (tex_x < 0)
-        tex_x += tex_width;
-    if (tex_y < 0)
-        tex_y += tex_height;
-    return (sfVector2f){tex_x, tex_y};
-}
-
-sfColor get_color(float brightness)
-{
-    return sfColor_fromRGB(255 * brightness, 255 * brightness,
-        255 * brightness);
-}
-
-sfVector2f stabilize_texture_coords(sfVector2f coords, int tex_width,
-    int tex_height)
-{
-    coords.x = roundf(coords.x);
-    coords.y = roundf(coords.y);
-    coords.x = fmodf(coords.x, tex_width);
-    coords.y = fmodf(coords.y, tex_height);
-    if (coords.x < 0)
-        coords.x += tex_width;
-    if (coords.y < 0)
-        coords.y += tex_height;
-    return coords;
-}
-
 sfVertex fetch_vect(sfml_t *sfml, float ray_dir_x, float ray_dir_y, float row_distance,
     float row_brightness, float screen_x, float screen_y)
 {
     sfVector2f tex = {
-        fmodf(sfml->game->player->x + ray_dir_x * row_distance, TILE_SIZE) /
-        TILE_SIZE * sfml->game->ceiling_texture.width,
-        fmodf(sfml->game->player->y + ray_dir_y * row_distance, TILE_SIZE) /
-        TILE_SIZE * sfml->game->ceiling_texture.height
+        fmodf(sfml->game->player->x / 1.5 + ray_dir_x * row_distance,
+        TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.width,
+        fmodf(sfml->game->player->y / 1.5 + ray_dir_y * row_distance,
+        TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.height
     };
 
     if (tex.x < 0)
