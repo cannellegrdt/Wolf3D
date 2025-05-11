@@ -36,6 +36,9 @@
     #define NUM_RAYS 600
     #define PLAYER_HEIGHT 30
 
+    #define GRID_SIZE_X 250
+    #define GRID_SIZE_Y 250
+
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
     #define MOVEMENT_SPEED 0.725f
@@ -318,8 +321,6 @@ void cast_all_rays(sfml_t *sfml);
 void calculate_wall_hit(sfml_t *sfml, float ray_angle, int ray_id);
 void adjust_for_ray_direction(float ray_angle, float next_coord,
     float *check_coord, int is_x_axis);
-void render_ceiling(sfml_t *sfml);
-void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
 void load_textures(sfml_t *sfml);
 void free_textures(sfml_t *sfml);
@@ -361,4 +362,10 @@ void init_next_coordinates(float xintercept, float yintercept,
     float *next_x, float *next_y);
 float calculate_actual_distance(float x1, float y1, float x2, float y2);
 int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
+
+void render_floor_ceiling_optimized(sfml_t *sfml);
+sfVector2f calculate_texture_coords(float ray_angle, float distance, player_t *player, int tex_width, int tex_height);
+sfColor get_distance_color(float brightness);
+
+
 #endif
