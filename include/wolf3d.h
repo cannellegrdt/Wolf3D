@@ -242,6 +242,28 @@ typedef struct triangle_params_s {
     int x;
     int y;
 } triangle_params_t;
+
+typedef struct vect_s {
+    float ray_dir_x1;
+    float ray_dir_y1;
+    float ray_dir_x2;
+    float ray_dir_y2;
+    float screen_x1;
+    float screen_x2;
+    float row_distance1_f;
+    float row_distance2_f;
+    float row_brightness1_f;
+    float row_brightness2_f;
+    float screen_y1_f;
+    float screen_y2_f;
+    float row_distance1_c;
+    float row_distance2_c;
+    float row_brightness1_c;
+    float row_brightness2_c;
+    float screen_y1_c;
+    float screen_y2_c;
+} vect_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///

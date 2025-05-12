@@ -16,8 +16,8 @@ sfColor get_distance_color(float brightness)
     return sfColor_fromRGB(value, value, value);
 }
 
-sfVertex fetch_vect(sfml_t *sfml, float ray_dir_x, float ray_dir_y, float row_distance,
-    float row_brightness, float screen_x, float screen_y)
+sfVertex fetch_vect(sfml_t *sfml, vect_t *vect, float ray_dir_x, float ray_dir_y, 
+    float row_distance, float row_brightness, float screen_x, float screen_y)
 {
     sfVector2f tex = {
         fmodf(sfml->game->player->x / 1.5 + ray_dir_x * row_distance,
@@ -35,8 +35,47 @@ sfVertex fetch_vect(sfml_t *sfml, float ray_dir_x, float ray_dir_y, float row_di
     .texCoords = {tex.x, tex.y}};
 }
 
+void draw_vertices_floor(sfVertexArray *vertices, sfml_t *sfml, vect_t *vect)
+{
+    sfVertex v1 = fetch_vect(sfml, vect, vect->ray_dir_x1, vect->ray_dir_y1, 
+        vect->row_distance1_f, vect->row_brightness1_f, vect->screen_x1, vect->screen_y1_f);
+    sfVertex v2 = fetch_vect(sfml, vect, vect->ray_dir_x2, vect->ray_dir_y2, 
+        vect->row_distance1_f, vect->row_brightness1_f, vect->screen_x2, vect->screen_y1_f);
+    sfVertex v3 = fetch_vect(sfml, vect, vect->ray_dir_x1, vect->ray_dir_y1, 
+        vect->row_distance2_f, vect->row_brightness2_f, vect->screen_x1, vect->screen_y2_f);
+    sfVertex v4 = fetch_vect(sfml, vect, vect->ray_dir_x2, vect->ray_dir_y2, 
+        vect->row_distance2_f, vect->row_brightness2_f, vect->screen_x2, vect->screen_y2_f);
+
+    sfVertexArray_append(vertices, v1);
+    sfVertexArray_append(vertices, v2);
+    sfVertexArray_append(vertices, v3);
+    sfVertexArray_append(vertices, v2);
+    sfVertexArray_append(vertices, v4);
+    sfVertexArray_append(vertices, v3);
+}
+
+void draw_vertices_ceiling(sfVertexArray *vertices, sfml_t *sfml, vect_t *vect)
+{
+    sfVertex v1 = fetch_vect(sfml, vect, vect->ray_dir_x1, vect->ray_dir_y1, 
+        vect->row_distance1_c, vect->row_brightness1_c, vect->screen_x1, vect->screen_y1_c);
+    sfVertex v2 = fetch_vect(sfml, vect, vect->ray_dir_x2, vect->ray_dir_y2, 
+        vect->row_distance1_c, vect->row_brightness1_c, vect->screen_x2, vect->screen_y1_c);
+    sfVertex v3 = fetch_vect(sfml, vect, vect->ray_dir_x1, vect->ray_dir_y1, 
+        vect->row_distance2_c, vect->row_brightness2_c, vect->screen_x1, vect->screen_y2_c);
+    sfVertex v4 = fetch_vect(sfml, vect, vect->ray_dir_x2, vect->ray_dir_y2, 
+        vect->row_distance2_c, vect->row_brightness2_c, vect->screen_x2, vect->screen_y2_c);
+
+    sfVertexArray_append(vertices, v1);
+    sfVertexArray_append(vertices, v2);
+    sfVertexArray_append(vertices, v3);
+    sfVertexArray_append(vertices, v2);
+    sfVertexArray_append(vertices, v4);
+    sfVertexArray_append(vertices, v3);
+}
+
 void render_floor_ceiling_optimized(sfml_t *sfml)
 {
+    vect_t vect;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     float horizon = window_size.y / 2 + sfml->game->player->bob_offset;
     sfVertexArray *ceiling_vertices = sfVertexArray_create();
@@ -53,51 +92,27 @@ void render_floor_ceiling_optimized(sfml_t *sfml)
     for (int y = 0; y < GRID_SIZE_Y; y++) {
         float factor1 = powf((float)y / GRID_SIZE_Y, 1.5f);
         float factor2 = powf((float)(y + 1) / GRID_SIZE_Y, 1.5f);
-    
-        float screen_y1_f = horizon + factor1 * (window_size.y - horizon);
-        float screen_y2_f = horizon + factor2 * (window_size.y - horizon);
-        float row_distance1_f = PLAYER_HEIGHT * distance_proj_plane / (screen_y1_f - horizon);
-        float row_distance2_f = PLAYER_HEIGHT * distance_proj_plane / (screen_y2_f - horizon);
-        float row_brightness1_f = 1.0f / (1.0f + row_distance1_f * 0.002f);
-        float row_brightness2_f = 1.0f / (1.0f + row_distance2_f * 0.002f);
-
-        float screen_y1_c = factor1 * horizon;
-        float screen_y2_c = factor2 * horizon;
-        float row_distance1_c = PLAYER_HEIGHT * distance_proj_plane / (horizon - screen_y1_c);
-        float row_distance2_c = PLAYER_HEIGHT * distance_proj_plane / (horizon - screen_y2_c);
-        float row_brightness1_c = 1.0f / (1.0f + row_distance1_c * 0.002f);
-        float row_brightness2_c = 1.0f / (1.0f + row_distance2_c * 0.002f);
-
+        vect.screen_y1_f = horizon + factor1 * (window_size.y - horizon);
+        vect.screen_y2_f = horizon + factor2 * (window_size.y - horizon);
+        vect.row_distance1_f = PLAYER_HEIGHT * distance_proj_plane / (vect.screen_y1_f - horizon);
+        vect.row_distance2_f = PLAYER_HEIGHT * distance_proj_plane / (vect.screen_y2_f - horizon);
+        vect.row_brightness1_f = 1.0f / (1.0f + vect.row_distance1_f * 0.002f);
+        vect.row_brightness2_f = 1.0f / (1.0f + vect.row_distance2_f * 0.002f);
+        vect.screen_y1_c = factor1 * horizon;
+        vect.screen_y2_c = factor2 * horizon;
+        vect.row_distance1_c = PLAYER_HEIGHT * distance_proj_plane / (horizon - vect.screen_y1_c);
+        vect.row_distance2_c = PLAYER_HEIGHT * distance_proj_plane / (horizon - vect.screen_y2_c);
+        vect.row_brightness1_c = 1.0f / (1.0f + vect.row_distance1_c * 0.002f);
+        vect.row_brightness2_c = 1.0f / (1.0f + vect.row_distance2_c * 0.002f);
         for (int x = 0; x < GRID_SIZE_X; x++) {
-            float screen_x1 = (float)x * window_size.x / GRID_SIZE_X;
-            float screen_x2 = (float)(x + 1) * window_size.x / GRID_SIZE_X;
-            
-            float ray_dir_x1 = camera_x_cos + (camera_y_cos - camera_x_cos) * ((float)x / GRID_SIZE_X);
-            float ray_dir_y1 = camera_x_sin + (camera_y_sin - camera_x_sin) * ((float)x / GRID_SIZE_X);
-            float ray_dir_x2 = camera_x_cos + (camera_y_cos - camera_x_cos) * ((float)(x + 1) / GRID_SIZE_X);
-            float ray_dir_y2 = camera_x_sin + (camera_y_sin - camera_x_sin) * ((float)(x + 1) / GRID_SIZE_X);
-
-            sfVertex v1c = fetch_vect(sfml, ray_dir_x1, ray_dir_y1, row_distance1_c, row_brightness1_c, screen_x1, screen_y1_c);
-            sfVertex v2c = fetch_vect(sfml, ray_dir_x2, ray_dir_y2, row_distance1_c, row_brightness1_c, screen_x2, screen_y1_c);
-            sfVertex v3c = fetch_vect(sfml, ray_dir_x1, ray_dir_y1, row_distance2_c, row_brightness2_c, screen_x1, screen_y2_c);
-            sfVertex v4c = fetch_vect(sfml, ray_dir_x2, ray_dir_y2, row_distance2_c, row_brightness2_c, screen_x2, screen_y2_c);
-            sfVertexArray_append(ceiling_vertices, v1c);
-            sfVertexArray_append(ceiling_vertices, v2c);
-            sfVertexArray_append(ceiling_vertices, v3c);
-            sfVertexArray_append(ceiling_vertices, v2c);
-            sfVertexArray_append(ceiling_vertices, v4c);
-            sfVertexArray_append(ceiling_vertices, v3c);
-    
-            sfVertex v1f = fetch_vect(sfml, ray_dir_x1, ray_dir_y1, row_distance1_f, row_brightness1_f, screen_x1, screen_y1_f);
-            sfVertex v2f = fetch_vect(sfml, ray_dir_x2, ray_dir_y2, row_distance1_f, row_brightness1_f, screen_x2, screen_y1_f);
-            sfVertex v3f = fetch_vect(sfml, ray_dir_x1, ray_dir_y1, row_distance2_f, row_brightness2_f, screen_x1, screen_y2_f);
-            sfVertex v4f = fetch_vect(sfml, ray_dir_x2, ray_dir_y2, row_distance2_f, row_brightness2_f, screen_x2, screen_y2_f);
-            sfVertexArray_append(floor_vertices, v1f);
-            sfVertexArray_append(floor_vertices, v2f);
-            sfVertexArray_append(floor_vertices, v3f);
-            sfVertexArray_append(floor_vertices, v2f);
-            sfVertexArray_append(floor_vertices, v4f);
-            sfVertexArray_append(floor_vertices, v3f);
+            vect.screen_x1 = (float)x * window_size.x / GRID_SIZE_X;
+            vect.screen_x2 = (float)(x + 1) * window_size.x / GRID_SIZE_X;
+            vect.ray_dir_x1 = camera_x_cos + (camera_y_cos - camera_x_cos) * ((float)x / GRID_SIZE_X);
+            vect.ray_dir_y1 = camera_x_sin + (camera_y_sin - camera_x_sin) * ((float)x / GRID_SIZE_X);
+            vect.ray_dir_x2 = camera_x_cos + (camera_y_cos - camera_x_cos) * ((float)(x + 1) / GRID_SIZE_X);
+            vect.ray_dir_y2 = camera_x_sin + (camera_y_sin - camera_x_sin) * ((float)(x + 1) / GRID_SIZE_X);
+            draw_vertices_ceiling(ceiling_vertices, sfml, &vect);
+            draw_vertices_floor(floor_vertices, sfml, &vect);
         }
     }
     sfRenderStates ceiling_states = { .blendMode = sfBlendAlpha, .transform =
