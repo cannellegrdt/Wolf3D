@@ -33,11 +33,11 @@
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
     #define FOV (PI / 2.5f)
-    #define NUM_RAYS 600
+    #define NUM_RAYS 800
     #define PLAYER_HEIGHT 30
 
-    #define GRID_SIZE_X 250
-    #define GRID_SIZE_Y 250
+    #define GRID_SIZE_X 128
+    #define GRID_SIZE_Y 128
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
@@ -51,6 +51,7 @@
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
     #define BOB_SPEED 10.0f
+    #define BOB_MULTIPLIER 1.25f
 
     #define MINI_MAP_MIN_ZOOM_X 640.0f
     #define MINI_MAP_MIN_ZOOM_Y 360.0f
@@ -280,10 +281,18 @@ typedef struct fetch_vect_params_s {
     float screen_y;
 } fetch_vect_params_t;
 
-typedef struct cos_sin {
+typedef struct cos_sin_s {
     sfVector2f cos;
     sfVector2f sin;
 } cos_sin_t;
+
+typedef struct row_properties_params_s {
+    float y;
+    float horizon;
+    float window_height;
+    float tan_fov_half;
+    float player_height_times_half;
+} row_properties_params_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -374,8 +383,8 @@ void calculate_wall_hit_from_vertical(sfml_t *sfml, float ray_angle,
     int ray_id);
 void render_textured_floor(sfml_t *sfml);
 void add_triangle(triangle_params_t params, sfml_t *sfml);
-void render_row(triangle_params_t params, sfVector2u window_size,
-    sfml_t *sfml);
+void calculate_camera_vectors(sfml_t *sfml, sfVector2f *cos,
+    sfVector2f *sin);
 sfVertexArray *create_vertex_array(void);
 void calculate_ray_angle(triangle_params_t *params, unsigned int x,
     sfVector2u window_size, float player_angle);

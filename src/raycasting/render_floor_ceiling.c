@@ -68,37 +68,53 @@ static void setup_vertex_arrays(sfVertexArray **ceiling, sfVertexArray **floor)
     sfVertexArray_setPrimitiveType(*floor, sfTriangles);
 }
 
-static void calculate_camera_vectors(sfml_t *sfml, sfVector2f *cos,
-    sfVector2f *sin)
+static void calculate_floor_properties(row_properties_params_t *params,
+    vect_t *vect)
 {
-    cos->x = cosf(sfml->game->player->angle - FOV / 2.0f);
-    sin->x = sinf(sfml->game->player->angle - FOV / 2.0f);
-    cos->y = cosf(sfml->game->player->angle + FOV / 2.0f);
-    sin->y = sinf(sfml->game->player->angle + FOV / 2.0f);
-}
+    float factor1 = powf(params->y / GRID_SIZE_Y, 1.5f);
+    float factor2 = powf((params->y + 1) / GRID_SIZE_Y, 1.5f);
 
-static void calculate_row_properties(float y, float horizon,
-    float window_height, vect_t *vect)
-{
-    float factor1 = powf(y / GRID_SIZE_Y, 1.5f);
-    float factor2 = powf((y + 1) / GRID_SIZE_Y, 1.5f);
-
-    vect->screen_y1_f = horizon + factor1 * (window_height - horizon);
-    vect->screen_y2_f = horizon + factor2 * (window_height - horizon);
-    vect->row_distance1_f = PLAYER_HEIGHT * (window_height / 2) /
-        tanf(FOV / 2.0f) / (vect->screen_y1_f - horizon);
-    vect->row_distance2_f = PLAYER_HEIGHT * (window_height / 2) /
-        tanf(FOV / 2.0f) / (vect->screen_y2_f - horizon);
+    vect->screen_y1_f = params->horizon + factor1 *
+        (params->window_height - params->horizon);
+    vect->screen_y2_f = params->horizon + factor2 *
+        (params->window_height - params->horizon);
+    vect->row_distance1_f = params->player_height_times_half /
+        params->tan_fov_half / (vect->screen_y1_f - params->horizon);
+    vect->row_distance2_f = params->player_height_times_half /
+        params->tan_fov_half / (vect->screen_y2_f - params->horizon);
     vect->row_brightness1_f = 1.0f / (1.0f + vect->row_distance1_f * 0.002f);
     vect->row_brightness2_f = 1.0f / (1.0f + vect->row_distance2_f * 0.002f);
-    vect->screen_y1_c = factor1 * horizon;
-    vect->screen_y2_c = factor2 * horizon;
-    vect->row_distance1_c = PLAYER_HEIGHT * (window_height / 2) /
-        tanf(FOV / 2.0f) / (horizon - vect->screen_y1_c);
-    vect->row_distance2_c = PLAYER_HEIGHT * (window_height / 2) /
-        tanf(FOV / 2.0f) / (horizon - vect->screen_y2_c);
+}
+
+static void calculate_ceiling_properties(row_properties_params_t *params,
+    vect_t *vect)
+{
+    float factor1 = powf(params->y / GRID_SIZE_Y, 1.5f);
+    float factor2 = powf((params->y + 1) / GRID_SIZE_Y, 1.5f);
+
+    vect->screen_y1_c = factor1 * params->horizon;
+    vect->screen_y2_c = factor2 * params->horizon;
+    vect->row_distance1_c = params->player_height_times_half /
+        params->tan_fov_half / (params->horizon - vect->screen_y1_c);
+    vect->row_distance2_c = params->player_height_times_half /
+        params->tan_fov_half / (params->horizon - vect->screen_y2_c);
     vect->row_brightness1_c = 1.0f / (1.0f + vect->row_distance1_c * 0.002f);
     vect->row_brightness2_c = 1.0f / (1.0f + vect->row_distance2_c * 0.002f);
+}
+
+void calculate_row_properties(float y, float horizon,
+    float window_height, vect_t *vect)
+{
+    row_properties_params_t params = {
+        .y = y,
+        .horizon = horizon,
+        .window_height = window_height,
+        .tan_fov_half = tanf(FOV / 2.0f),
+        .player_height_times_half = PLAYER_HEIGHT * (window_height / 2)
+    };
+
+    calculate_floor_properties(&params, vect);
+    calculate_ceiling_properties(&params, vect);
 }
 
 static void process_grid_cell(int x, sfml_t *sfml, vect_t *vect,

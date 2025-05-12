@@ -36,7 +36,7 @@ static void init_floor_render_params(sfml_t *sfml,
     params->block_size = 4;
     params->player = sfml->game->player;
     params->player_height = params->window_size.y / 2 +
-    params->player->bob_offset;
+        params->player->bob_offset;
     params->floor_texture = &sfml->game->floor_texture;
     calculate_ray_directions(params->player, params);
 }
@@ -152,7 +152,6 @@ void render_wall_columns(sfml_t *sfml)
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     float strip_width = (float)window_size.x / NUM_RAYS;
     wall_strip_params_t params;
-    float bob_offset = sfml->game->player->bob_offset;
 
     for (int i = 0; i < NUM_RAYS; i++) {
         if (sfml->game->rays[i].distance == FLT_MAX)
@@ -163,7 +162,7 @@ void render_wall_columns(sfml_t *sfml)
             sfml->game->rays[i].distance * cos(sfml->game->rays[i].angle -
             sfml->game->player->angle), window_size.y);
         params.top_pixel = (window_size.y / 2) - (params.height / 2) +
-            bob_offset;
+            sfml->game->player->bob_offset * BOB_MULTIPLIER;
         render_textured_wall_strip(sfml, params);
     }
 }

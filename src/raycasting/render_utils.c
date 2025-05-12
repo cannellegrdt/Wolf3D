@@ -7,13 +7,13 @@
 
 #include "wolf3d.h"
 
-void render_row(triangle_params_t params, sfVector2u window_size, sfml_t *sfml)
+void calculate_camera_vectors(sfml_t *sfml, sfVector2f *cos,
+    sfVector2f *sin)
 {
-    for (unsigned int x = 0; x < window_size.x; x += 1) {
-        calculate_ray_angle(&params, x, window_size,
-            sfml->game->player->angle);
-        add_triangle(params, sfml);
-    }
+    cos->x = cosf(sfml->game->player->angle - FOV / 2.0f);
+    sin->x = sinf(sfml->game->player->angle - FOV / 2.0f);
+    cos->y = cosf(sfml->game->player->angle + FOV / 2.0f);
+    sin->y = sinf(sfml->game->player->angle + FOV / 2.0f);
 }
 
 void calculate_ray_angle(triangle_params_t *params, unsigned int x,
