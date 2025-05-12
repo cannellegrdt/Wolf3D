@@ -32,9 +32,12 @@
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
-    #define FOV (PI / 2)
+    #define FOV (PI / 2.5f)
     #define NUM_RAYS 600
     #define PLAYER_HEIGHT 30
+
+    #define GRID_SIZE_X 250
+    #define GRID_SIZE_Y 250
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
@@ -73,6 +76,22 @@ enum substate {
     NORMAL,
     MINI_MAP
 };
+
+typedef struct sprite_s {
+    float x;
+    float y;
+    int texture_id;
+    float distance;
+    float angle;
+    float size;
+    int is_visible;
+} sprite_t;
+
+typedef struct sprites_manager_s {
+    sprite_t *sprites;
+    int count;
+    int capacity;
+} sprites_manager_t;
 
 typedef struct texture_s {
     sfTexture *texture;
@@ -147,6 +166,7 @@ typedef struct game_s {
     texture_t wall_texture;
     texture_t floor_texture;
     texture_t ceiling_texture;
+    sprites_manager_t *sprites;
 } game_t;
 
 typedef struct sfml_s {
@@ -181,12 +201,89 @@ typedef struct wall_hit_data_s {
     float vert_dist;
 } wall_hit_data_t;
 
+typedef struct sprite_params_s {
+    float x;
+    float y;
+    int texture_id;
+    float size;
+} sprite_params_t;
+
 typedef struct player_movement_s {
     float current_speed;
     float acceleration;
     int forward_key;
     int strafe_key;
 } player_movement_t;
+
+typedef struct floor_render_params_s {
+    float ray_dir_x0;
+    float ray_dir_y0;
+    float ray_dir_x1;
+    float ray_dir_y1;
+    float player_height;
+    float tile_world_size;
+    int block_size;
+    sfVector2u window_size;
+    texture_t *floor_texture;
+    sfRenderWindow *window;
+    player_t *player;
+} floor_render_params_t;
+
+typedef struct floor_row_data_s {
+    float row_distance;
+    float floor_step_x;
+    float floor_step_y;
+    float floor_x_start;
+    float floor_y_start;
+    float brightness;
+} floor_row_data_t;
+
+typedef struct triangle_params_s {
+    float brightness;
+    float next_brightness;
+    float ray_angle;
+    float next_ray_angle;
+    float row_distance;
+    float next_row_distance;
+    sfVertexArray *vertices;
+    int x;
+    int y;
+} triangle_params_t;
+
+typedef struct vect_s {
+    float ray_dir_x1;
+    float ray_dir_y1;
+    float ray_dir_x2;
+    float ray_dir_y2;
+    float screen_x1;
+    float screen_x2;
+    float row_distance1_f;
+    float row_distance2_f;
+    float row_brightness1_f;
+    float row_brightness2_f;
+    float screen_y1_f;
+    float screen_y2_f;
+    float row_distance1_c;
+    float row_distance2_c;
+    float row_brightness1_c;
+    float row_brightness2_c;
+    float screen_y1_c;
+    float screen_y2_c;
+} vect_t;
+
+typedef struct fetch_vect_params_s {
+    float ray_dir_x;
+    float ray_dir_y;
+    float row_dist;
+    float row_brightness;
+    float screen_x;
+    float screen_y;
+} fetch_vect_params_t;
+
+typedef struct cos_sin {
+    sfVector2f cos;
+    sfVector2f sin;
+} cos_sin_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -266,8 +363,6 @@ void cast_all_rays(sfml_t *sfml);
 void calculate_wall_hit(sfml_t *sfml, float ray_angle, int ray_id);
 void adjust_for_ray_direction(float ray_angle, float next_coord,
     float *check_coord, int is_x_axis);
-void render_ceiling(sfml_t *sfml);
-void render_floor(sfml_t *sfml);
 void render_walls(sfml_t *sfml);
 void load_textures(sfml_t *sfml);
 void free_textures(sfml_t *sfml);
@@ -277,6 +372,22 @@ void calculate_wall_hit_from_horizontal(sfml_t *sfml, float ray_angle,
 float calculate_vertical_distance(sfml_t *sfml, float ray_angle);
 void calculate_wall_hit_from_vertical(sfml_t *sfml, float ray_angle,
     int ray_id);
+void render_textured_floor(sfml_t *sfml);
+void add_triangle(triangle_params_t params, sfml_t *sfml);
+void render_row(triangle_params_t params, sfVector2u window_size,
+    sfml_t *sfml);
+sfVertexArray *create_vertex_array(void);
+void calculate_ray_angle(triangle_params_t *params, unsigned int x,
+    sfVector2u window_size, float player_angle);
+
+// SPRITES //
+void init_sprites(sfml_t *sfml);
+void free_sprites(sfml_t *sfml);
+void add_sprite(sfml_t *sfml, sprite_params_t params);
+void update_sprites(sfml_t *sfml);
+void sort_sprites_by_distance(sfml_t *sfml);
+void find_visible_sprites(sfml_t *sfml);
+void render_sprites(sfml_t *sfml);
 
 /// TOOLS ///
 void *salloc(size_t size);
@@ -293,4 +404,7 @@ void init_next_coordinates(float xintercept, float yintercept,
     float *next_x, float *next_y);
 float calculate_actual_distance(float x1, float y1, float x2, float y2);
 int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
+sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
+
+void render_floor_ceiling(sfml_t *sfml);
 #endif
