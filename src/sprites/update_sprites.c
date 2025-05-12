@@ -1,5 +1,5 @@
 /*
-** EPITECH PROJECT, 2024
+** EPITECH PROJECT, 2025
 ** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
 ** File description:
 ** update_sprites.c

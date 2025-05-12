@@ -1,5 +1,5 @@
 /*
-** EPITECH PROJECT, 2024
+** EPITECH PROJECT, 2025
 ** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
 ** File description:
 ** init_sprites.c
@@ -12,7 +12,8 @@ void init_sprites(sfml_t *sfml)
     sfml->game->sprites = salloc(sizeof(sprites_manager_t));
     sfml->game->sprites->capacity = 32;
     sfml->game->sprites->count = 0;
-    sfml->game->sprites->sprites = salloc(sizeof(sprite_t) * sfml->game->sprites->capacity);
+    sfml->game->sprites->sprites = salloc(sizeof(sprite_t) *
+        sfml->game->sprites->capacity);
 }
 
 void free_sprites(sfml_t *sfml)

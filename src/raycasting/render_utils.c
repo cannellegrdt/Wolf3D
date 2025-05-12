@@ -1,5 +1,5 @@
 /*
-** EPITECH PROJECT, 2024
+** EPITECH PROJECT, 2025
 ** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
 ** File description:
 ** render_utils.c
@@ -36,8 +36,29 @@ sfVertexArray *create_vertex_array(void)
 
 static sfColor fetch_color(float brightness)
 {
-    return sfColor_fromRGB(255 * brightness, 255 * brightness,
-        255 * brightness);
+    unsigned int value = 255 * brightness;
+
+    if (value > 255)
+        value = 255;
+    return sfColor_fromRGB(value, value, value);
+}
+
+sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params)
+{
+    sfVector2f tex = {
+        fmodf(sfml->game->player->x / 1.5 + params.ray_dir_x * params.row_dist,
+            TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.width,
+        fmodf(sfml->game->player->y / 1.5 + params.ray_dir_y * params.row_dist,
+            TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.height
+    };
+
+    if (tex.x < 0)
+        tex.x += sfml->game->ceiling_texture.width;
+    if (tex.y < 0)
+        tex.y += sfml->game->ceiling_texture.height;
+    return (sfVertex){.position = {params.screen_x, params.screen_y},
+    .color = fetch_color(params.row_brightness),
+    .texCoords = {tex.x, tex.y}};
 }
 
 static sfVector2f fetch_tex(float ray_angle, float row_distance, sfml_t *sfml,

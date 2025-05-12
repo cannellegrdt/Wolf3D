@@ -32,7 +32,7 @@
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
-    #define FOV (PI / 2)
+    #define FOV (PI / 2.5f)
     #define NUM_RAYS 600
     #define PLAYER_HEIGHT 30
 
@@ -201,6 +201,13 @@ typedef struct wall_hit_data_s {
     float vert_dist;
 } wall_hit_data_t;
 
+typedef struct sprite_params_s {
+    float x;
+    float y;
+    int texture_id;
+    float size;
+} sprite_params_t;
+
 typedef struct player_movement_s {
     float current_speed;
     float acceleration;
@@ -264,6 +271,19 @@ typedef struct vect_s {
     float screen_y2_c;
 } vect_t;
 
+typedef struct fetch_vect_params_s {
+    float ray_dir_x;
+    float ray_dir_y;
+    float row_dist;
+    float row_brightness;
+    float screen_x;
+    float screen_y;
+} fetch_vect_params_t;
+
+typedef struct cos_sin {
+    sfVector2f cos;
+    sfVector2f sin;
+} cos_sin_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -363,7 +383,7 @@ void calculate_ray_angle(triangle_params_t *params, unsigned int x,
 // SPRITES //
 void init_sprites(sfml_t *sfml);
 void free_sprites(sfml_t *sfml);
-void add_sprite(sfml_t *sfml, float x, float y, int texture_id, float size);
+void add_sprite(sfml_t *sfml, sprite_params_t params);
 void update_sprites(sfml_t *sfml);
 void sort_sprites_by_distance(sfml_t *sfml);
 void find_visible_sprites(sfml_t *sfml);
@@ -384,10 +404,7 @@ void init_next_coordinates(float xintercept, float yintercept,
     float *next_x, float *next_y);
 float calculate_actual_distance(float x1, float y1, float x2, float y2);
 int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
+sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
 
-void render_floor_ceiling_optimized(sfml_t *sfml);
-sfVector2f calculate_texture_coords(float ray_angle, float distance, player_t *player, int tex_width, int tex_height);
-sfColor get_distance_color(float brightness);
-
-
+void render_floor_ceiling(sfml_t *sfml);
 #endif

@@ -1,5 +1,5 @@
 /*
-** EPITECH PROJECT, 2024
+** EPITECH PROJECT, 2025
 ** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
 ** File description:
 ** bss.c
@@ -26,25 +26,23 @@ static int is_sprite_visible(sfml_t *sfml, sprite_t *sprite)
 static void binary_search_visible_sprites(sfml_t *sfml, int start, int end)
 {
     int mid = start + (end - start) / 2;
-    sprite_t *sprite;
+    sprite_t *sprite = &sfml->game->sprites->sprites[mid];
 
     if (start > end)
         return;
-    sprite = &sfml->game->sprites->sprites[mid];
     sprite->is_visible = is_sprite_visible(sfml, sprite);
     if (sprite->is_visible) {
         binary_search_visible_sprites(sfml, start, mid - 1);
         binary_search_visible_sprites(sfml, mid + 1, end);
+        return;
+    }
+    if (sprite->angle < - FOV / 2) {
+        binary_search_visible_sprites(sfml, mid + 1, end);
+    } else if (sprite->angle > FOV / 2) {
+        binary_search_visible_sprites(sfml, start, mid - 1);
     } else {
-        if (sprite->angle < - FOV / 2 || sprite->angle > FOV / 2) {
-            if (sprite->angle < -FOV/2)
-                binary_search_visible_sprites(sfml, mid + 1, end);
-            else
-                binary_search_visible_sprites(sfml, start, mid - 1);
-        } else {
-            binary_search_visible_sprites(sfml, start, mid - 1);
-            binary_search_visible_sprites(sfml, mid + 1, end);
-        }
+        binary_search_visible_sprites(sfml, start, mid - 1);
+        binary_search_visible_sprites(sfml, mid + 1, end);
     }
 }
 

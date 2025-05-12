@@ -170,6 +170,6 @@ void render_wall_columns(sfml_t *sfml)
 
 void render_walls(sfml_t *sfml)
 {
-    render_floor_ceiling_optimized(sfml);
+    render_floor_ceiling(sfml);
     render_wall_columns(sfml);
 }
