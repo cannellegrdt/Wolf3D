@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** wolf3d
 ** File description:
-** render_walls.c
+** render_surfaces.c
 */
 
 #include "wolf3d.h"
@@ -162,12 +162,12 @@ void render_wall_columns(sfml_t *sfml)
             sfml->game->rays[i].distance * cos(sfml->game->rays[i].angle -
             sfml->game->player->angle), window_size.y);
         params.top_pixel = (window_size.y / 2) - (params.height / 2) +
-            sfml->game->player->bob_offset * BOB_MULTIPLIER;
+            (sfml->game->player->bob_offset * BOB_MULTIPLIER);
         render_textured_wall_strip(sfml, params);
     }
 }
 
-void render_walls(sfml_t *sfml)
+void render_surfaces(sfml_t *sfml)
 {
     render_floor_ceiling(sfml);
     render_wall_columns(sfml);

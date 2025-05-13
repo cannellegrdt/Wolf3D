@@ -14,52 +14,6 @@ static void destroy_vertex_arrays(sfVertexArray *ceiling_vertices,
     sfVertexArray_destroy(floor_vertices);
 }
 
-void draw_vertices_floor(sfVertexArray *vertices, sfml_t *sfml, vect_t *vec)
-{
-    sfVertex v1 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x1,
-        vec->ray_dir_y1, vec->row_distance1_f, vec->row_brightness1_f,
-        vec->screen_x1, vec->screen_y1_f});
-    sfVertex v2 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x2,
-        vec->ray_dir_y2, vec->row_distance1_f, vec->row_brightness1_f,
-        vec->screen_x2, vec->screen_y1_f});
-    sfVertex v3 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x1,
-        vec->ray_dir_y1, vec->row_distance2_f, vec->row_brightness2_f,
-        vec->screen_x1, vec->screen_y2_f});
-    sfVertex v4 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x2,
-        vec->ray_dir_y2, vec->row_distance2_f, vec->row_brightness2_f,
-        vec->screen_x2, vec->screen_y2_f});
-
-    sfVertexArray_append(vertices, v1);
-    sfVertexArray_append(vertices, v2);
-    sfVertexArray_append(vertices, v3);
-    sfVertexArray_append(vertices, v2);
-    sfVertexArray_append(vertices, v4);
-    sfVertexArray_append(vertices, v3);
-}
-
-void draw_vertices_ceiling(sfVertexArray *vertices, sfml_t *sfml, vect_t *vec)
-{
-    sfVertex v1 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x1,
-        vec->ray_dir_y1, vec->row_distance1_c, vec->row_brightness1_c,
-        vec->screen_x1, vec->screen_y1_c});
-    sfVertex v2 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x2,
-        vec->ray_dir_y2, vec->row_distance1_c, vec->row_brightness1_c,
-        vec->screen_x2, vec->screen_y1_c});
-    sfVertex v3 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x1,
-        vec->ray_dir_y1, vec->row_distance2_c, vec->row_brightness2_c,
-        vec->screen_x1, vec->screen_y2_c});
-    sfVertex v4 = fetch_vect(sfml, (fetch_vect_params_t){vec->ray_dir_x2,
-        vec->ray_dir_y2, vec->row_distance2_c, vec->row_brightness2_c,
-        vec->screen_x2, vec->screen_y2_c});
-
-    sfVertexArray_append(vertices, v1);
-    sfVertexArray_append(vertices, v2);
-    sfVertexArray_append(vertices, v3);
-    sfVertexArray_append(vertices, v2);
-    sfVertexArray_append(vertices, v4);
-    sfVertexArray_append(vertices, v3);
-}
-
 static void setup_vertex_arrays(sfVertexArray **ceiling, sfVertexArray **floor)
 {
     *ceiling = sfVertexArray_create();
@@ -158,7 +112,8 @@ void render_floor_ceiling(sfml_t *sfml)
     sfVector2f cos;
     sfVector2f sin;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float horizon = window_size.y / 2 + sfml->game->player->bob_offset;
+    float horizon = window_size.y / 2 +
+        sfml->game->player->bob_offset * BOB_MULTIPLIER;
 
     setup_vertex_arrays(&ceiling_vertices, &floor_vertices);
     calculate_camera_vectors(sfml, &cos, &sin);
@@ -166,8 +121,7 @@ void render_floor_ceiling(sfml_t *sfml)
         calculate_row_properties(y, horizon, window_size.y, &vect);
         for (int x = 0; x < GRID_SIZE_X; x++) {
             process_grid_cell(x, sfml, &vect, (cos_sin_t){cos, sin});
-            draw_vertices_ceiling(ceiling_vertices, sfml, &vect);
-            draw_vertices_floor(floor_vertices, sfml, &vect);
+            draw_vertices(ceiling_vertices, floor_vertices, sfml, &vect);
         }
     }
     render_vertex_arrays(sfml, ceiling_vertices, floor_vertices);

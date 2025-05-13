@@ -36,8 +36,8 @@
     #define NUM_RAYS 800
     #define PLAYER_HEIGHT 30
 
-    #define GRID_SIZE_X 128
-    #define GRID_SIZE_Y 128
+    #define GRID_SIZE_X 96
+    #define GRID_SIZE_Y 96
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
@@ -51,10 +51,10 @@
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
     #define BOB_SPEED 10.0f
-    #define BOB_MULTIPLIER 1.25f
+    #define BOB_MULTIPLIER 3.0f
 
-    #define MINI_MAP_MIN_ZOOM_X 640.0f
-    #define MINI_MAP_MIN_ZOOM_Y 360.0f
+    #define MINI_MAP_MIN_ZOOM_X 600.0f
+    #define MINI_MAP_MIN_ZOOM_Y 320.0f
     #define MINI_MAP_MAX_ZOOM_X 1280.0f
     #define MINI_MAP_MAX_ZOOM_Y 720.0f
 
@@ -372,7 +372,7 @@ void cast_all_rays(sfml_t *sfml);
 void calculate_wall_hit(sfml_t *sfml, float ray_angle, int ray_id);
 void adjust_for_ray_direction(float ray_angle, float next_coord,
     float *check_coord, int is_x_axis);
-void render_walls(sfml_t *sfml);
+void render_surfaces(sfml_t *sfml);
 void load_textures(sfml_t *sfml);
 void free_textures(sfml_t *sfml);
 float calculate_horizontal_distance(sfml_t *sfml, float ray_angle);
@@ -388,6 +388,8 @@ void calculate_camera_vectors(sfml_t *sfml, sfVector2f *cos,
 sfVertexArray *create_vertex_array(void);
 void calculate_ray_angle(triangle_params_t *params, unsigned int x,
     sfVector2u window_size, float player_angle);
+void draw_vertices(sfVertexArray *ceiling_vertices,
+    sfVertexArray *floor_vertices, sfml_t *sfml, vect_t *vec);
 
 // SPRITES //
 void init_sprites(sfml_t *sfml);
