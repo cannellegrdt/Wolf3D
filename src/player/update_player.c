@@ -85,11 +85,12 @@ void update_player(sfml_t *sfml)
 
     sfml->clocks->deltaTime = sfTime_asSeconds(elapsed);
     dt_factor = sfml->clocks->deltaTime * 60.0f;
-    if (sfml->clocks->deltaTime > 0.1f)
-        sfml->clocks->deltaTime = 0.1f;
+    if (sfml->clocks->deltaTime < 0.0075f)
+        return;
     update_player_rotation(sfml);
     update_player_movement(sfml, dt_factor);
     apply_momentum(sfml, dt_factor);
     update_camera_bob(sfml, dt_factor);
     sfClock_restart(sfml->clocks->clock);
+    sfml->clocks->deltaTime = 0.0f;
 }

@@ -38,8 +38,13 @@ void render_color(sfml_t *sfml)
 
 void change_bg_sprite(sfml_t *sfml)
 {
-    sfImage *image = sfRenderWindow_capture(sfml->window);
+    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    sfTexture *temp_texture = sfTexture_create(window_size.x, window_size.y);
+    sfImage *image;
 
+    sfTexture_updateFromRenderWindow(temp_texture, sfml->window, 0, 0);
+    image = sfTexture_copyToImage(temp_texture);
+    sfTexture_destroy(temp_texture);
     sfTexture_destroy(sfml->menu->bg_texture);
     sfml->menu->bg_texture = sfTexture_createFromImage(image, NULL);
     sfSprite_setTexture(sfml->menu->bg_sprite, sfml->menu->bg_texture, sfTrue);

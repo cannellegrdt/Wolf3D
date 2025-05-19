@@ -14,7 +14,7 @@ void switch_state(sfml_t *sfml, enum gamestate state,
     sfml->events_func = evnt;
     sfml->state = state;
     if (state == GAME)
-        sfml->clocks->deltaTime = 100.0f;
+        sfml->clocks->deltaTime = 0.0f;
     sfRenderWindow_setMouseCursorVisible(sfml->window, (state == MENU));
 }
 
