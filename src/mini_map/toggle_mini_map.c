@@ -9,19 +9,20 @@
 
 void toggle_mini_map(sfml_t *sfml)
 {
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    sfVector2u window = sfRenderWindow_getSize(sfml->window);
 
-    if (sfml->game->substate == NORMAL) {
-        sfml->game->substate = MINI_MAP;
+    if (sfml->game->game_substate == NORMAL) {
+        sfml->game->game_substate = MINI_MAP;
         sfView_setSize(sfml->game->cameras->camGame,
-            (sfVector2f){window_size.x, window_size.y});
+            (sfVector2f){MINI_MAP_MIN_ZOOM_X * 1.75,
+                MINI_MAP_MIN_ZOOM_Y * 1.75});
     } else {
-        sfml->game->substate = NORMAL;
+        sfml->game->game_substate = NORMAL;
         sfView_setSize(sfml->game->cameras->camGame,
-            (sfVector2f){window_size.x, window_size.y});
+            (sfVector2f){window.x, window.y});
         sfView_setCenter(sfml->game->cameras->camGame,
-            (sfVector2f){window_size.x / 2,
-                (window_size.y / 2) +
+            (sfVector2f){window.x / 2,
+                (window.y / 2) +
                 sfSprite_getScale(sfml->game->hud->stbar).y + PLAYER_HEIGHT});
     }
 }

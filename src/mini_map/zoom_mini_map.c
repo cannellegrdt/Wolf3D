@@ -29,7 +29,7 @@ void mini_map_zoom(sfml_t *sfml)
 {
     sfVector2f current_size;
 
-    if (sfml->game->substate != MINI_MAP)
+    if (sfml->game->game_substate != MINI_MAP)
         return;
     current_size = sfView_getSize(sfml->game->cameras->camGame);
     if (sfml->event.mouseWheelScroll.delta > 0)

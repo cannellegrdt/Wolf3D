@@ -18,7 +18,12 @@ void init_sprites(sfml_t *sfml)
 
 void free_sprites(sfml_t *sfml)
 {
-    free(sfml->game->sprites->sprites);
+    if (!sfml->game->sprites)
+        return;
+    if (sfml->game->sprites->sprites) {
+        free(sfml->game->sprites->sprites);
+        sfml->game->sprites->sprites = NULL;
+    }
     free(sfml->game->sprites);
     sfml->game->sprites = NULL;
 }

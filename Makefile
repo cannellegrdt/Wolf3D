@@ -6,7 +6,8 @@
 ##
 
 SRC =	$(wildcard src/*.c) \
-		$(wildcard src/**/*.c)
+		$(wildcard src/**/*.c) \
+		$(wildcard src/**/***/*.c)
 
 OBJ = $(SRC:.c=.o)
 NAME = wolf3d
@@ -14,6 +15,12 @@ NAME = wolf3d
 CC = gcc
 CFLAGS += -Wall -Wextra -Wpedantic -I./include
 CSFML_FLAGS = -lcsfml-graphics -lcsfml-window -lcsfml-system -lcsfml-audio
+
+ifeq ($(ENV), dev)
+	CFLAGS	+=	-g3 -DENV_DEV
+else
+	CFLAGS	+=	-O2 -fno-builtin
+endif
 
 all: $(NAME)
 

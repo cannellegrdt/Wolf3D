@@ -15,7 +15,7 @@ void draw_hud(sfml_t *sfml)
 
 void draw(sfml_t *sfml)
 {
-    switch (sfml->game->substate) {
+    switch (sfml->game->game_substate) {
         case NORMAL:
             sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
             cast_all_rays(sfml);
@@ -31,4 +31,10 @@ void draw(sfml_t *sfml)
         default:
             break;
     }
+}
+
+void update_game(sfml_t *sfml)
+{
+    draw(sfml);
+    update_player(sfml);
 }

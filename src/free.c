@@ -10,8 +10,10 @@
 void free_sfml(sfml_t *sfml)
 {
     free_game(sfml);
+    free_menu(sfml);
     free_music(sfml);
     free_clock(sfml);
+    free_sounds(sfml);
     free_fonts(sfml);
     free_window(sfml);
 }

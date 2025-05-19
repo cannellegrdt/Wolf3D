@@ -20,8 +20,7 @@ int main(int ac, char **av)
         while (sfRenderWindow_pollEvent(sfml.window, &sfml.event))
             events(&sfml);
         sfRenderWindow_clear(sfml.window, sfBlack);
-        draw(&sfml);
-        update(&sfml);
+        sfml.update_func(&sfml);
         sfRenderWindow_display(sfml.window);
     }
     free_sfml(&sfml);

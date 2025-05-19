@@ -26,8 +26,8 @@
 
     #define PI 3.14159265358979323846
 
-    #define WINDOW_WIDTH 1280
-    #define WINDOW_HEIGHT 720
+    #define WINDOW_WIDTH 1600
+    #define WINDOW_HEIGHT 900
 
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
@@ -53,8 +53,8 @@
     #define BOB_SPEED 10.0f
     #define BOB_MULTIPLIER 3.0f
 
-    #define MINI_MAP_MIN_ZOOM_X 600.0f
-    #define MINI_MAP_MIN_ZOOM_Y 320.0f
+    #define MINI_MAP_MIN_ZOOM_X 640.0f
+    #define MINI_MAP_MIN_ZOOM_Y 360.0f
     #define MINI_MAP_MAX_ZOOM_X 1280.0f
     #define MINI_MAP_MAX_ZOOM_Y 720.0f
 
@@ -66,6 +66,13 @@
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
+    #define MAX_SOUND_BUFFER 128
+
+extern char **menu_sections;
+extern char **options_sections;
+
+typedef struct sfml_s sfml_t;
+
 enum gamestate {
     MENU,
     GAME,
@@ -73,10 +80,30 @@ enum gamestate {
     EXIT
 };
 
-enum substate {
+enum game_substate {
     NORMAL,
     MINI_MAP
 };
+
+enum menu_substate {
+    MAIN,
+    OPTIONS
+};
+
+typedef struct {
+    sfSound *sound;
+    sfSoundBuffer *buffer;
+} sound_player_t;
+
+typedef struct clocks_s {
+    sfClock *clock;
+    float deltaTime;
+} clocks_t;
+
+typedef struct sound_handler_s {
+    sound_player_t *sound_player[MAX_SOUND_BUFFER];
+    int active_sound_count;
+} sound_handler_t;
 
 typedef struct sprite_s {
     float x;
@@ -87,6 +114,22 @@ typedef struct sprite_s {
     float size;
     int is_visible;
 } sprite_t;
+
+typedef struct sprite_sheet_s {
+    sfSprite *sprite;
+    sfTexture *texture;
+    sfVector2i *offsets;
+    int width;
+    int height;
+    int frames;
+    int current_frame;
+} sprite_sheet_t;
+
+typedef struct {
+    sfSprite *sprite;
+    sfTexture *texture;
+    sfFloatRect bounds;
+} menu_button_t;
 
 typedef struct sprites_manager_s {
     sprite_t *sprites;
@@ -161,7 +204,7 @@ typedef struct game_s {
     hud_t *hud;
     player_t *player;
     int map[MAP_HEIGHT][MAP_WIDTH];
-    enum substate substate;
+    enum game_substate game_substate;
     mini_map_t *mini_map;
     ray_t *rays;
     texture_t wall_texture;
@@ -170,14 +213,40 @@ typedef struct game_s {
     sprites_manager_t *sprites;
 } game_t;
 
+typedef struct options_s {
+    menu_button_t *exit;
+} options_t;
+
+typedef struct menu_s {
+    enum menu_substate menu_substate;
+    sfTexture *background_texture;
+    sfImage *background;
+    sfSprite *bg_sprite;
+    sfTexture *bg_texture;
+    sfSprite *doom_sprite;
+    sfTexture *doom_texture;
+    options_t *options;
+    menu_button_t *start_b;
+    menu_button_t *options_b;
+    menu_button_t *exit_b;
+    menu_button_t *back_b;
+    sprite_sheet_t *skull_sheet;
+    int game_started;
+    int intro;
+} menu_t;
+
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
     sfMusic *music;
-    sfClock *clock;
+    clocks_t *clocks;
     enum gamestate state;
     fonts_t *fonts;
     game_t *game;
+    menu_t *menu;
+    void (*update_func)(sfml_t *sfml);
+    void (*events_func)(sfml_t *sfml);
+    sound_handler_t *sound;
 } sfml_t;
 
 /// CODING STYLE ///
@@ -319,6 +388,9 @@ void free_fonts(sfml_t *sfml);
 
 /// GAME ///
 void init_game(sfml_t *sfml);
+void game_events(sfml_t *sfml);
+void reset_game(sfml_t *sfml);
+void update_game(sfml_t *sfml);
 void free_game(sfml_t *sfml);
 void init_rays(ray_t *ray);
 
@@ -366,6 +438,23 @@ void render_mini_map(sfml_t *sfml);
 void draw_wall_sides(sfml_t *sfml, int x, int y);
 void toggle_mini_map(sfml_t *sfml);
 
+/// MENUS ///
+void init_menu(sfml_t *sfml);
+menu_button_t *create_menu_button(sfml_t *sfml, char const *texture_path,
+    int n);
+sfSprite *create_color_sprite(unsigned int width, unsigned height,
+    sfColor color);
+void update_menu(sfml_t *sfml);
+void events_menu(sfml_t *sfml);
+void free_menu(sfml_t *sfml);
+void render_color(sfml_t *sfml);
+
+void init_options(sfml_t *sfml);
+void update_options(sfml_t *sfml);
+void events_options(sfml_t *sfml);
+void update_options(sfml_t *sfml);
+void free_options(sfml_t *sfml);
+
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
 void cast_all_rays(sfml_t *sfml);
@@ -391,7 +480,7 @@ void calculate_ray_angle(triangle_params_t *params, unsigned int x,
 void draw_vertices(sfVertexArray *ceiling_vertices,
     sfVertexArray *floor_vertices, sfml_t *sfml, vect_t *vec);
 
-// SPRITES //
+/// SPRITES ///
 void init_sprites(sfml_t *sfml);
 void free_sprites(sfml_t *sfml);
 void add_sprite(sfml_t *sfml, sprite_params_t params);
@@ -399,11 +488,28 @@ void update_sprites(sfml_t *sfml);
 void sort_sprites_by_distance(sfml_t *sfml);
 void find_visible_sprites(sfml_t *sfml);
 void render_sprites(sfml_t *sfml);
+sprite_sheet_t *create_sprite_sheet(char const *img, int width,
+    int height, int frames);
+void set_current_frame(sprite_sheet_t *sheet, int frame);
+void update_sprite_sheet(sfml_t *sfml, sprite_sheet_t *sheet);
+void free_sprite_sheet(sprite_sheet_t *sheet);
 
 /// TOOLS ///
 void *salloc(size_t size);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);
+void init_sounds(sfml_t *sfml);
+void free_sounds(sfml_t *sfml);
+void play_sound(sfml_t *sfml, const char *snd, int vol);
+void sound_update(sfml_t *sfml);
+void destroy_sounds(sfml_t *sfml);
+void change_bg_sprite(sfml_t *sfml);
+float get_centered_x(sfml_t *sfml, sfSprite *sprite);
+float get_centered_y(sfml_t *sfml, sfSprite *sprite);
+void switch_state(sfml_t *sfml, enum gamestate state,
+    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml));
+void switch_menu_substate(sfml_t *sfml, enum menu_substate substate,
+    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml));
 
 int is_wall(sfml_t *sfml, float x, float y);
 int is_within_bounds(float next_x, float next_y);

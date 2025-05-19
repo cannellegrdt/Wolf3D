@@ -10,11 +10,15 @@
 void init_sfml(sfml_t *sfml)
 {
     srand(time(NULL));
-    sfml->state = GAME;
+    sfml->state = MENU;
     init_window(sfml);
+    init_sounds(sfml);
     init_fonts(sfml);
     init_game(sfml);
+    init_menu(sfml);
     init_clock(sfml);
     open_map(sfml, NULL);
     init_music(sfml);
+    sfml->update_func = &update_menu;
+    sfml->events_func = &events_menu;
 }
