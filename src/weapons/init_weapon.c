@@ -29,7 +29,11 @@ static float get_x_weapon_offset(enum WEAPONS type)
         case PISTOL:
             return 52.0f;
         case SHOTGUN:
-            return 14.0f;
+            return 15.0f;
+        case SUPER_SHOTGUN:
+            return 5.0f;
+        case CHAINGUN:
+            return 5.0f;
         default:
             return 0.0f;
     }
@@ -39,7 +43,7 @@ static float get_y_weapon_offset(enum WEAPONS type)
 {
     switch (type) {
         case CHAINGUN:
-            return -65.0f;
+            return -120.0f;
         default:
             return 0.0f;
     }
@@ -56,7 +60,7 @@ weapon_t *init_weapon(sfml_t *sfml, int type)
         get_centered_x(sfml, weapon->sheet->sprite) -
             get_x_weapon_offset(weapon->type),
         sfSprite_getPosition(sfml->game->hud->stbar).y -
-            weapon->sheet->height * 3.5f - get_y_weapon_offset(weapon->type)
+            weapon->sheet->height * 3.65f - get_y_weapon_offset(weapon->type)
     });
     weapon->shooting = 0;
     weapon->anim_timer = 0.0f;
