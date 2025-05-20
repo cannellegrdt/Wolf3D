@@ -14,6 +14,7 @@ void init_game(sfml_t *sfml)
     init_hud(sfml);
     init_cameras(sfml);
     init_player(sfml);
+    init_weapons(sfml);
     init_mini_map(sfml);
     load_textures(sfml);
     init_sprites(sfml);

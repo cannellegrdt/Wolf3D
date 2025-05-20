@@ -7,16 +7,22 @@
 
 #include "wolf3d.h"
 
+static void draw_game(sfml_t *sfml)
+{
+    sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
+    cast_all_rays(sfml);
+    render_surfaces(sfml);
+    render_sprites(sfml);
+    sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
+    draw_weapon(sfml);
+    draw_hud(sfml);
+}
+
 void draw(sfml_t *sfml)
 {
     switch (sfml->game->game_substate) {
         case NORMAL:
-            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
-            cast_all_rays(sfml);
-            render_surfaces(sfml);
-            render_sprites(sfml);
-            sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
-            draw_hud(sfml);
+            draw_game(sfml);
             break;
         case MINI_MAP:
             sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
@@ -25,6 +31,7 @@ void draw(sfml_t *sfml)
         default:
             break;
     }
+    update_weapon(sfml, sfml->game->player->weapon);
 }
 
 void update_game(sfml_t *sfml)

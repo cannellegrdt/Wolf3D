@@ -29,6 +29,8 @@
     #define WINDOW_WIDTH 1600
     #define WINDOW_HEIGHT 900
 
+    #define GAME_TIC 28.571 / 1000
+    #define FRAME_DURATION (GAME_TIC * 4)
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
@@ -67,27 +69,37 @@
     #define SOUND_EXT ".ogg"
 
     #define MAX_SOUND_BUFFER 128
+    #define MAX_ACTIVE_SOURCES 32
+
+    #define WEAPONS_AMOUNT 5
 
 extern char **menu_sections;
 extern char **options_sections;
 
 typedef struct sfml_s sfml_t;
 
-enum gamestate {
+enum GAME_STATE {
     MENU,
-    GAME,
-    INTERMISSION,
-    EXIT
+    GAME
 };
 
-enum game_substate {
+enum GAME_SUBSTATE {
     NORMAL,
     MINI_MAP
 };
 
-enum menu_substate {
+enum MENU_SUBSTATE {
     MAIN,
     OPTIONS
+};
+
+enum WEAPONS {
+    FIST,
+    PISTOL,
+    SHOTGUN,
+    SUPER_SHOTGUN,
+    CHAINGUN,
+    BFG9000
 };
 
 typedef struct {
@@ -98,6 +110,7 @@ typedef struct {
 typedef struct clocks_s {
     sfClock *clock;
     float deltaTime;
+    float elapsed;
 } clocks_t;
 
 typedef struct sound_handler_s {
@@ -149,6 +162,13 @@ typedef struct fonts_s {
     sfFont *doom_ui;
 } fonts_t;
 
+typedef struct weapon_s {
+    sprite_sheet_t *sheet;
+    enum WEAPONS type;
+    int shooting;
+    float anim_timer;
+} weapon_t;
+
 typedef struct player_s {
     float x;
     float y;
@@ -162,6 +182,7 @@ typedef struct player_s {
     int hp;
     int armor;
     int ammo;
+    weapon_t *weapon;
 } player_t;
 
 typedef struct ray_data_s {
@@ -212,8 +233,9 @@ typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
     player_t *player;
+    weapon_t **weapons;
     int map[MAP_HEIGHT][MAP_WIDTH];
-    enum game_substate game_substate;
+    enum GAME_SUBSTATE game_substate;
     mini_map_t *mini_map;
     ray_t *rays;
     texture_t wall_texture;
@@ -227,7 +249,7 @@ typedef struct options_s {
 } options_t;
 
 typedef struct menu_s {
-    enum menu_substate menu_substate;
+    enum MENU_SUBSTATE menu_substate;
     sfTexture *background_texture;
     sfImage *background;
     sfSprite *bg_sprite;
@@ -249,16 +271,27 @@ typedef struct sfml_s {
     sfEvent event;
     sfMusic *music;
     clocks_t *clocks;
-    enum gamestate state;
+    enum GAME_STATE state;
     fonts_t *fonts;
     game_t *game;
     menu_t *menu;
-    void (*update_func)(sfml_t *sfml);
-    void (*events_func)(sfml_t *sfml);
+    void (*update_f)(sfml_t *);
+    void (*events_f)(sfml_t *);
     sound_handler_t *sound;
 } sfml_t;
 
 /// CODING STYLE ///
+typedef struct switch_state_args_s {
+    enum GAME_STATE state;
+    void (*update)(sfml_t *);
+    void (*events)(sfml_t *);
+} switch_state_args_t;
+
+typedef struct switch_menu_substate_args_s {
+    enum MENU_SUBSTATE substate;
+    void (*update)(sfml_t *);
+    void (*events)(sfml_t *);
+} switch_menu_substate_args_t;
 typedef struct {
     int index;
     float strip_width;
@@ -409,6 +442,7 @@ void free_cameras(sfml_t *sfml);
 
 /// CLOCK ///
 void init_clock(sfml_t *sfml);
+void update_clock(sfml_t *sfml);
 void restart_clock(sfml_t *sfml);
 void free_clock(sfml_t *sfml);
 
@@ -503,8 +537,16 @@ void render_sprites(sfml_t *sfml);
 sprite_sheet_t *create_sprite_sheet(char const *img, int width,
     int height, int frames);
 void set_current_frame(sprite_sheet_t *sheet, int frame);
-void update_sprite_sheet(sfml_t *sfml, sprite_sheet_t *sheet);
+void update_skull(sfml_t *sfml, sprite_sheet_t *sheet);
 void free_sprite_sheet(sprite_sheet_t *sheet);
+
+/// WEAPONS ///
+void init_weapons(sfml_t *sfml);
+void switch_weapon(sfml_t *sfml, int direction);
+void draw_weapon(sfml_t *sfml);
+void play_weapon_sound(sfml_t *sfml, enum WEAPONS weapon);
+void update_weapon(sfml_t *sfml, weapon_t *weapon);
+void free_weapons(sfml_t *sfml);
 
 /// TOOLS ///
 void *salloc(size_t size);
@@ -518,10 +560,8 @@ void destroy_sounds(sfml_t *sfml);
 void change_bg_sprite(sfml_t *sfml);
 float get_centered_x(sfml_t *sfml, sfSprite *sprite);
 float get_centered_y(sfml_t *sfml, sfSprite *sprite);
-void switch_state(sfml_t *sfml, enum gamestate state,
-    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml));
-void switch_menu_substate(sfml_t *sfml, enum menu_substate substate,
-    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml));
+void switch_state(sfml_t *sfml, switch_state_args_t args);
+void switch_menu_substate(sfml_t *sfml, switch_menu_substate_args_t args);
 
 int is_wall(sfml_t *sfml, float x, float y);
 int is_within_bounds(float next_x, float next_y);
