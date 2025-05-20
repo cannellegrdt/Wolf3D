@@ -14,4 +14,5 @@ void init_window(sfml_t *sfml)
         "Wolf3d", sfClose, NULL
     );
     sfRenderWindow_setVerticalSyncEnabled(sfml->window, 1);
+    sfRenderWindow_setMouseCursorVisible(sfml->window, 0);
 }

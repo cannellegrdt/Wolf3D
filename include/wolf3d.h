@@ -118,7 +118,7 @@ typedef struct sound_handler_s {
     int active_sound_count;
 } sound_handler_t;
 
-typedef struct sprite_s {
+typedef struct wall_sprite_s {
     float x;
     float y;
     int texture_id;
@@ -126,6 +126,17 @@ typedef struct sprite_s {
     float angle;
     float size;
     int is_visible;
+} wall_sprite_t;
+
+typedef struct wall_sprites_manager_s {
+    wall_sprite_t *sprites;
+    int count;
+    int capacity;
+} wall_sprites_manager_t;
+
+typedef struct sprite_s {
+    sfSprite *sprite;
+    sfTexture *texture;
 } sprite_t;
 
 typedef struct sprite_sheet_s {
@@ -143,12 +154,6 @@ typedef struct {
     sfTexture *texture;
     sfFloatRect bounds;
 } menu_button_t;
-
-typedef struct sprites_manager_s {
-    sprite_t *sprites;
-    int count;
-    int capacity;
-} sprites_manager_t;
 
 typedef struct texture_s {
     sfTexture *texture;
@@ -236,7 +241,7 @@ typedef struct game_s {
     texture_t wall_texture;
     texture_t floor_texture;
     texture_t ceiling_texture;
-    sprites_manager_t *sprites;
+    wall_sprites_manager_t *sprites;
 } game_t;
 
 typedef struct options_s {
@@ -268,6 +273,7 @@ typedef struct sfml_s {
     clocks_t *clocks;
     enum GAME_STATE state;
     fonts_t *fonts;
+    sprite_t *cursor;
     game_t *game;
     menu_t *menu;
     void (*update_f)(sfml_t *);
@@ -418,6 +424,10 @@ void free_sfml(sfml_t *sfml);
 /// WINDOW ///
 void init_window(sfml_t *sfml);
 void free_window(sfml_t *sfml);
+
+void init_cursor(sfml_t *sfml);
+void update_mouse(sfml_t *sfml);
+void free_cursor(sfml_t *sfml);
 
 /// FONTS ///
 void init_fonts(sfml_t *sfml);
