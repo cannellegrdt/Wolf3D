@@ -146,6 +146,7 @@ typedef struct texture_s {
 
 typedef struct fonts_s {
     sfFont *eternal_ui;
+    sfFont *doom_ui;
 } fonts_t;
 
 typedef struct player_s {
@@ -158,6 +159,9 @@ typedef struct player_s {
     float bob_offset;
     float bob_phase;
     float bob_amplitude;
+    int hp;
+    int armor;
+    int ammo;
 } player_t;
 
 typedef struct ray_data_s {
@@ -185,10 +189,15 @@ typedef struct cameras_s {
 } cameras_t;
 
 typedef struct hud_s {
-    sfTexture *stbar_texture;
     sfSprite *stbar;
-    sfTexture *doom_guy_texture;
+    sfTexture *stbar_texture;
     sfSprite *doom_guy;
+    sfTexture *doom_guy_texture;
+    sfTexture *doom_sprite_texture;
+    int doomguy_anim_frame;
+    sfClock *doomguy_anim_clock;
+    int doomguy_face_column;
+    int doomguy_face_row;
 } hud_t;
 
 typedef struct mini_map_s {
@@ -406,6 +415,9 @@ void free_clock(sfml_t *sfml);
 /// HUD ///
 void init_hud(sfml_t *sfml);
 void free_hud(sfml_t *sfml);
+void draw_hud(sfml_t *sfml);
+void update_doom_guy_face(sfml_t *sfml);
+void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
