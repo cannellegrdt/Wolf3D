@@ -19,4 +19,5 @@ void init_player(sfml_t *sfml)
     sfml->game->player->bob_offset = 0.0f;
     sfml->game->player->bob_phase = 0.0f;
     sfml->game->player->bob_amplitude = 2.0f;
+    sfml->game->player->weapon = NULL;
 }

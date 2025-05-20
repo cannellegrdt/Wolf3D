@@ -29,12 +29,14 @@ void update_sprites(sfml_t *sfml)
         calculate_sprite_attributes(&manager->sprites[i], player);
 }
 
-void update_sprite_sheet(sfml_t *sfml, sprite_sheet_t *sheet)
+void update_skull(sfml_t *sfml, sprite_sheet_t *sheet)
 {
-    float dt = sfTime_asSeconds(sfClock_getElapsedTime(sfml->clocks->clock));
+    static float anim_timer = 0.0f;
+    static const float anim_delay = GAME_TIC * 24;
 
-    if (dt > 0.75f) {
-        set_current_frame(sheet, (sheet->current_frame) ? 0 : 1);
-        sfClock_restart(sfml->clocks->clock);
+    anim_timer += sfml->clocks->deltaTime;
+    if (anim_timer >= anim_delay) {
+        set_current_frame(sheet, sheet->current_frame == 1 ? 0 : 1);
+        anim_timer -= anim_delay;
     }
 }

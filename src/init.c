@@ -19,6 +19,6 @@ void init_sfml(sfml_t *sfml)
     init_clock(sfml);
     open_map(sfml, NULL);
     init_music(sfml);
-    sfml->update_func = &update_menu;
-    sfml->events_func = &events_menu;
+    sfml->update_f = &update_menu;
+    sfml->events_f = &events_menu;
 }

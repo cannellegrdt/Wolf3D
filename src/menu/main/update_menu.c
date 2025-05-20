@@ -19,7 +19,7 @@ void main_render(sfml_t *sfml)
     sfRenderWindow_drawSprite(sfml->window, sfml->menu->back_b->sprite,
         NULL);
     sfRenderWindow_drawSprite(sfml->window, sfml->menu->doom_sprite, NULL);
-    update_sprite_sheet(sfml, sfml->menu->skull_sheet);
+    update_skull(sfml, sfml->menu->skull_sheet);
     sfRenderWindow_drawSprite(sfml->window, sfml->menu->skull_sheet->sprite,
         NULL);
 }

@@ -7,6 +7,31 @@
 
 #include "wolf3d.h"
 
+static void game_mouse_events(sfml_t *sfml)
+{
+    if (sfml->game->player->weapon->shooting ||
+        sfml->game->player->weapon->sheet->current_frame != 0)
+        return;
+    sfml->game->player->weapon->shooting = 1;
+    if ((sfml->game->player->weapon->type == CHAINGUN ||
+        sfml->game->player->weapon->type == FIST)) {
+        sfml->game->player->weapon->anim_timer = FRAME_DURATION;
+        update_weapon(sfml, sfml->game->player->weapon);
+    } else
+        play_weapon_sound(sfml, sfml->game->player->weapon->type);
+}
+
+static void game_mouse_released_events(sfml_t *sfml,
+    int *stop_firing_requested)
+{
+    if (sfml->game->player->weapon->shooting) {
+        if (sfml->game->player->weapon->type == CHAINGUN)
+            sfml->game->player->weapon->shooting = 0;
+        if (sfml->game->player->weapon->type == FIST)
+            *stop_firing_requested = 1;
+    }
+}
+
 int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
 {
     float padding = 20.0f;
@@ -24,7 +49,22 @@ int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
     return 0;
 }
 
-void game_key_events(sfml_t *sfml)
+static void handle_numbers_input(sfKeyCode key,
+    int *weapon_switch_requested)
+{
+    if (key == sfKeyNum1)
+        *weapon_switch_requested = 1;
+    if (key == sfKeyNum2)
+        *weapon_switch_requested = 2;
+    if (key == sfKeyNum3)
+        *weapon_switch_requested = 3;
+    if (key == sfKeyQuote || key == sfKeyNum4)
+        *weapon_switch_requested = 4;
+    if (key == sfKeyNum5)
+        *weapon_switch_requested = 5;
+}
+
+void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
 {
     if (sfml->event.key.code == sfKeyEscape) {
         if (sfml->game->game_substate == MINI_MAP)
@@ -32,7 +72,8 @@ void game_key_events(sfml_t *sfml)
         else {
             play_sound(sfml, "menu_cancel", 100);
             change_bg_sprite(sfml);
-            switch_state(sfml, MENU, &update_menu, &events_menu);
+            switch_state(sfml, (switch_state_args_t)
+                {MENU, &update_menu, &events_menu});
             return;
         }
     }
@@ -44,12 +85,58 @@ void game_key_events(sfml_t *sfml)
     }
     if (sfml->event.key.code == sfKeyRControl)
         sfml->game->player->always_run = !sfml->game->player->always_run;
+    handle_numbers_input(sfml->event.key.code, weapon_switch_requested);
+}
+
+static void process_weapon_change(sfml_t *sfml, int *weapon_switch_requested)
+{
+    int target_weapon = sfml->game->player->weapon->type;
+
+    if (sfml->event.mouseWheelScroll.delta > 0)
+        target_weapon = (target_weapon % 5) + 1;
+    else if (sfml->event.mouseWheelScroll.delta < 0)
+        target_weapon = ((target_weapon + 3) % 5) + 1;
+    *weapon_switch_requested = target_weapon + 1;
+}
+
+void handle_key_inputs(sfml_t *sfml, int *weapon_switch_requested)
+{
+    if (sfml->event.type == sfEvtKeyPressed)
+        game_key_events(sfml, weapon_switch_requested);
+}
+
+void handle_mouse_inputs(sfml_t *sfml, int *weapon_switch_requested)
+{
+    static int stop_firing_requested = 0;
+
+    if (sfMouse_isButtonPressed(sfMouseLeft))
+        game_mouse_events(sfml);
+    else if (sfml->event.type == sfEvtMouseButtonReleased &&
+        sfml->event.mouseButton.button == sfMouseLeft)
+        game_mouse_released_events(sfml, &stop_firing_requested);
+    if (sfml->event.type == sfEvtMouseWheelScrolled) {
+        process_weapon_change(sfml, weapon_switch_requested);
+        mini_map_zoom(sfml);
+    }
+    if (stop_firing_requested == 1 &&
+        sfml->game->player->weapon->sheet->current_frame ==
+            sfml->game->player->weapon->sheet->frames - 1) {
+        sfml->game->player->weapon->shooting = 0;
+        stop_firing_requested = 0;
+    }
 }
 
 void game_events(sfml_t *sfml)
 {
-    if (sfml->event.type == sfEvtKeyPressed)
-        game_key_events(sfml);
-    if (sfml->event.type == sfEvtMouseWheelScrolled)
-        mini_map_zoom(sfml);
+    static int weapon_switch_requested = 0;
+
+    handle_key_inputs(sfml, &weapon_switch_requested);
+    handle_mouse_inputs(sfml, &weapon_switch_requested);
+    if (weapon_switch_requested != 0 &&
+        (!sfml->game->player->weapon->shooting ||
+        (sfml->game->player->weapon->type == CHAINGUN ||
+        sfml->game->player->weapon->type == FIST))) {
+        switch_weapon(sfml, (int)weapon_switch_requested - 1);
+        weapon_switch_requested = 0;
+    }
 }
