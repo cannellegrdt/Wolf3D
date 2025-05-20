@@ -7,12 +7,6 @@
 
 #include "wolf3d.h"
 
-void draw_hud(sfml_t *sfml)
-{
-    sfRenderWindow_drawSprite(sfml->window, sfml->game->hud->stbar, NULL);
-    sfRenderWindow_drawSprite(sfml->window, sfml->game->hud->doom_guy, NULL);
-}
-
 void draw(sfml_t *sfml)
 {
     switch (sfml->game->game_substate) {
