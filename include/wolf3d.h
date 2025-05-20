@@ -210,15 +210,10 @@ typedef struct cameras_s {
 } cameras_t;
 
 typedef struct hud_s {
-    sfSprite *stbar;
     sfTexture *stbar_texture;
-    sfSprite *doom_guy;
+    sfSprite *stbar;
     sfTexture *doom_guy_texture;
-    sfTexture *doom_sprite_texture;
-    int doomguy_anim_frame;
-    sfClock *doomguy_anim_clock;
-    int doomguy_face_column;
-    int doomguy_face_row;
+    sfSprite *doom_guy;
 } hud_t;
 
 typedef struct mini_map_s {
