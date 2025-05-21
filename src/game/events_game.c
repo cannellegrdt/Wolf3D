@@ -18,31 +18,6 @@ static void handle_stop_firing_requested(sfml_t *sfml,
     }
 }
 
-static void handle_shooting(sfml_t *sfml)
-{
-    if (sfml->game->player->weapon->shooting ||
-        sfml->game->player->weapon->sheet->current_frame != 0)
-        return;
-    sfml->game->player->weapon->shooting = 1;
-    if ((sfml->game->player->weapon->type == CHAINGUN ||
-        sfml->game->player->weapon->type == FIST)) {
-        sfml->game->player->weapon->anim_timer = FRAME_DURATION;
-        update_weapon(sfml, sfml->game->player->weapon);
-    } else
-        play_weapon_sound(sfml, sfml->game->player->weapon->type);
-}
-
-static void handle_release_shooting(sfml_t *sfml,
-    int *stop_firing_requested)
-{
-    if (sfml->game->player->weapon->shooting) {
-        if (sfml->game->player->weapon->type == CHAINGUN)
-            sfml->game->player->weapon->shooting = 0;
-        if (sfml->game->player->weapon->type == FIST)
-            *stop_firing_requested = 1;
-    }
-}
-
 int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y)
 {
     float padding = 20.0f;

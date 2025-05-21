@@ -17,8 +17,10 @@ static void handle_fist_anim(sfml_t *sfml, weapon_t *weapon)
         set_current_frame(weapon->sheet, new_current_frame);
         if (new_current_frame == 2)
             play_sound(sfml, "fist_swing", 100);
-        if (new_current_frame == 4)
+        if (new_current_frame == 4) {
             play_sound(sfml, "punch", 100);
+            play_weapon_particle(sfml);
+        }
         weapon->anim_timer -= FRAME_DURATION;
     }
 }
@@ -29,6 +31,7 @@ static void handle_chaingun_anim(sfml_t *sfml, weapon_t *weapon)
         set_current_frame(weapon->sheet,
             weapon->sheet->current_frame == 1 ? 2 : 1);
         play_weapon_sound(sfml, sfml->game->player->weapon->type);
+        play_weapon_particle(sfml);
         weapon->anim_timer -= FRAME_DURATION;
     }
 }
@@ -62,5 +65,45 @@ void update_weapon(sfml_t *sfml, weapon_t *weapon)
         weapon->anim_timer -= FRAME_DURATION;
         if (weapon->sheet->current_frame == weapon->sheet->frames - 1)
             weapon->shooting = 0;
+    }
+}
+
+static void make_particles_from_weapon(sfml_t *sfml, weapon_t *weapon)
+{
+    if (weapon->type == SHOTGUN) {
+        for (int i = 0; i < 7; i++)
+            play_weapon_particle(sfml);
+    }
+    if (weapon->type == SUPER_SHOTGUN) {
+        for (int i = 0; i < 20; i++)
+            play_weapon_particle(sfml);
+    }
+    play_weapon_particle(sfml);
+}
+
+void handle_shooting(sfml_t *sfml)
+{
+    if (sfml->game->player->weapon->shooting ||
+        sfml->game->player->weapon->sheet->current_frame != 0)
+        return;
+    sfml->game->player->weapon->shooting = 1;
+    if ((sfml->game->player->weapon->type == CHAINGUN ||
+        sfml->game->player->weapon->type == FIST)) {
+        sfml->game->player->weapon->anim_timer = FRAME_DURATION;
+        update_weapon(sfml, sfml->game->player->weapon);
+    } else {
+        make_particles_from_weapon(sfml, sfml->game->player->weapon);
+        play_weapon_sound(sfml, sfml->game->player->weapon->type);
+    }
+}
+
+void handle_release_shooting(sfml_t *sfml,
+    int *stop_firing_requested)
+{
+    if (sfml->game->player->weapon->shooting) {
+        if (sfml->game->player->weapon->type == CHAINGUN)
+            sfml->game->player->weapon->shooting = 0;
+        if (sfml->game->player->weapon->type == FIST)
+            *stop_firing_requested = 1;
     }
 }
