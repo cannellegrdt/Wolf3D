@@ -12,48 +12,45 @@ static int get_face_column(sfml_t *sfml, int frame, int row, int col)
     (void) sfml;
     if (row == 5)
         return (0);
-    return (col + frame) % 3 + 3;
+    return ((col + frame) % 3 + 3);
 }
 
-static void update_doomguy_anim_frame(sfml_t *sfml, int row, float anim_speed,
-    int *special_mode, sfClock *special_clock)
+static void update_doomguy_anim_frame(sfml_t *sfml, int row, float anim_speed)
 {
-    int frame = sfml->game->hud->doomguy_anim_frame;
-    sfClock *clock = sfml->game->hud->doomguy_anim_clock;
+    hud_t *hud = sfml->game->hud;
 
-    if (*special_mode) {
-        float elapsed =
-            sfTime_asSeconds(sfClock_getElapsedTime(special_clock));
-        if (elapsed < 1.0f && frame == 2) {
-            sfml->game->hud->doomguy_anim_frame = 2;
-        } else if (elapsed < 2.0f && elapsed >= 1.0f) {
-            sfml->game->hud->doomguy_anim_frame = 1;
-        } else {
-            *special_mode = 0;
-            sfClock_restart(special_clock);
-            sfml->game->hud->doomguy_anim_frame = 0;
-        }
-    } else if (sfTime_asSeconds(sfClock_getElapsedTime(clock)) > anim_speed) {
-        sfml->game->hud->doomguy_anim_frame = (row < 5) ? (frame + 1) % 3 : 0;
-        sfClock_restart(clock);
-    }
+    if (hud->special_mode) {
+        update_special_anim(sfml, &hud->special_mode, hud->special_clock);
+    } else
+        update_normal_anim(sfml, row, anim_speed);
 }
 
 static sfIntRect get_doomguy_rect(int col, int row, int face_width,
     int face_height)
 {
-    return ((sfIntRect){col * face_width, row * face_height, face_width,
-        face_height});
+    sfIntRect rect;
+
+    rect.left = col * face_width;
+    rect.top = row * face_height;
+    rect.width = face_width;
+    rect.height = face_height;
+    return (rect);
 }
 
 static sfVector2f get_doomguy_draw_pos(sfRenderWindow *window, int face_width,
     int face_height, float scale)
 {
-    sfVector2u window_size = sfRenderWindow_getSize(window);
-    float x = window_size.x / 2.0f - (face_width * scale) / 2.0f;
-    float y = window_size.y - 75.0f - (face_height * scale) / 2.0f;
+    sfVector2u window_size;
+    float x;
+    float y;
+    sfVector2f pos;
 
-    return ((sfVector2f){x, y});
+    window_size = sfRenderWindow_getSize(window);
+    x = window_size.x / 2.0f - (face_width * scale) / 2.0f;
+    y = window_size.y - 75.0f - (face_height * scale) / 2.0f;
+    pos.x = x;
+    pos.y = y;
+    return (pos);
 }
 
 void trigger_special_animation(sfml_t *sfml)
@@ -63,31 +60,43 @@ void trigger_special_animation(sfml_t *sfml)
     sfClock_restart(sfml->game->hud->special_clock);
 }
 
+void setup_special_clock(sfml_t *sfml)
+{
+    if (!sfml->game->hud->special_clock) {
+        sfml->game->hud->special_clock = sfClock_create();
+        sfml->game->hud->special_mode = 0;
+    }
+}
+
+void setup_doomguy_sprite(sfml_t *sfml, sfIntRect rect, sfVector2f pos,
+    float scale)
+{
+    sfSprite_setTexture(sfml->game->hud->doom_guy,
+        sfml->game->hud->doom_sprite_texture, sfTrue);
+    sfSprite_setTextureRect(sfml->game->hud->doom_guy, rect);
+    sfSprite_setPosition(sfml->game->hud->doom_guy, pos);
+    sfSprite_setScale(sfml->game->hud->doom_guy, (sfVector2f){scale, scale});
+}
+
 void animate_doom_guy(sfml_t *sfml)
 {
     const int face_width = 146;
     const int face_height = 187;
     const float anim_speed = 3.0f;
-    int row = sfml->game->hud->doomguy_face_row;
-    int col = sfml->game->hud->doomguy_face_column;
+    int row;
+    int col;
     int frame;
-    float scale = 0.8f;
+    float scale;
     sfIntRect rect;
     sfVector2f pos;
-
-    if (!sfml->game->hud->special_clock) {
-        sfml->game->hud->special_clock = sfClock_create();
-        sfml->game->hud->special_mode = 0;
-    }
-    update_doomguy_anim_frame(sfml, row, anim_speed,
-        &sfml->game->hud->special_mode, sfml->game->hud->special_clock);
+    row = sfml->game->hud->doomguy_face_row;
+    col = sfml->game->hud->doomguy_face_column;
+    scale = 0.8f;
+    setup_special_clock(sfml);
+    update_doomguy_anim_frame(sfml, row, anim_speed);
     frame = sfml->game->hud->doomguy_anim_frame;
     col = get_face_column(sfml, frame, row, col);
     rect = get_doomguy_rect(col, row, face_width, face_height);
-    sfSprite_setTexture(sfml->game->hud->doom_guy,
-        sfml->game->hud->doom_sprite_texture, sfTrue);
-    sfSprite_setTextureRect(sfml->game->hud->doom_guy, rect);
     pos = get_doomguy_draw_pos(sfml->window, face_width, face_height, scale);
-    sfSprite_setPosition(sfml->game->hud->doom_guy, pos);
-    sfSprite_setScale(sfml->game->hud->doom_guy, (sfVector2f){scale, scale});
+    setup_doomguy_sprite(sfml, rect, pos, scale);
 }

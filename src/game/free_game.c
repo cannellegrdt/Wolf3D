@@ -14,6 +14,7 @@ void free_game(sfml_t *sfml)
     free_hud(sfml);
     free_mini_map(sfml);
     free_textures(sfml);
+    free_particles(sfml);
     free_sprites(sfml);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);

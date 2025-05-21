@@ -83,26 +83,6 @@ void init_hud(sfml_t *sfml)
     }
 }
 
-static void get_doomguy_face(int hp, int armor, int *row, int *col)
-{
-    *row = 0;
-    *col = 0;
-    if (hp <= 0) {
-        *row = 5;
-        return;
-    }
-    if (hp < 30) {
-        *row = 2;
-        return;
-    }
-    if (hp < 70) {
-        *row = 1;
-        return;
-    }
-    if (armor > 0)
-        *row = 4;
-}
-
 void update_doom_guy_face(sfml_t *sfml)
 {
     int hp = sfml->game->player->hp;
@@ -126,3 +106,23 @@ void update_doom_guy_face(sfml_t *sfml)
     sfml->game->hud->doomguy_face_column = col;
     animate_doom_guy(sfml);
 }
+
+// static void get_doomguy_face(int hp, int armor, int *row, int *col)
+// {
+//     *row = 0;
+//     *col = 0;
+//     if (hp <= 0) {
+//         *row = 5;
+//         return;
+//     }
+//     if (hp < 30) {
+//         *row = 2;
+//         return;
+//     }
+//     if (hp < 70) {
+//         *row = 1;
+//         return;
+//     }
+//     if (armor > 0)
+//         *row = 4;
+// }
