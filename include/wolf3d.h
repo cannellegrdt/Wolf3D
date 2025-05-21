@@ -231,17 +231,10 @@ typedef struct cameras_s {
 } cameras_t;
 
 typedef struct hud_s {
-    sfSprite *stbar;
     sfTexture *stbar_texture;
-    sfSprite *doom_guy;
+    sfSprite *stbar;
     sfTexture *doom_guy_texture;
-    sfTexture *doom_sprite_texture;
-    int doomguy_anim_frame;
-    sfClock *doomguy_anim_clock;
-    int doomguy_face_column;
-    int doomguy_face_row;
-    int special_mode;
-    sfClock *special_clock;
+    sfSprite *doom_guy;
 } hud_t;
 
 typedef struct mini_map_s {
@@ -482,10 +475,6 @@ void free_hud(sfml_t *sfml);
 void draw_hud(sfml_t *sfml);
 void update_doom_guy_face(sfml_t *sfml);
 void animate_doom_guy(sfml_t *sfml);
-void trigger_special_animation(sfml_t *sfml);
-void update_normal_anim(sfml_t *sfml, int row, float anim_speed);
-void update_special_anim(sfml_t *sfml, int *special_mode,
-    sfClock *special_clock);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
