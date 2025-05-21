@@ -17,8 +17,7 @@ static void render_sprite(sfml_t *sfml, wall_sprite_t *sprite)
     float spr_screen_x = window_size.x / 2 + tanf(sprite->angle) *
         distance_proj_plane;
     float spr_left = spr_screen_x - spr_width / 2;
-    float spr_top = window_size.y / 2 - spr_height / 2 +
-        sfml->game->player->bob_offset;
+    float spr_top = window_size.y / 2 - spr_height / 2;
     sfRectangleShape *spr_shape = sfRectangleShape_create();
     float brightness = 1.0f / (1.0f + sprite->distance * 0.002f);
 

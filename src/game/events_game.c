@@ -7,7 +7,18 @@
 
 #include "wolf3d.h"
 
-static void game_mouse_events(sfml_t *sfml)
+static void handle_stop_firing_requested(sfml_t *sfml,
+    int *stop_firing_requested)
+{
+    if (*stop_firing_requested == 1 &&
+        sfml->game->player->weapon->sheet->current_frame ==
+            sfml->game->player->weapon->sheet->frames - 1) {
+        sfml->game->player->weapon->shooting = 0;
+        *stop_firing_requested = 0;
+    }
+}
+
+static void handle_shooting(sfml_t *sfml)
 {
     if (sfml->game->player->weapon->shooting ||
         sfml->game->player->weapon->sheet->current_frame != 0)
@@ -21,7 +32,7 @@ static void game_mouse_events(sfml_t *sfml)
         play_weapon_sound(sfml, sfml->game->player->weapon->type);
 }
 
-static void game_mouse_released_events(sfml_t *sfml,
+static void handle_release_shooting(sfml_t *sfml,
     int *stop_firing_requested)
 {
     if (sfml->game->player->weapon->shooting) {
@@ -83,8 +94,6 @@ void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
         render_mini_map(sfml);
         toggle_mini_map(sfml);
     }
-    if (sfml->event.key.code == sfKeyRControl)
-        sfml->game->player->always_run = !sfml->game->player->always_run;
     handle_numbers_input(sfml->event.key.code, weapon_switch_requested);
 }
 
@@ -101,8 +110,18 @@ static void process_weapon_change(sfml_t *sfml, int *weapon_switch_requested)
 
 void handle_key_inputs(sfml_t *sfml, int *weapon_switch_requested)
 {
+    static int stop_firing_requested = 0;
+
+    if (sfKeyboard_isKeyPressed(sfKeyLControl) ||
+        sfKeyboard_isKeyPressed(sfKeyRControl))
+        handle_shooting(sfml);
     if (sfml->event.type == sfEvtKeyPressed)
         game_key_events(sfml, weapon_switch_requested);
+    if (sfml->event.type == sfEvtKeyReleased &&
+        (sfml->event.key.code == sfKeyLControl ||
+        sfml->event.key.code == sfKeyRControl))
+        handle_release_shooting(sfml, &stop_firing_requested);
+    handle_stop_firing_requested(sfml, &stop_firing_requested);
 }
 
 void handle_mouse_inputs(sfml_t *sfml, int *weapon_switch_requested)
@@ -110,20 +129,15 @@ void handle_mouse_inputs(sfml_t *sfml, int *weapon_switch_requested)
     static int stop_firing_requested = 0;
 
     if (sfMouse_isButtonPressed(sfMouseLeft))
-        game_mouse_events(sfml);
+        handle_shooting(sfml);
     else if (sfml->event.type == sfEvtMouseButtonReleased &&
         sfml->event.mouseButton.button == sfMouseLeft)
-        game_mouse_released_events(sfml, &stop_firing_requested);
+        handle_release_shooting(sfml, &stop_firing_requested);
     if (sfml->event.type == sfEvtMouseWheelScrolled) {
         process_weapon_change(sfml, weapon_switch_requested);
         mini_map_zoom(sfml);
     }
-    if (stop_firing_requested == 1 &&
-        sfml->game->player->weapon->sheet->current_frame ==
-            sfml->game->player->weapon->sheet->frames - 1) {
-        sfml->game->player->weapon->shooting = 0;
-        stop_firing_requested = 0;
-    }
+    handle_stop_firing_requested(sfml, &stop_firing_requested);
 }
 
 void game_events(sfml_t *sfml)

@@ -31,6 +31,12 @@
 
     #define GAME_TIC 28.571 / 1000
     #define FRAME_DURATION (GAME_TIC * 4)
+    #define FINEANGLES 192
+    #define FINEMASK (FINEANGLES - 1)
+    #define FRACBITS 16
+    #define FRACUNIT (1 << FRACBITS)
+    #define VIEW_HEIGHT (41 * FRACUNIT)
+
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
@@ -52,8 +58,10 @@
     #define FRICTION 0.92f
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
-    #define BOB_SPEED 10.0f
-    #define BOB_MULTIPLIER 3.0f
+
+    #define BOB_SPEED 22.0f
+    #define MAX_BOB 0x100000
+    #define WEAPON_BOB_SCALE 0.5f
 
     #define MINI_MAP_MIN_ZOOM_X 640.0f
     #define MINI_MAP_MIN_ZOOM_Y 360.0f
@@ -68,8 +76,7 @@
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
-    #define MAX_SOUND_BUFFER 128
-    #define MAX_ACTIVE_SOURCES 32
+    #define MAX_SOUND_BUFFER 32
 
     #define WEAPONS_AMOUNT 5
 
@@ -172,6 +179,8 @@ typedef struct weapon_s {
     enum WEAPONS type;
     int shooting;
     float anim_timer;
+    float base_x;
+    float base_y;
 } weapon_t;
 
 typedef struct player_s {
@@ -180,10 +189,10 @@ typedef struct player_s {
     float angle;
     float momentum_x;
     float momentum_y;
-    int always_run;
-    float bob_offset;
     float bob_phase;
-    float bob_amplitude;
+    float height_offset;
+    float weapon_bob_x;
+    float weapon_bob_y;
     int hp;
     int armor;
     int ammo;

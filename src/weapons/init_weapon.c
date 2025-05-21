@@ -62,6 +62,8 @@ weapon_t *init_weapon(sfml_t *sfml, int type)
         sfSprite_getPosition(sfml->game->hud->stbar).y -
             weapon->sheet->height * 3.65f - get_y_weapon_offset(weapon->type)
     });
+    weapon->base_x = sfSprite_getPosition(weapon->sheet->sprite).x;
+    weapon->base_y = sfSprite_getPosition(weapon->sheet->sprite).y;
     weapon->shooting = 0;
     weapon->anim_timer = 0.0f;
     return weapon;
