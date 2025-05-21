@@ -198,6 +198,8 @@ typedef struct hud_s {
     sfClock *doomguy_anim_clock;
     int doomguy_face_column;
     int doomguy_face_row;
+    int special_mode;
+    sfClock *special_clock;
 } hud_t;
 
 typedef struct mini_map_s {

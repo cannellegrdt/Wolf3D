@@ -110,7 +110,18 @@ void update_doom_guy_face(sfml_t *sfml)
     int row = 0;
     int col = 0;
 
-    get_doomguy_face(hp, armor, &row, &col);
+    if (hp <= 0) {
+        row = 5;
+        col = 0;
+    }
+    if (hp < 30)
+        row = 2;
+    if (hp < 70)
+        row = 1;
+    if (armor > 0) {
+        row = 4;
+    } else
+        row = 0;
     sfml->game->hud->doomguy_face_row = row;
     sfml->game->hud->doomguy_face_column = col;
     animate_doom_guy(sfml);
