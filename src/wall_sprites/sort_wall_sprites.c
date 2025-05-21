@@ -1,16 +1,16 @@
 /*
 ** EPITECH PROJECT, 2025
-** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
+** wolf3d
 ** File description:
-** sort_sprites.c
+** sort_wall_sprites.c
 */
 
 #include "wolf3d.h"
 
 static int compare_sprites(const void *a, const void *b)
 {
-    sprite_t *sprite_a = (sprite_t *)a;
-    sprite_t *sprite_b = (sprite_t *)b;
+    wall_sprite_t *sprite_a = (wall_sprite_t *)a;
+    wall_sprite_t *sprite_b = (wall_sprite_t *)b;
 
     if (sprite_a->distance > sprite_b->distance)
         return -1;
@@ -21,7 +21,8 @@ static int compare_sprites(const void *a, const void *b)
 
 void sort_sprites_by_distance(sfml_t *sfml)
 {
-    sprites_manager_t *manager = sfml->game->sprites;
+    wall_sprites_manager_t *manager = sfml->game->sprites;
 
-    qsort(manager->sprites, manager->count, sizeof(sprite_t), compare_sprites);
+    qsort(manager->sprites, manager->count,
+        sizeof(wall_sprite_t), compare_sprites);
 }

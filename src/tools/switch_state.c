@@ -7,21 +7,16 @@
 
 #include "wolf3d.h"
 
-void switch_state(sfml_t *sfml, enum gamestate state,
-    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml))
+void switch_state(sfml_t *sfml, switch_state_args_t args)
 {
-    sfml->update_func = upd;
-    sfml->events_func = evnt;
-    sfml->state = state;
-    if (state == GAME)
-        sfml->clocks->deltaTime = 0.0f;
-    sfRenderWindow_setMouseCursorVisible(sfml->window, (state == MENU));
+    sfml->update_f = args.update;
+    sfml->events_f = args.events;
+    sfml->state = args.state;
 }
 
-void switch_menu_substate(sfml_t *sfml, enum menu_substate substate,
-    void (*upd)(sfml_t *sfml), void (*evnt)(sfml_t *sfml))
+void switch_menu_substate(sfml_t *sfml, switch_menu_substate_args_t args)
 {
-    sfml->update_func = upd;
-    sfml->events_func = evnt;
-    sfml->menu->menu_substate = substate;
+    sfml->update_f = args.update;
+    sfml->events_f = args.events;
+    sfml->menu->menu_substate = args.substate;
 }

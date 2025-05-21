@@ -11,5 +11,5 @@ void events(sfml_t *sfml)
 {
     if (sfml->event.type == sfEvtClosed)
         sfRenderWindow_close(sfml->window);
-    sfml->events_func(sfml);
+    sfml->events_f(sfml);
 }

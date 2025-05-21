@@ -112,8 +112,7 @@ void render_floor_ceiling(sfml_t *sfml)
     sfVector2f cos;
     sfVector2f sin;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float horizon = window_size.y / 2 +
-        sfml->game->player->bob_offset * BOB_MULTIPLIER;
+    float horizon = window_size.y / 2 + sfml->game->player->height_offset;
 
     setup_vertex_arrays(&ceiling_vertices, &floor_vertices);
     calculate_camera_vectors(sfml, &cos, &sin);

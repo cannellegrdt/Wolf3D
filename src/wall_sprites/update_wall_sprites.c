@@ -1,13 +1,14 @@
 /*
 ** EPITECH PROJECT, 2025
-** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
+** wolf3d
 ** File description:
-** update_sprites.c
+** update_wall_sprites.c
 */
 
 #include "wolf3d.h"
 
-static void calculate_sprite_attributes(sprite_t *sprite, player_t *player)
+static void calculate_sprite_attributes(wall_sprite_t *sprite,
+    player_t *player)
 {
     float dx = sprite->x - player->x;
     float dy = sprite->y - player->y;
@@ -22,19 +23,9 @@ static void calculate_sprite_attributes(sprite_t *sprite, player_t *player)
 
 void update_sprites(sfml_t *sfml)
 {
-    sprites_manager_t *manager = sfml->game->sprites;
+    wall_sprites_manager_t *manager = sfml->game->sprites;
     player_t *player = sfml->game->player;
 
     for (int i = 0; i < manager->count; i++)
         calculate_sprite_attributes(&manager->sprites[i], player);
-}
-
-void update_sprite_sheet(sfml_t *sfml, sprite_sheet_t *sheet)
-{
-    float dt = sfTime_asSeconds(sfClock_getElapsedTime(sfml->clocks->clock));
-
-    if (dt > 0.75f) {
-        set_current_frame(sheet, (sheet->current_frame) ? 0 : 1);
-        sfClock_restart(sfml->clocks->clock);
-    }
 }

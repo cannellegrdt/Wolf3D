@@ -16,7 +16,10 @@ static sfSound *create_and_play_sound(sfSoundBuffer **buffer, const char *snd,
     if (!vol || vol < 0)
         vol = 100;
     if (!(*buffer) || !temp) {
-        sfSoundBuffer_destroy(*buffer);
+        if (*buffer)
+            sfSoundBuffer_destroy(*buffer);
+        if (temp)
+            sfSound_destroy(temp);
         return NULL;
     }
     sfSound_setBuffer(temp, *buffer);
@@ -25,24 +28,66 @@ static sfSound *create_and_play_sound(sfSoundBuffer **buffer, const char *snd,
     return temp;
 }
 
+static void cleanup_sound_at_index(sound_handler_t *sound_handler, int index)
+{
+    if (sound_handler->sound_player[index] == NULL)
+        return;
+    sfSound_destroy(sound_handler->sound_player[index]->sound);
+    sfSoundBuffer_destroy(sound_handler->sound_player[index]->buffer);
+    free(sound_handler->sound_player[index]);
+    sound_handler->sound_player[index] = NULL;
+    sound_handler->active_sound_count--;
+}
+
+static int find_and_free_completed_sound(sound_handler_t *sound_handler)
+{
+    for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
+        if (sound_handler->sound_player[i] &&
+            sfSound_getStatus(sound_handler->sound_player[i]->sound)
+                != sfPlaying) {
+            cleanup_sound_at_index(sound_handler, i);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void insert_sound_in_player(sound_handler_t *sound_handler,
+    sfSound *sound, sfSoundBuffer *buffer)
+{
+    int slot_found = 0;
+
+    for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
+        if (sound_handler->sound_player[i] == NULL) {
+            sound_handler->sound_player[i] = salloc(sizeof(sound_player_t));
+            sound_handler->sound_player[i]->sound = sound;
+            sound_handler->sound_player[i]->buffer = buffer;
+            sound_handler->active_sound_count++;
+            slot_found = 1;
+            break;
+        }
+    }
+    if (!slot_found) {
+        sfSound_destroy(sound);
+        sfSoundBuffer_destroy(buffer);
+    }
+}
+
 void play_sound(sfml_t *sfml, const char *snd, int vol)
 {
     sfSoundBuffer *buffer;
     sfSound *sound;
     sound_handler_t *sound_handler = sfml->sound;
-    int active_sounds = sound_handler->active_sound_count;
 
+    if (sound_handler->active_sound_count >= MAX_SOUND_BUFFER) {
+        if (!find_and_free_completed_sound(sound_handler))
+            return;
+    }
+    vol /= 4;
     sound = create_and_play_sound(&buffer, snd, vol);
     if (!sound)
         return;
-    if (active_sounds < MAX_SOUND_BUFFER) {
-        if (sound_handler->sound_player[active_sounds] == NULL)
-            sound_handler->sound_player[active_sounds]
-                = salloc(sizeof(sound_player_t));
-        sound_handler->sound_player[active_sounds]->sound = sound;
-        sound_handler->sound_player[active_sounds]->buffer = buffer;
-        sound_handler->active_sound_count++;
-    }
+    insert_sound_in_player(sound_handler, sound, buffer);
 }
 
 void sound_update(sfml_t *sfml)
@@ -51,18 +96,12 @@ void sound_update(sfml_t *sfml)
 
     if (sound_handler->active_sound_count < 1)
         return;
-    for (int i = 0; i < sound_handler->active_sound_count; i++) {
-        if (sfSound_getStatus(sound_handler->sound_player[i]->sound)
-            == sfPlaying)
+    for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
+        if (sound_handler->sound_player[i] == NULL)
             continue;
-        sfSound_destroy(sound_handler->sound_player[i]->sound);
-        sfSoundBuffer_destroy(sound_handler->sound_player[i]->buffer);
-        free(sound_handler->sound_player[i]);
-        for (int j = i; j < sound_handler->active_sound_count; j++)
-            sound_handler->sound_player[j] =
-                sound_handler->sound_player[j + 1];
-        sound_handler->active_sound_count--;
-        i--;
+        if (sfSound_getStatus(sound_handler->sound_player[i]->sound)
+            != sfPlaying)
+            cleanup_sound_at_index(sound_handler, i);
     }
 }
 
@@ -72,10 +111,9 @@ void destroy_sounds(sfml_t *sfml)
 
     if (sound_handler->active_sound_count < 1)
         return;
-    for (int i = 0; i < sound_handler->active_sound_count; i++) {
-        sfSound_destroy(sound_handler->sound_player[i]->sound);
-        sfSoundBuffer_destroy(sound_handler->sound_player[i]->buffer);
-        free(sound_handler->sound_player[i]);
+    for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
+        if (sound_handler->sound_player[i] != NULL)
+            cleanup_sound_at_index(sound_handler, i);
     }
 }
 

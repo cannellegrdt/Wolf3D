@@ -16,12 +16,14 @@ void events_options(sfml_t *sfml)
         if (sfFloatRect_contains(&sfml->menu->options->exit->bounds,
             m_pos.x, m_pos.y)) {
             play_sound(sfml, "menu_cancel", 100);
-            switch_menu_substate(sfml, MAIN, &update_menu, &events_menu);
+            switch_menu_substate(sfml, (switch_menu_substate_args_t)
+                {MAIN, &update_menu, &events_menu});
         }
     }
     if (sfml->event.type == sfEvtKeyPressed &&
         sfKeyboard_isKeyPressed(sfKeyEscape)) {
         play_sound(sfml, "menu_cancel", 100);
-        switch_menu_substate(sfml, MAIN, &update_menu, &events_menu);
+        switch_menu_substate(sfml, (switch_menu_substate_args_t)
+            {MAIN, &update_menu, &events_menu});
     }
 }
