@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static int is_sprite_visible(sfml_t *sfml, sprite_t *sprite)
+static int is_sprite_visible(sfml_t *sfml, wall_sprite_t *sprite)
 {
     float angle_to_center;
     int ray_index;
@@ -26,7 +26,7 @@ static int is_sprite_visible(sfml_t *sfml, sprite_t *sprite)
 static void binary_search_visible_sprites(sfml_t *sfml, int start, int end)
 {
     int mid = start + (end - start) / 2;
-    sprite_t *sprite = &sfml->game->sprites->sprites[mid];
+    wall_sprite_t *sprite = &sfml->game->sprites->sprites[mid];
 
     if (start > end)
         return;
@@ -48,7 +48,7 @@ static void binary_search_visible_sprites(sfml_t *sfml, int start, int end)
 
 void find_visible_sprites(sfml_t *sfml)
 {
-    sprites_manager_t *manager = sfml->game->sprites;
+    wall_sprites_manager_t *manager = sfml->game->sprites;
 
     if (manager->count == 0)
         return;

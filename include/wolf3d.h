@@ -31,6 +31,12 @@
 
     #define GAME_TIC 28.571 / 1000
     #define FRAME_DURATION (GAME_TIC * 4)
+    #define FINEANGLES 192
+    #define FINEMASK (FINEANGLES - 1)
+    #define FRACBITS 16
+    #define FRACUNIT (1 << FRACBITS)
+    #define VIEW_HEIGHT (41 * FRACUNIT)
+
     #define TILE_SIZE 64
     #define MAP_WIDTH 32
     #define MAP_HEIGHT 32
@@ -52,8 +58,10 @@
     #define FRICTION 0.92f
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
-    #define BOB_SPEED 10.0f
-    #define BOB_MULTIPLIER 3.0f
+
+    #define BOB_SPEED 22.0f
+    #define MAX_BOB 0x100000
+    #define WEAPON_BOB_SCALE 0.5f
 
     #define MINI_MAP_MIN_ZOOM_X 640.0f
     #define MINI_MAP_MIN_ZOOM_Y 360.0f
@@ -68,8 +76,7 @@
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
-    #define MAX_SOUND_BUFFER 128
-    #define MAX_ACTIVE_SOURCES 32
+    #define MAX_SOUND_BUFFER 32
 
     #define WEAPONS_AMOUNT 5
 
@@ -118,7 +125,7 @@ typedef struct sound_handler_s {
     int active_sound_count;
 } sound_handler_t;
 
-typedef struct sprite_s {
+typedef struct wall_sprite_s {
     float x;
     float y;
     int texture_id;
@@ -126,6 +133,17 @@ typedef struct sprite_s {
     float angle;
     float size;
     int is_visible;
+} wall_sprite_t;
+
+typedef struct wall_sprites_manager_s {
+    wall_sprite_t *sprites;
+    int count;
+    int capacity;
+} wall_sprites_manager_t;
+
+typedef struct sprite_s {
+    sfSprite *sprite;
+    sfTexture *texture;
 } sprite_t;
 
 typedef struct sprite_sheet_s {
@@ -144,12 +162,6 @@ typedef struct {
     sfFloatRect bounds;
 } menu_button_t;
 
-typedef struct sprites_manager_s {
-    sprite_t *sprites;
-    int count;
-    int capacity;
-} sprites_manager_t;
-
 typedef struct texture_s {
     sfTexture *texture;
     sfImage *image;
@@ -167,6 +179,8 @@ typedef struct weapon_s {
     enum WEAPONS type;
     int shooting;
     float anim_timer;
+    float base_x;
+    float base_y;
 } weapon_t;
 
 typedef struct player_s {
@@ -175,10 +189,10 @@ typedef struct player_s {
     float angle;
     float momentum_x;
     float momentum_y;
-    int always_run;
-    float bob_offset;
     float bob_phase;
-    float bob_amplitude;
+    float height_offset;
+    float weapon_bob_x;
+    float weapon_bob_y;
     int hp;
     int armor;
     int ammo;
@@ -210,15 +224,10 @@ typedef struct cameras_s {
 } cameras_t;
 
 typedef struct hud_s {
-    sfSprite *stbar;
     sfTexture *stbar_texture;
-    sfSprite *doom_guy;
+    sfSprite *stbar;
     sfTexture *doom_guy_texture;
-    sfTexture *doom_sprite_texture;
-    int doomguy_anim_frame;
-    sfClock *doomguy_anim_clock;
-    int doomguy_face_column;
-    int doomguy_face_row;
+    sfSprite *doom_guy;
 } hud_t;
 
 typedef struct mini_map_s {
@@ -241,7 +250,7 @@ typedef struct game_s {
     texture_t wall_texture;
     texture_t floor_texture;
     texture_t ceiling_texture;
-    sprites_manager_t *sprites;
+    wall_sprites_manager_t *sprites;
 } game_t;
 
 typedef struct options_s {
@@ -273,6 +282,7 @@ typedef struct sfml_s {
     clocks_t *clocks;
     enum GAME_STATE state;
     fonts_t *fonts;
+    sprite_t *cursor;
     game_t *game;
     menu_t *menu;
     void (*update_f)(sfml_t *);
@@ -423,6 +433,10 @@ void free_sfml(sfml_t *sfml);
 /// WINDOW ///
 void init_window(sfml_t *sfml);
 void free_window(sfml_t *sfml);
+
+void init_cursor(sfml_t *sfml);
+void update_mouse(sfml_t *sfml);
+void free_cursor(sfml_t *sfml);
 
 /// FONTS ///
 void init_fonts(sfml_t *sfml);

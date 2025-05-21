@@ -79,7 +79,7 @@ void play_sound(sfml_t *sfml, const char *snd, int vol)
     sfSound *sound;
     sound_handler_t *sound_handler = sfml->sound;
 
-    if (sound_handler->active_sound_count >= MAX_ACTIVE_SOURCES) {
+    if (sound_handler->active_sound_count >= MAX_SOUND_BUFFER) {
         if (!find_and_free_completed_sound(sound_handler))
             return;
     }

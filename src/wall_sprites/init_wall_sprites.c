@@ -1,18 +1,18 @@
 /*
 ** EPITECH PROJECT, 2025
-** G-ING-210-LYN-2-1-wolf3d-evan.lafolie
+** wolf3d
 ** File description:
-** init_sprites.c
+** init_wall_sprites.c
 */
 
 #include "wolf3d.h"
 
 void init_sprites(sfml_t *sfml)
 {
-    sfml->game->sprites = salloc(sizeof(sprites_manager_t));
+    sfml->game->sprites = salloc(sizeof(wall_sprites_manager_t));
     sfml->game->sprites->capacity = 32;
     sfml->game->sprites->count = 0;
-    sfml->game->sprites->sprites = salloc(sizeof(sprite_t) *
+    sfml->game->sprites->sprites = salloc(sizeof(wall_sprite_t) *
         sfml->game->sprites->capacity);
 }
 
