@@ -7,6 +7,15 @@
 
 #include "wolf3d.h"
 
+void init_window_size(sfml_t *sfml)
+{
+    sfml->window_size = salloc(sizeof(window_size_t));
+    sfml->window_size->width = WINDOW_WIDTH;
+    sfml->window_size->height = WINDOW_HEIGHT;
+    sfml->window_size->scale_factor_x = 1.0f;
+    sfml->window_size->scale_factor_y = 1.0f;
+}
+
 void init_window(sfml_t *sfml)
 {
     sfml->window = sfRenderWindow_create(

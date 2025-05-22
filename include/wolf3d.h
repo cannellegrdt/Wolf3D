@@ -306,8 +306,6 @@ typedef struct menu_s {
 typedef struct window_size_s {
     unsigned int width;
     unsigned int height;
-    unsigned int initial_width;
-    unsigned int initial_height;
     float scale_factor_x;
     float scale_factor_y;
 } window_size_t;
@@ -397,6 +395,17 @@ typedef struct floor_row_data_s {
     float floor_y_start;
     float brightness;
 } floor_row_data_t;
+
+typedef struct menu_layout_params_s {
+    options_t *opt;
+    float scale;
+    float left_margin;
+    float right_margin;
+    float minus_x;
+    float start_y;
+    float spacing;
+    sfVector2u window_size;
+} menu_layout_params_t;
 
 typedef struct triangle_params_s {
     float brightness;
@@ -551,16 +560,17 @@ void toggle_mini_map(sfml_t *sfml);
 
 /// RESPONSIVE ///
 void init_window_size(sfml_t *sfml);
-void update_window_size(sfml_t *sfml, unsigned int new_width,
-    unsigned int new_height);
 void handle_window_resize(sfml_t *sfml);
 void free_window_size(sfml_t *sfml);
-void scale_position(sfml_t *sfml, sfVector2f *position);
-void scale_size(sfml_t *sfml, sfVector2f *size);
 float get_scale_factor(sfml_t *sfml);
 float get_x_weapon_offset(enum WEAPONS type);
 float get_y_weapon_offset(enum WEAPONS type);
 sfVector2f calculate_weapon_position(sfml_t *sfml, weapon_t *weapon);
+void update_menu_background(sfml_t *sfml);
+void update_window_size(sfml_t *sfml, unsigned int new_width,
+    unsigned int new_height);
+void update_options_menu_positions(sfml_t *sfml);
+void update_main_menu_positions(sfml_t *sfml);
 
 /// MENUS ///
 void init_menu(sfml_t *sfml);
