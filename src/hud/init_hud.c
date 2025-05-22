@@ -33,21 +33,21 @@ void init_doom_guy(sfml_t *sfml)
     sfVector2u face_size;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
 
-    sfml->game->hud->doom_guy_texture =
-    sfTexture_createFromFile(image("doomguy"), NULL);
+    sfml->game->hud->doom_guy_texture = sfTexture_createFromFile(
+        image("doomguy"), NULL);
     sfml->game->hud->doom_guy = sfSprite_create();
     sfSprite_setTexture(sfml->game->hud->doom_guy,
         sfml->game->hud->doom_guy_texture, sfTrue);
     face_size = sfTexture_getSize(sfml->game->hud->doom_guy_texture);
     texture_size = sfTexture_getSize(sfml->game->hud->stbar_texture);
     scale_factor = (float)window_size.x / texture_size.x;
-    sfSprite_setScale(sfml->game->hud->doom_guy,
-        (sfVector2f){scale_factor, scale_factor});
+    sfSprite_setScale(sfml->game->hud->doom_guy, (sfVector2f){scale_factor,
+        scale_factor});
     sfSprite_setPosition(sfml->game->hud->doom_guy, (sfVector2f){
-            window_size.x / 2 - (face_size.x * scale_factor) / 2,
-            window_size.y - texture_size.y * scale_factor +
-            (texture_size.y * scale_factor - face_size.y * scale_factor) / 2
-        });
+        window_size.x / 2 - (face_size.x * scale_factor) / 2,
+        window_size.y - texture_size.y * scale_factor +
+        (texture_size.y * scale_factor - face_size.y * scale_factor) / 2
+    });
 }
 
 void init_hud(sfml_t *sfml)
