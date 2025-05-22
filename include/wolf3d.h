@@ -81,6 +81,11 @@
 
     #define WEAPONS_AMOUNT 5
 
+    #define SPACING 150.0f
+    #define START_Y 250.0f
+    #define LEFT_MARGIN 200.0f
+    #define RIGHT_MARGIN 400.0f
+
 extern char **menu_sections;
 extern char **options_sections;
 
@@ -271,6 +276,20 @@ typedef struct game_s {
 
 typedef struct options_s {
     menu_button_t *exit;
+    menu_button_t *fullscreen_label;
+    menu_button_t *fullscreen_yes;
+    menu_button_t *fullscreen_no;
+    int is_fullscreen;
+    menu_button_t *sfx_label;
+    menu_button_t *sfx_minus;
+    menu_button_t *sfx_plus;
+    menu_button_t *sfx_volume_text[11];
+    int sfx_volume;
+    menu_button_t *music_label;
+    menu_button_t *music_minus;
+    menu_button_t *music_plus;
+    menu_button_t *music_volume_text[11];
+    int music_volume;
 } options_t;
 
 typedef struct menu_s {
@@ -430,6 +449,19 @@ typedef struct row_properties_params_s {
     float tan_fov_half;
     float player_height_times_half;
 } row_properties_params_t;
+
+typedef struct volume_controls_params_s {
+    menu_button_t **label;
+    menu_button_t **minus;
+    menu_button_t **plus;
+    menu_button_t **volume_text;
+    const char *label_name;
+    float y_position;
+    int *volume_value;
+    float left_margin;
+    float right_margin;
+} volume_controls_params_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -534,6 +566,11 @@ void update_options(sfml_t *sfml);
 void events_options(sfml_t *sfml);
 void update_options(sfml_t *sfml);
 void free_options(sfml_t *sfml);
+void set_sfx_volume(sfml_t *sfml, int volume);
+void set_music_volume(sfml_t *sfml, int volume);
+void toggle_fullscreen(sfml_t *sfml);
+void position_plus_button(menu_button_t *percentage,
+    menu_button_t *plus_button, int volume);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
@@ -621,4 +658,5 @@ int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
 
 void render_floor_ceiling(sfml_t *sfml);
+
 #endif

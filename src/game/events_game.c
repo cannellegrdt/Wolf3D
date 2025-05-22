@@ -50,6 +50,18 @@ static void handle_numbers_input(sfKeyCode key,
         *weapon_switch_requested = 5;
 }
 
+static void handle_keys(sfml_t *sfml)
+{
+    if (sfml->event.key.code == sfKeyR)
+        reset_map(sfml);
+    if (sfml->event.key.code == sfKeyTab) {
+        render_mini_map(sfml);
+        toggle_mini_map(sfml);
+    }
+    if (sfml->event.key.code == sfKeyF)
+        toggle_fullscreen(sfml);
+}
+
 void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
 {
     if (sfml->event.key.code == sfKeyEscape) {
@@ -63,12 +75,7 @@ void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
             return;
         }
     }
-    if (sfml->event.key.code == sfKeyR)
-        reset_map(sfml);
-    if (sfml->event.key.code == sfKeyTab) {
-        render_mini_map(sfml);
-        toggle_mini_map(sfml);
-    }
+    handle_keys(sfml);
     handle_numbers_input(sfml->event.key.code, weapon_switch_requested);
 }
 

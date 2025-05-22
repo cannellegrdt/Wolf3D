@@ -11,6 +11,6 @@ void init_music(sfml_t *sfml)
 {
     sfml->music = sfMusic_createFromFile(music("E1M1"));
     sfMusic_setLoop(sfml->music, 1);
-    sfMusic_setVolume(sfml->music, 25);
+    sfMusic_setVolume(sfml->music, 100);
     sfMusic_play(sfml->music);
 }

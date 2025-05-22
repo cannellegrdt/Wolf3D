@@ -7,18 +7,49 @@
 
 #include "wolf3d.h"
 
+static void free_menu_button(menu_button_t *button)
+{
+    if (!button)
+        return;
+    if (button->texture) {
+        sfTexture_destroy(button->texture);
+        button->texture = NULL;
+    }
+    if (button->sprite) {
+        sfSprite_destroy(button->sprite);
+        button->sprite = NULL;
+    }
+    free(button);
+}
+
+static void free_volume_controls(menu_button_t **volume_text)
+{
+    for (int i = 0; i <= 10; i++) {
+        if (volume_text[i]) {
+            free_menu_button(volume_text[i]);
+            volume_text[i] = NULL;
+        }
+    }
+}
+
 void free_options(sfml_t *sfml)
 {
-    if (!sfml->menu->options->exit)
+    options_t *opt = sfml->menu->options;
+
+    if (!opt || !opt->exit)
         return;
-    if (sfml->menu->options->exit->texture) {
-        sfTexture_destroy(sfml->menu->options->exit->texture);
-        sfml->menu->options->exit->texture = NULL;
-    }
-    if (sfml->menu->options->exit->sprite) {
-        sfSprite_destroy(sfml->menu->options->exit->sprite);
-        sfml->menu->options->exit->sprite = NULL;
-    }
-    free(sfml->menu->options->exit);
-    free(sfml->menu->options);
+    free_menu_button(opt->exit);
+    free_menu_button(opt->fullscreen_label);
+    free_menu_button(opt->fullscreen_yes);
+    free_menu_button(opt->fullscreen_no);
+    free_menu_button(opt->sfx_label);
+    free_menu_button(opt->sfx_minus);
+    free_menu_button(opt->sfx_plus);
+    free_menu_button(opt->music_label);
+    free_menu_button(opt->music_minus);
+    free_menu_button(opt->music_plus);
+    free_volume_controls(opt->sfx_volume_text);
+    free_volume_controls(opt->music_volume_text);
+    free(opt);
+    sfml->menu->options = NULL;
 }
