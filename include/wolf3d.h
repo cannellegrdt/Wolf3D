@@ -166,6 +166,8 @@ typedef struct particle_s {
     int life;
     float size;
     float anim_timer;
+    float impact_x;
+    float impact_y;
 } particle_t;
 
 typedef struct {
@@ -249,6 +251,13 @@ typedef struct mini_map_s {
     sfTexture *player_marker_texture;
     sfText *title;
 } mini_map_t;
+
+typedef struct bullet_impact_s {
+    float hit_x;
+    float hit_y;
+    float distance;
+    int hit_found;
+} bullet_impact_t;
 
 typedef struct game_s {
     cameras_t *cameras;
@@ -618,6 +627,11 @@ void play_particle(sfml_t *sfml, particle_t *particle);
 void reset_particle(particle_t *particle);
 void update_particles(sfml_t *sfml);
 void free_particles(sfml_t *sfml);
+void update_particle_position(sfml_t *sfml, particle_t *particle);
+bullet_impact_t calculate_bullet_impact(sfml_t *sfml);
+void play_particle_at_impact(sfml_t *sfml, particle_t *particle,
+    bullet_impact_t impact);
+void draw_particles(sfml_t *sfml);
 
 /// TOOLS ///
 void *salloc(size_t size);

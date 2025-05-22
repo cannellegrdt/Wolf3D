@@ -11,7 +11,6 @@ void update(sfml_t *sfml)
 {
     update_clock(sfml);
     sfml->update_f(sfml);
-    update_particles(sfml);
     if (sfml->state == MENU)
         update_mouse(sfml);
 }

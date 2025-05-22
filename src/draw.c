@@ -13,6 +13,7 @@ static void draw_game(sfml_t *sfml)
     cast_all_rays(sfml);
     render_surfaces(sfml);
     render_sprites(sfml);
+    draw_particles(sfml);
     sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
     draw_weapon(sfml);
     draw_hud(sfml);
@@ -38,4 +39,5 @@ void update_game(sfml_t *sfml)
 {
     draw(sfml);
     update_player(sfml);
+    update_particles(sfml);
 }
