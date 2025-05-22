@@ -22,29 +22,29 @@ static void handle_fullscreen_toggle(sfml_t *sfml, sfVector2i m_pos)
     }
 }
 
-static void handle_sfx_volume(sfml_t *sfml, sfVector2i m_pos)
+static void decrease_music_volume(sfml_t *sfml)
 {
     options_t *opt = sfml->menu->options;
 
-    if (sfFloatRect_contains(&opt->sfx_minus->bounds, m_pos.x, m_pos.y)) {
-        play_sound(sfml, "menu_select", 100);
-        if (opt->sfx_volume > 0) {
-            opt->sfx_volume--;
-            set_sfx_volume(sfml, opt->sfx_volume * 10);
-            position_plus_button(opt->sfx_volume_text[opt->sfx_volume],
-            opt->sfx_plus, opt->sfx_volume);
-        }
-        return;
+    play_sound(sfml, "menu_select", 100);
+    if (opt->music_volume > 0) {
+        opt->music_volume--;
+        set_music_volume(sfml, opt->music_volume * 10);
+        position_plus_button(opt->music_volume_text[opt->music_volume],
+            opt->music_plus, opt->music_volume);
     }
-    if (sfFloatRect_contains(&opt->sfx_plus->bounds, m_pos.x,
-        m_pos.y)) {
-        play_sound(sfml, "menu_select", 100);
-        if (opt->sfx_volume < 10) {
-            opt->sfx_volume++;
-            set_sfx_volume(sfml, opt->sfx_volume * 10);
-            position_plus_button(opt->sfx_volume_text[opt->sfx_volume],
-            opt->sfx_plus, opt->sfx_volume);
-        }
+}
+
+static void increase_music_volume(sfml_t *sfml)
+{
+    options_t *opt = sfml->menu->options;
+
+    play_sound(sfml, "menu_select", 100);
+    if (opt->music_volume < 10) {
+        opt->music_volume++;
+        set_music_volume(sfml, opt->music_volume * 10);
+        position_plus_button(opt->music_volume_text[opt->music_volume],
+            opt->music_plus, opt->music_volume);
     }
 }
 
@@ -53,25 +53,49 @@ static void handle_music_volume(sfml_t *sfml, sfVector2i m_pos)
     options_t *opt = sfml->menu->options;
 
     if (sfFloatRect_contains(&opt->music_minus->bounds, m_pos.x, m_pos.y)) {
-        play_sound(sfml, "menu_select", 100);
-        if (opt->music_volume > 0) {
-            opt->music_volume--;
-            set_music_volume(sfml, opt->music_volume * 10);
-            position_plus_button(opt->music_volume_text[opt->music_volume],
-            opt->music_plus, opt->music_volume);
-        }
+        decrease_music_volume(sfml);
         return;
     }
-    if (sfFloatRect_contains(&opt->music_plus->bounds, m_pos.x,
-        m_pos.y)) {
-        play_sound(sfml, "menu_select", 100);
-        if (opt->music_volume < 10) {
-            opt->music_volume++;
-            set_music_volume(sfml, opt->music_volume * 10);
-            position_plus_button(opt->music_volume_text[opt->music_volume],
-            opt->music_plus, opt->music_volume);
-        }
+    if (sfFloatRect_contains(&opt->music_plus->bounds, m_pos.x, m_pos.y))
+        increase_music_volume(sfml);
+}
+
+static void decrease_sfx_volume(sfml_t *sfml)
+{
+    options_t *opt = sfml->menu->options;
+
+    play_sound(sfml, "menu_select", 100);
+    if (opt->sfx_volume > 0) {
+        opt->sfx_volume--;
+        set_sfx_volume(sfml, opt->sfx_volume * 10);
+        position_plus_button(opt->sfx_volume_text[opt->sfx_volume],
+            opt->sfx_plus, opt->sfx_volume);
     }
+}
+
+static void increase_sfx_volume(sfml_t *sfml)
+{
+    options_t *opt = sfml->menu->options;
+
+    play_sound(sfml, "menu_select", 100);
+    if (opt->sfx_volume < 10) {
+        opt->sfx_volume++;
+        set_sfx_volume(sfml, opt->sfx_volume * 10);
+        position_plus_button(opt->sfx_volume_text[opt->sfx_volume],
+            opt->sfx_plus, opt->sfx_volume);
+    }
+}
+
+static void handle_sfx_volume(sfml_t *sfml, sfVector2i m_pos)
+{
+    options_t *opt = sfml->menu->options;
+
+    if (sfFloatRect_contains(&opt->sfx_minus->bounds, m_pos.x, m_pos.y)) {
+        decrease_sfx_volume(sfml);
+        return;
+    }
+    if (sfFloatRect_contains(&opt->sfx_plus->bounds, m_pos.x, m_pos.y))
+        increase_sfx_volume(sfml);
 }
 
 void events_options(sfml_t *sfml)

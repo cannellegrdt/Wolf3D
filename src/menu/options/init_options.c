@@ -38,18 +38,6 @@ static menu_button_t *create_button_with_scale(
     return button;
 }
 
-static void create_volume_text_sprites(menu_button_t **volume_text)
-{
-    const char *volume_names[] = {
-        "zero", "ten", "twenty", "thirty", "forty", "fifty",
-        "sixty", "seventy", "eighty", "ninety", "hundred"
-    };
-
-    for (int i = 0; i <= 10; i++)
-        volume_text[i] = create_button_with_scale(volume_names[i],
-            1.2);
-}
-
 static void init_fullscreen_options(sfml_t *sfml, float y_position,
     float left_margin, float right_margin)
 {
@@ -75,32 +63,46 @@ static void init_fullscreen_options(sfml_t *sfml, float y_position,
     sfml->menu->options->is_fullscreen = 0;
 }
 
-static void init_volume_controls(sfml_t *sfml,
-    volume_controls_params_t *params)
+static void create_volume_elements(volume_controls_params_t *params)
 {
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float minus_x = window_size.x - RIGHT_MARGIN - 100;
-    float percent_x;
+    const char *volume_names[] = {
+        "zero", "ten", "twenty", "thirty", "forty", "fifty",
+        "sixty", "seventy", "eighty", "ninety", "hundred"
+    };
 
     *(params->label) = create_button_with_scale(params->label_name, 4.75);
     *(params->minus) = create_button_with_scale("o_minus", 1.2);
     *(params->plus) = create_button_with_scale("o_plus", 1.2);
-    create_volume_text_sprites(params->volume_text);
-    sfSprite_setPosition((*(params->label))->sprite, (sfVector2f){LEFT_MARGIN,
-        params->y_position});
-    sfSprite_setPosition((*(params->minus))->sprite, (sfVector2f){minus_x,
-        params->y_position});
-    percent_x = minus_x + sfSprite_getGlobalBounds(
+    for (int i = 0; i <= 10; i++)
+        params->volume_text[i] = create_button_with_scale(volume_names[i],
+            1.2);
+}
+
+static void position_volume_elements(sfml_t *sfml,
+    volume_controls_params_t *params)
+{
+    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    float minus_x = window_size.x - RIGHT_MARGIN - 100;
+    float percent_x = minus_x + sfSprite_getGlobalBounds(
         (*(params->minus))->sprite).width + 30;
+
+    sfSprite_setPosition((*(params->label))->sprite,
+        (sfVector2f){LEFT_MARGIN, params->y_position});
+    sfSprite_setPosition((*(params->minus))->sprite,
+        (sfVector2f){minus_x, params->y_position});
     for (int i = 0; i <= 10; i++) {
         sfSprite_setPosition(params->volume_text[i]->sprite,
             (sfVector2f){percent_x, params->y_position});
         params->volume_text[i]->bounds = sfSprite_getGlobalBounds(
             params->volume_text[i]->sprite);
     }
+}
+
+static void finalize_volume_controls(volume_controls_params_t *params)
+{
     *(params->volume_value) = 5;
     position_plus_button(params->volume_text[*(params->volume_value)],
-    *(params->plus), *(params->volume_value));
+        *(params->plus), *(params->volume_value));
     (*(params->label))->bounds = sfSprite_getGlobalBounds(
         (*(params->label))->sprite);
     (*(params->minus))->bounds = sfSprite_getGlobalBounds(
@@ -109,33 +111,45 @@ static void init_volume_controls(sfml_t *sfml,
         (*(params->plus))->sprite);
 }
 
-void init_options(sfml_t *sfml)
+static void init_volume_controls(sfml_t *sfml,
+    volume_controls_params_t *params)
 {
-    sfml->menu->options = salloc(sizeof(options_t));
-    init_fullscreen_options(sfml, START_Y, LEFT_MARGIN, RIGHT_MARGIN);
+    create_volume_elements(params);
+    position_volume_elements(sfml, params);
+    finalize_volume_controls(params);
+}
+
+static void init_volume_options(sfml_t *sfml)
+{
     volume_controls_params_t sfx_params = {
         .label = &sfml->menu->options->sfx_label,
         .minus = &sfml->menu->options->sfx_minus,
         .plus = &sfml->menu->options->sfx_plus,
         .volume_text = sfml->menu->options->sfx_volume_text,
-        .label_name = "o_sfx",
-        .y_position = START_Y + SPACING,
+        .label_name = "o_sfx", .y_position = START_Y + SPACING,
         .volume_value = &sfml->menu->options->sfx_volume,
     };
-    init_volume_controls(sfml, &sfx_params);
     volume_controls_params_t music_params = {
         .label = &sfml->menu->options->music_label,
         .minus = &sfml->menu->options->music_minus,
         .plus = &sfml->menu->options->music_plus,
         .volume_text = sfml->menu->options->music_volume_text,
-        .label_name = "o_music",
-        .y_position = START_Y + SPACING * 2,
+        .label_name = "o_music", .y_position = START_Y + SPACING * 2,
         .volume_value = &sfml->menu->options->music_volume,
     };
+
+    init_volume_controls(sfml, &sfx_params);
     init_volume_controls(sfml, &music_params);
+}
+
+static void init_exit_and_finalize(sfml_t *sfml)
+{
+    sfVector2u window_size;
+    float centered_x;
+
     sfml->menu->options->exit = create_button_with_scale("o_exit", 4.75);
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float centered_x = (window_size.x - sfSprite_getGlobalBounds(
+    window_size = sfRenderWindow_getSize(sfml->window);
+    centered_x = (window_size.x - sfSprite_getGlobalBounds(
         sfml->menu->options->exit->sprite).width) / 2.0f;
     sfSprite_setPosition(sfml->menu->options->exit->sprite,
         (sfVector2f){centered_x, START_Y + SPACING * 3});
@@ -143,4 +157,12 @@ void init_options(sfml_t *sfml)
         sfml->menu->options->exit->sprite);
     set_music_volume(sfml, sfml->menu->options->music_volume * 10);
     set_sfx_volume(sfml, sfml->menu->options->sfx_volume * 10);
+}
+
+void init_options(sfml_t *sfml)
+{
+    sfml->menu->options = salloc(sizeof(options_t));
+    init_fullscreen_options(sfml, START_Y, LEFT_MARGIN, RIGHT_MARGIN);
+    init_volume_options(sfml);
+    init_exit_and_finalize(sfml);
 }
