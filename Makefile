@@ -39,4 +39,9 @@ coding-style:	fclean
 	clear
 	mango
 
+cs: fclean
+	coding-style . > /dev/null
+	cat coding-style-reports.log
+	$(RM) coding-style-reports.log
+
 .PHONY: all clean fclean re
