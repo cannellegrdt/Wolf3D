@@ -7,21 +7,23 @@
 
 #include "wolf3d.h"
 
-void position_plus_button(menu_button_t *percentage,
-    menu_button_t *plus_button, int volume)
+void position_plus_button(menu_button_t *percentage, menu_button_t *plus_button, int volume)
 {
+    if (!percentage || !plus_button)
+        return;
+
     float percent_x = sfSprite_getPosition(percentage->sprite).x;
     float y_position = sfSprite_getPosition(percentage->sprite).y;
+    float scale = sfSprite_getScale(percentage->sprite).x;
     float plus_x;
 
     if (volume == 10)
-        plus_x = percent_x + 220;
+        plus_x = percent_x + 220 * scale;
     else if (volume >= 1 && volume <= 9)
-        plus_x = percent_x + 200;
+        plus_x = percent_x + 200 * scale;
     else
-        plus_x = percent_x + 130;
-    sfSprite_setPosition(plus_button->sprite, (sfVector2f){plus_x,
-        y_position});
+        plus_x = percent_x + 130 * scale;
+    sfSprite_setPosition(plus_button->sprite, (sfVector2f){plus_x, y_position});
     plus_button->bounds = sfSprite_getGlobalBounds(plus_button->sprite);
 }
 
