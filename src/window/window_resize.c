@@ -7,6 +7,16 @@
 
 #include "wolf3d.h"
 
+static void handle_cam_menu(game_t *game, sfVector2u new_size)
+{
+    if (game->cameras->camMenu) {
+        sfView_setSize(game->cameras->camMenu, (sfVector2f){new_size.x,
+            new_size.y});
+        sfView_setCenter(game->cameras->camMenu, (sfVector2f){new_size.x / 2,
+            new_size.y / 2});
+    }
+}
+
 static void update_game_cameras(game_t *game, sfVector2u new_size)
 {
     if (!game || !game->cameras)
@@ -14,21 +24,19 @@ static void update_game_cameras(game_t *game, sfVector2u new_size)
     if (game->cameras->camGame && game->game_substate == NORMAL) {
         sfView_setSize(game->cameras->camGame, (sfVector2f){new_size.x,
             new_size.y});
-        sfView_setCenter(game->cameras->camGame,
-            (sfVector2f){new_size.x / 2, (new_size.y / 2) + PLAYER_HEIGHT});
+        sfView_setCenter(game->cameras->camGame, (sfVector2f){new_size.x / 2,
+            (new_size.y / 2) + PLAYER_HEIGHT});
     }
     if (game->cameras->camHUD) {
         sfView_setSize(game->cameras->camHUD, (sfVector2f){new_size.x,
             new_size.y});
         sfView_setCenter(game->cameras->camHUD, (sfVector2f){new_size.x / 2,
             new_size.y / 2});
+        if (game->hud && game->hud->stbar)
+            sfSprite_getGlobalBounds(game->hud->stbar);
+        sfView_setViewport(game->cameras->camHUD, (sfFloatRect){0, 0, 1, 1});
     }
-    if (game->cameras->camMenu) {
-        sfView_setSize(game->cameras->camMenu, (sfVector2f){new_size.x,
-            new_size.y});
-        sfView_setCenter(game->cameras->camMenu, (sfVector2f){new_size.x / 2,
-            new_size.y / 2});
-    }
+    handle_cam_menu(game, new_size);
 }
 
 static void update_weapons_on_resize(sfml_t *sfml)
