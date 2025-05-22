@@ -133,7 +133,7 @@ static void render_textured_wall_strip(sfml_t *sfml,
     sfRectangleShape *wall_strip = sfRectangleShape_create();
     sfIntRect texture_rect = { .left = tex_x % texture->width, .top = 0,
         .width = 1, .height = texture->height };
-    float brightness = 1.0f / (1.0f + ray->distance * 0.002f);
+    float brightness = 1.0f / (1.0f + ray->distance * 0.004f);
 
     sfRectangleShape_setSize(wall_strip, (sfVector2f){params.strip_width + 1,
         params.height});
