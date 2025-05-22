@@ -653,6 +653,7 @@ void update_particles(sfml_t *sfml);
 void free_particles(sfml_t *sfml);
 
 /// TOOLS ///
+int print_help(void);
 void *salloc(size_t size);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);

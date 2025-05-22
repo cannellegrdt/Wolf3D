@@ -11,9 +11,11 @@ int main(int ac, char **av)
 {
     sfml_t sfml = {0};
 
+    if (ac == 2 && (!strcmp("-h", av[1]) || !strcmp("--help", av[1])))
+        return print_help();
     if (ac != 1) {
         fprintf(stderr, "Usage: %s\n", av[0]);
-        return 84;
+        return 0;
     }
     init_sfml(&sfml);
     while (sfRenderWindow_isOpen(sfml.window)) {
