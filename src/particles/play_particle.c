@@ -26,14 +26,16 @@ void play_fire_particles(sfml_t *sfml, bullet_impact_t impact)
     int fire_count = 1;
     int count = 0;
 
-    if (weapon->type != FIST) {
-        if (weapon->type == SHOTGUN)
-            fire_count = 3;
-        if (weapon->type == SUPER_SHOTGUN)
-            fire_count = 5;
-        for (int i = 0; i < NUM_PARTICLES && count < fire_count; i++) {
+    if (weapon->type == FIST)
+        return;
+    if (weapon->type == SHOTGUN)
+        fire_count = 3;
+    if (weapon->type == SUPER_SHOTGUN)
+        fire_count = 5;
+    for (int i = 0; i < NUM_PARTICLES && count < fire_count; i++) {
+        if (sfml->game->dusts[i]->life == 0) {
             play_particle_at_impact(sfml, sfml->game->firesparks[i], impact);
-            count += (sfml->game->dusts[i]->life == 0) ? 1 : 0;
+            count++;
         }
     }
 }
@@ -45,8 +47,10 @@ void play_dust_particles(sfml_t *sfml, bullet_impact_t impact)
     int count = 0;
 
     for (int i = 0; i < NUM_PARTICLES && count < dust_count; i++) {
-        play_particle_at_impact(sfml, sfml->game->dusts[i], impact);
-        count += (sfml->game->dusts[i]->life == 0) ? 1 : 0;
+        if (sfml->game->dusts[i]->life == 0) {
+            play_particle_at_impact(sfml, sfml->game->dusts[i], impact);
+            count++;
+        }
     }
 }
 
