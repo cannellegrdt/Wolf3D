@@ -43,6 +43,7 @@
     #define FOV (PI / 2.5f)
     #define NUM_RAYS 800
     #define PLAYER_HEIGHT 30
+    #define NUM_PARTICLES 48
 
     #define GRID_SIZE_X 96
     #define GRID_SIZE_Y 96
@@ -110,8 +111,7 @@ enum WEAPONS {
     PISTOL,
     SHOTGUN,
     SUPER_SHOTGUN,
-    CHAINGUN,
-    BFG9000
+    CHAINGUN
 };
 
 typedef struct {
@@ -160,6 +160,13 @@ typedef struct sprite_sheet_s {
     int frames;
     int current_frame;
 } sprite_sheet_t;
+
+typedef struct particle_s {
+    sprite_sheet_t *sheet;
+    int life;
+    float size;
+    float anim_timer;
+} particle_t;
 
 typedef struct {
     sfSprite *sprite;
@@ -256,6 +263,8 @@ typedef struct game_s {
     texture_t floor_texture;
     texture_t ceiling_texture;
     wall_sprites_manager_t *sprites;
+    particle_t **firesparks;
+    particle_t **dusts;
 } game_t;
 
 typedef struct options_s {
@@ -593,11 +602,22 @@ void free_sprite_sheet(sprite_sheet_t *sheet);
 
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
+void handle_shooting(sfml_t *sfml);
+void handle_release_shooting(sfml_t *sfml,
+    int *stop_firing_requested);
 void switch_weapon(sfml_t *sfml, int direction);
 void draw_weapon(sfml_t *sfml);
 void play_weapon_sound(sfml_t *sfml, enum WEAPONS weapon);
 void update_weapon(sfml_t *sfml, weapon_t *weapon);
 void free_weapons(sfml_t *sfml);
+
+/// PARTICLES ///
+void init_particles(sfml_t *sfml);
+void play_weapon_particle(sfml_t *sfml);
+void play_particle(sfml_t *sfml, particle_t *particle);
+void reset_particle(particle_t *particle);
+void update_particles(sfml_t *sfml);
+void free_particles(sfml_t *sfml);
 
 /// TOOLS ///
 void *salloc(size_t size);

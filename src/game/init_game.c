@@ -18,6 +18,7 @@ void init_game(sfml_t *sfml)
     init_mini_map(sfml);
     load_textures(sfml);
     init_sprites(sfml);
+    init_particles(sfml);
     sfml->game->rays = salloc(sizeof(ray_t) * NUM_RAYS);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
