@@ -41,25 +41,18 @@ void handle_window_resize(sfml_t *sfml)
 
     update_window_size(sfml, new_size.x, new_size.y);
     if (sfml->game && sfml->game->cameras) {
-        if (sfml->game->cameras->camGame &&
-            sfml->game->game_substate == NORMAL) {
-            sfView_setSize(sfml->game->cameras->camGame,
-                (sfVector2f){new_size.x, new_size.y});
+        if (sfml->game->cameras->camGame && sfml->game->game_substate == NORMAL) {
+            sfView_setSize(sfml->game->cameras->camGame, (sfVector2f){new_size.x, new_size.y});
             sfView_setCenter(sfml->game->cameras->camGame,
-                (sfVector2f){new_size.x / 2,
-                    (new_size.y / 2) + PLAYER_HEIGHT});
+                (sfVector2f){new_size.x / 2, (new_size.y / 2) + PLAYER_HEIGHT});
         }
         if (sfml->game->cameras->camHUD) {
-            sfView_setSize(sfml->game->cameras->camHUD,
-                (sfVector2f){new_size.x, new_size.y});
-            sfView_setCenter(sfml->game->cameras->camHUD,
-                (sfVector2f){new_size.x / 2, new_size.y / 2});
+            sfView_setSize(sfml->game->cameras->camHUD, (sfVector2f){new_size.x, new_size.y});
+            sfView_setCenter(sfml->game->cameras->camHUD, (sfVector2f){new_size.x / 2, new_size.y / 2});
         }
         if (sfml->game->cameras->camMenu) {
-            sfView_setSize(sfml->game->cameras->camMenu,
-                (sfVector2f){new_size.x, new_size.y});
-            sfView_setCenter(sfml->game->cameras->camMenu,
-                (sfVector2f){new_size.x / 2, new_size.y / 2});
+            sfView_setSize(sfml->game->cameras->camMenu, (sfVector2f){new_size.x, new_size.y});
+            sfView_setCenter(sfml->game->cameras->camMenu, (sfVector2f){new_size.x / 2, new_size.y / 2});
         }
     }
     if (sfml->game && sfml->game->hud) {
@@ -67,18 +60,16 @@ void handle_window_resize(sfml_t *sfml)
         init_hud(sfml);
     }
     if (sfml->game && sfml->game->weapons) {
+        float new_scale = get_scale_factor(sfml);
         for (int i = 0; i < WEAPONS_AMOUNT; i++) {
             if (sfml->game->weapons[i] && sfml->game->weapons[i]->sheet) {
                 weapon_t *weapon = sfml->game->weapons[i];
-                sfSprite_setPosition(weapon->sheet->sprite, (sfVector2f){
-                    get_centered_x(sfml, weapon->sheet->sprite) -
-                        get_x_weapon_offset(weapon->type) * sfml->window_size->scale_factor_x,
-                    sfSprite_getPosition(sfml->game->hud->stbar).y -
-                        weapon->sheet->height * 3.65f * sfml->window_size->scale_factor_y -
-                        get_y_weapon_offset(weapon->type) * sfml->window_size->scale_factor_y
-                });
-                weapon->base_x = sfSprite_getPosition(weapon->sheet->sprite).x;
-                weapon->base_y = sfSprite_getPosition(weapon->sheet->sprite).y;
+                sfSprite_setScale(weapon->sheet->sprite,
+                    (sfVector2f){4.0f * new_scale, 4.0f * new_scale});
+                sfVector2f new_pos = calculate_weapon_position(sfml, weapon);
+                sfSprite_setPosition(weapon->sheet->sprite, new_pos);
+                weapon->base_x = new_pos.x;
+                weapon->base_y = new_pos.y;
             }
         }
     }
@@ -104,7 +95,8 @@ float get_scale_factor(sfml_t *sfml)
 {
     if (!sfml->window_size)
         return 1.0f;
-    return (sfml->window_size->scale_factor_x + sfml->window_size->scale_factor_y) / 2.0f;
+    return fminf(sfml->window_size->scale_factor_x,
+        sfml->window_size->scale_factor_y);
 }
 
 void free_window_size(sfml_t *sfml)

@@ -560,6 +560,7 @@ void scale_size(sfml_t *sfml, sfVector2f *size);
 float get_scale_factor(sfml_t *sfml);
 float get_x_weapon_offset(enum WEAPONS type);
 float get_y_weapon_offset(enum WEAPONS type);
+sfVector2f calculate_weapon_position(sfml_t *sfml, weapon_t *weapon);
 
 /// MENUS ///
 void init_menu(sfml_t *sfml);
