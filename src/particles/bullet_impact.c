@@ -7,16 +7,26 @@
 
 #include "wolf3d.h"
 
-bullet_impact_t calculate_bullet_impact(sfml_t *sfml)
+static float impact_offset_from_id(enum WEAPONS type, int id)
+{
+    if (type == SHOTGUN)
+        return -30 + (id == 0 ? 0 : (10 % id));
+    if (type == SUPER_SHOTGUN)
+        return (rand() % 100) - 50;
+    return 0;
+}
+
+bullet_impact_t calculate_bullet_impact(sfml_t *sfml, int id)
 {
     bullet_impact_t impact = {0};
     player_t *player = sfml->game->player;
-    float current_x = player->x;
-    float current_y = player->y;
-    float dx = cos(player->angle) * 1.0f;
-    float dy = sin(player->angle) * 1.0f;
+    float impact_offset = impact_offset_from_id(player->weapon->type, id);
+    float current_x = player->x + impact_offset;
+    float current_y = player->y + impact_offset;
+    float dx = cos(player->angle);
+    float dy = sin(player->angle);
 
-    while (is_within_bounds(current_x, current_y)) {
+    for (; is_within_bounds(current_x, current_y); current_x += dx) {
         if (is_wall(sfml, current_x, current_y)) {
             impact.hit_x = current_x - dx;
             impact.hit_y = current_y - dy;
@@ -25,7 +35,6 @@ bullet_impact_t calculate_bullet_impact(sfml_t *sfml)
             impact.hit_found = 1;
             break;
         }
-        current_x += dx;
         current_y += dy;
     }
     return impact;
@@ -34,15 +43,9 @@ bullet_impact_t calculate_bullet_impact(sfml_t *sfml)
 static float calculate_particle_size_from_distance(float distance)
 {
     float base_size = 8.0f;
-    float min_size = 2.0f;
-    float max_size = 12.0f;
     float size = base_size * (200.0f / (distance + 50.0f));
 
-    if (size < min_size)
-        size = min_size;
-    if (size > max_size)
-        size = max_size;
-    return size + (rand() % 3 - 1) * 0.5f;
+    return size;
 }
 
 void play_particle_at_impact(sfml_t *sfml, particle_t *particle,
@@ -60,6 +63,25 @@ void play_particle_at_impact(sfml_t *sfml, particle_t *particle,
         update_particle_position(sfml, particle);
 }
 
+void set_particle_position(sfml_t *sfml, particle_t *particle,
+    float screen_x, float screen_y)
+{
+    sfFloatRect bounds = sfSprite_getLocalBounds(particle->sheet->sprite);
+    float brightness = 1.0f / (1.0f + particle->distance * (2 / 5000.0f));
+
+    sfSprite_setOrigin(particle->sheet->sprite, (sfVector2f){
+        bounds.width / 2.0f,
+        bounds.height / 2.0f
+    });
+    sfSprite_setColor(particle->sheet->sprite, sfColor_fromRGB(255 *
+        brightness, 255 * brightness, 255 * brightness));
+    particle->size = calculate_particle_size_from_distance(particle->distance);
+    sfSprite_setScale(particle->sheet->sprite, (sfVector2f)
+        {particle->size, particle->size});
+    sfSprite_setPosition(particle->sheet->sprite, (sfVector2f)
+        {screen_x, screen_y + sfml->game->player->height_offset});
+}
+
 void update_particle_position(sfml_t *sfml, particle_t *particle)
 {
     player_t *player = sfml->game->player;
@@ -67,17 +89,13 @@ void update_particle_position(sfml_t *sfml, particle_t *particle)
     float dx = particle->impact_x - player->x;
     float dy = particle->impact_y - player->y;
     float distance = sqrt(dx * dx + dy * dy);
-    float impact_angle = atan2(dy, dx);
-    float relative_angle = normalize_angle(impact_angle - player->angle);
-    float distance_proj_plane = (window_size.y / 2) / tan(FOV / 2);
+    float relative_angle = normalize_angle(atan2(dy, dx) - player->angle);
+    float distance_proj_plane = (window_size.x / 2.0f) / tan(FOV / 2.0f);
+    float screen_x = (window_size.x / 2.0f) +
+        (tan(relative_angle) * distance_proj_plane);
+    float screen_y = (window_size.y / 2.0f) +
+        (distance_proj_plane / distance);
 
-    particle->size = calculate_particle_size_from_distance(distance);
-    sfSprite_setScale(particle->sheet->sprite, (sfVector2f)
-        {particle->size, particle->size});
-    sfSprite_setPosition(particle->sheet->sprite, (sfVector2f){
-        window_size.x / 2 + tan(relative_angle) *
-    distance_proj_plane + (rand() % 6 - 3) * particle->size * 0.2f,
-        window_size.y / 2 + player->height_offset + (rand() % 6 - 3) *
-        particle->size * 0.2f
-    });
+    particle->distance = distance;
+    set_particle_position(sfml, particle, screen_x, screen_y);
 }

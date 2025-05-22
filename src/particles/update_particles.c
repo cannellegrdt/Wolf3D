@@ -10,11 +10,11 @@
 void update_particle(sfml_t *sfml, particle_t *particle)
 {
     particle->anim_timer += sfml->clocks->deltaTime;
+    if (particle->life > 0)
+        update_particle_position(sfml, particle);
     if (particle->anim_timer >= FRAME_DURATION) {
         particle->anim_timer -= FRAME_DURATION;
         particle->life -= 1;
-        if (particle->life > 0)
-            update_particle_position(sfml, particle);
         sfSprite_move(particle->sheet->sprite, (sfVector2f)
             {0.0f, -(particle->size / 4.0f)});
     }
