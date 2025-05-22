@@ -18,13 +18,13 @@ static void create_title_bg(sfml_t *sfml)
     sfml->menu->bg_sprite = sfSprite_create();
     sfSprite_setTexture(sfml->menu->bg_sprite, sfml->menu->bg_texture, sfTrue);
     texture_size = sfTexture_getSize(sfml->menu->bg_texture);
-    scale_x = (float)WINDOW_WIDTH / texture_size.x;
-    scale_y = (float)WINDOW_HEIGHT / texture_size.y;
+    scale_x = (float)sfml->window_size->width / texture_size.x;
+    scale_y = (float)sfml->window_size->height / texture_size.y;
     scale = (scale_x < scale_y) ? scale_x : scale_y;
     sfSprite_setScale(sfml->menu->bg_sprite, (sfVector2f){scale, scale});
     sfSprite_setPosition(sfml->menu->bg_sprite, (sfVector2f){
-        (WINDOW_WIDTH - (texture_size.x * scale)) / 2,
-        (WINDOW_HEIGHT - (texture_size.y * scale)) / 2
+        (sfml->window_size->width - (texture_size.x * scale)) / 2,
+        (sfml->window_size->height - (texture_size.y * scale)) / 2
     });
 }
 

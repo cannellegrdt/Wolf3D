@@ -17,5 +17,6 @@ void free_sfml(sfml_t *sfml)
     free_sounds(sfml);
     free_fonts(sfml);
     free_cursor(sfml);
+    free_window_size(sfml);
     free_window(sfml);
 }

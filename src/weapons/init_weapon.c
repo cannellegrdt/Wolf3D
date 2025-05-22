@@ -23,7 +23,7 @@ static sprite_sheet_t *load_sheet_from_weapon_type(enum WEAPONS type)
     }
 }
 
-static float get_x_weapon_offset(enum WEAPONS type)
+float get_x_weapon_offset(enum WEAPONS type)
 {
     switch (type) {
         case PISTOL:
@@ -39,7 +39,7 @@ static float get_x_weapon_offset(enum WEAPONS type)
     }
 }
 
-static float get_y_weapon_offset(enum WEAPONS type)
+float get_y_weapon_offset(enum WEAPONS type)
 {
     switch (type) {
         case CHAINGUN:
@@ -52,18 +52,22 @@ static float get_y_weapon_offset(enum WEAPONS type)
 weapon_t *init_weapon(sfml_t *sfml, int type)
 {
     weapon_t *weapon = salloc(sizeof(weapon_t));
+    float scale = get_scale_factor(sfml);
+    sfVector2f weapon_pos;
 
     weapon->type = (enum WEAPONS)type;
     weapon->sheet = load_sheet_from_weapon_type(weapon->type);
-    sfSprite_setScale(weapon->sheet->sprite, (sfVector2f){4.0f, 4.0f});
-    sfSprite_setPosition(weapon->sheet->sprite, (sfVector2f){
-        get_centered_x(sfml, weapon->sheet->sprite) -
-            get_x_weapon_offset(weapon->type),
-        sfSprite_getPosition(sfml->game->hud->stbar).y -
-            weapon->sheet->height * 3.65f - get_y_weapon_offset(weapon->type)
-    });
-    weapon->base_x = sfSprite_getPosition(weapon->sheet->sprite).x;
-    weapon->base_y = sfSprite_getPosition(weapon->sheet->sprite).y;
+    sfSprite_setScale(weapon->sheet->sprite, (sfVector2f){4.0f * scale, 4.0f *
+        scale});
+    weapon_pos = (sfVector2f){get_centered_x(sfml, weapon->sheet->sprite) -
+        get_x_weapon_offset(weapon->type) * sfml->window_size->scale_factor_x,
+        sfSprite_getPosition(sfml->game->hud->stbar).y - weapon->sheet->height
+        * 3.65f * sfml->window_size->scale_factor_y -
+        get_y_weapon_offset(weapon->type) * sfml->window_size->scale_factor_y
+    };
+    sfSprite_setPosition(weapon->sheet->sprite, weapon_pos);
+    weapon->base_x = weapon_pos.x;
+    weapon->base_y = weapon_pos.y;
     weapon->shooting = 0;
     weapon->anim_timer = 0.0f;
     return weapon;
