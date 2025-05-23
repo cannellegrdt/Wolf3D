@@ -130,6 +130,16 @@ typedef struct sound_handler_s {
     int active_sound_count;
 } sound_handler_t;
 
+typedef struct {
+    int x, y;
+} point_t;
+
+typedef struct {
+    point_t *points;
+    int size;
+    int capacity;
+} region_t;
+
 typedef struct wall_sprite_s {
     float x;
     float y;
@@ -546,9 +556,7 @@ void move_player(sfml_t *sfml, float speed, float angle);
 /// MAP ///
 void init_map(sfml_t *sfml, FILE *file);
 void open_map(sfml_t *sfml, char *filename);
-void determine_map_content(sfml_t *sfml, int i, int j, int check_player);
-void reset_map(sfml_t *sfml);
-void draw_floor_and_ceiling(sfml_t *sfml);
+void generate_procedural_map(sfml_t *sfml);
 
 /// MINI MAP ///
 void init_mini_map(sfml_t *sfml);
