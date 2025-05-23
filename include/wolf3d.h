@@ -95,6 +95,7 @@
 
     #define SAVE_DIR "saves/"
     #define MAX_FILENAME 64
+    #define MAX_FULLPATH 256
 
 extern char **menu_sections;
 extern char **options_sections;
