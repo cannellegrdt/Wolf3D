@@ -82,7 +82,7 @@ void animate_doom_guy(sfml_t *sfml)
 {
     const int face_width = 146;
     const int face_height = 187;
-    const float anim_speed = 3.0f;
+    const float anim_speed = 2.0f;
     int row;
     int col;
     int frame;
