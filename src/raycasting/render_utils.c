@@ -47,15 +47,15 @@ sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params)
 {
     sfVector2f tex = {
         fmodf(sfml->game->player->x / 1.5 + params.ray_dir_x * params.row_dist,
-            TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.width,
+            TILE_SIZE) / TILE_SIZE * TILE_SIZE,
         fmodf(sfml->game->player->y / 1.5 + params.ray_dir_y * params.row_dist,
-            TILE_SIZE) / TILE_SIZE * sfml->game->ceiling_texture.height
+            TILE_SIZE) / TILE_SIZE * TILE_SIZE
     };
 
     if (tex.x < 0)
-        tex.x += sfml->game->ceiling_texture.width;
+        tex.x += TILE_SIZE;
     if (tex.y < 0)
-        tex.y += sfml->game->ceiling_texture.height;
+        tex.y += TILE_SIZE;
     return (sfVertex){.position = {params.screen_x, params.screen_y},
     .color = fetch_color(params.row_brightness),
     .texCoords = {tex.x, tex.y}};

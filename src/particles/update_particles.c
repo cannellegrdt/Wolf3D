@@ -10,6 +10,8 @@
 void update_particle(sfml_t *sfml, particle_t *particle)
 {
     particle->anim_timer += sfml->clocks->deltaTime;
+    if (particle->life > 0)
+        update_particle_position(sfml, particle);
     if (particle->anim_timer >= FRAME_DURATION) {
         particle->anim_timer -= FRAME_DURATION;
         particle->life -= 1;
@@ -23,21 +25,31 @@ void update_particle(sfml_t *sfml, particle_t *particle)
 void update_particles(sfml_t *sfml)
 {
     for (int i = 0; i < NUM_PARTICLES; i++) {
-        if (sfml->game->dusts[i]->life == 0)
-            continue;
-        update_particle(sfml, sfml->game->dusts[i]);
-        sfRenderWindow_drawSprite(sfml->window,
-            sfml->game->dusts[i]->sheet->sprite, NULL);
-        if (sfml->game->dusts[i]->life == 0)
+        if (sfml->game->dusts[i]->life > 0) {
+            update_particle(sfml, sfml->game->dusts[i]);
             reset_particle(sfml->game->dusts[i]);
+        }
     }
     for (int i = 0; i < NUM_PARTICLES; i++) {
-        if (sfml->game->firesparks[i]->life == 0)
-            continue;
-        update_particle(sfml, sfml->game->firesparks[i]);
-        sfRenderWindow_drawSprite(sfml->window,
-            sfml->game->firesparks[i]->sheet->sprite, NULL);
-        if (sfml->game->firesparks[i]->life == 0)
+        if (sfml->game->firesparks[i]->life > 0) {
+            update_particle(sfml, sfml->game->firesparks[i]);
             reset_particle(sfml->game->firesparks[i]);
+        }
+    }
+}
+
+void draw_particles(sfml_t *sfml)
+{
+    for (int i = 0; i < NUM_PARTICLES; i++) {
+        if (sfml->game->dusts[i]->life > 0) {
+            sfRenderWindow_drawSprite(sfml->window,
+                sfml->game->dusts[i]->sheet->sprite, NULL);
+        }
+    }
+    for (int i = 0; i < NUM_PARTICLES; i++) {
+        if (sfml->game->firesparks[i]->life > 0) {
+            sfRenderWindow_drawSprite(sfml->window,
+                sfml->game->firesparks[i]->sheet->sprite, NULL);
+        }
     }
 }

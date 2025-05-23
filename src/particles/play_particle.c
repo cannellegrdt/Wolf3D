@@ -14,31 +14,43 @@ void play_particle(sfml_t *sfml, particle_t *particle)
     sfSprite_setScale(particle->sheet->sprite, (sfVector2f)
         {particle->size, particle->size});
     sfSprite_setPosition(particle->sheet->sprite, (sfVector2f){
-        get_centered_x(sfml, particle->sheet->sprite) + rand() % 10 - 2.0f,
-        get_centered_y(sfml, particle->sheet->sprite) +
-            (rand() % 4 - 1.0f) * particle->size
+        get_centered_x(sfml, particle->sheet->sprite),
+        get_centered_y(sfml, particle->sheet->sprite) * particle->size
     });
 }
 
-void play_weapon_particle(sfml_t *sfml)
+void play_fire_particles(sfml_t *sfml, bullet_impact_t impact)
 {
-    particle_t *fire = NULL;
-    particle_t *dust = NULL;
+    weapon_t *weapon = sfml->game->player->weapon;
 
-    for (int i = 0; i < NUM_PARTICLES; i++) {
-        if (sfml->game->firesparks[i]->life == 0) {
-            fire = sfml->game->firesparks[i];
-            break;
-        }
-    }
+    if (weapon->type == FIST)
+        return;
     for (int i = 0; i < NUM_PARTICLES; i++) {
         if (sfml->game->dusts[i]->life == 0) {
-            dust = sfml->game->dusts[i];
+            play_particle_at_impact(sfml, sfml->game->firesparks[i], impact);
             break;
         }
     }
-    if (sfml->game->player->weapon->type != FIST && fire)
-        play_particle(sfml, fire);
-    if (dust)
-        play_particle(sfml, dust);
+}
+
+void play_dust_particles(sfml_t *sfml, bullet_impact_t impact)
+{
+    if (sfml->game->player->weapon->type == FIST && impact.distance > 40)
+        return;
+    for (int i = 0; i < NUM_PARTICLES; i++) {
+        if (sfml->game->dusts[i]->life == 0) {
+            play_particle_at_impact(sfml, sfml->game->dusts[i], impact);
+            break;
+        }
+    }
+}
+
+void play_weapon_particle(sfml_t *sfml, int id)
+{
+    bullet_impact_t impact = calculate_bullet_impact(sfml, id);
+
+    if (!impact.hit_found)
+        return;
+    play_fire_particles(sfml, impact);
+    play_dust_particles(sfml, impact);
 }

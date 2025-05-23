@@ -166,6 +166,9 @@ typedef struct particle_s {
     int life;
     float size;
     float anim_timer;
+    float distance;
+    float impact_x;
+    float impact_y;
 } particle_t;
 
 typedef struct {
@@ -258,6 +261,13 @@ typedef struct mini_map_s {
     sfText *title;
 } mini_map_t;
 
+typedef struct bullet_impact_s {
+    float hit_x;
+    float hit_y;
+    float distance;
+    int hit_found;
+} bullet_impact_t;
+
 typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
@@ -311,6 +321,13 @@ typedef struct menu_s {
     int intro;
 } menu_t;
 
+typedef struct window_size_s {
+    unsigned int width;
+    unsigned int height;
+    float scale_factor_x;
+    float scale_factor_y;
+} window_size_t;
+
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
@@ -324,6 +341,7 @@ typedef struct sfml_s {
     void (*update_f)(sfml_t *);
     void (*events_f)(sfml_t *);
     sound_handler_t *sound;
+    window_size_t *window_size;
 } sfml_t;
 
 /// CODING STYLE ///
@@ -395,6 +413,17 @@ typedef struct floor_row_data_s {
     float floor_y_start;
     float brightness;
 } floor_row_data_t;
+
+typedef struct menu_layout_params_s {
+    options_t *opt;
+    float scale;
+    float left_margin;
+    float right_margin;
+    float minus_x;
+    float start_y;
+    float spacing;
+    sfVector2u window_size;
+} menu_layout_params_t;
 
 typedef struct triangle_params_s {
     float brightness;
@@ -551,6 +580,20 @@ void render_mini_map(sfml_t *sfml);
 void draw_wall_sides(sfml_t *sfml, int x, int y);
 void toggle_mini_map(sfml_t *sfml);
 
+/// RESPONSIVE ///
+void init_window_size(sfml_t *sfml);
+void handle_window_resize(sfml_t *sfml);
+void free_window_size(sfml_t *sfml);
+float get_scale_factor(sfml_t *sfml);
+float get_x_weapon_offset(enum WEAPONS type);
+float get_y_weapon_offset(enum WEAPONS type);
+sfVector2f calculate_weapon_position(sfml_t *sfml, weapon_t *weapon);
+void update_menu_background(sfml_t *sfml);
+void update_window_size(sfml_t *sfml, unsigned int new_width,
+    unsigned int new_height);
+void update_options_menu_positions(sfml_t *sfml);
+void update_main_menu_positions(sfml_t *sfml);
+
 /// MENUS ///
 void init_menu(sfml_t *sfml);
 menu_button_t *create_menu_button(sfml_t *sfml, char const *texture_path,
@@ -625,13 +668,19 @@ void free_weapons(sfml_t *sfml);
 
 /// PARTICLES ///
 void init_particles(sfml_t *sfml);
-void play_weapon_particle(sfml_t *sfml);
+void play_weapon_particle(sfml_t *sfml, int id);
 void play_particle(sfml_t *sfml, particle_t *particle);
 void reset_particle(particle_t *particle);
 void update_particles(sfml_t *sfml);
 void free_particles(sfml_t *sfml);
+void update_particle_position(sfml_t *sfml, particle_t *particle);
+bullet_impact_t calculate_bullet_impact(sfml_t *sfml, int id);
+void play_particle_at_impact(sfml_t *sfml, particle_t *particle,
+    bullet_impact_t impact);
+void draw_particles(sfml_t *sfml);
 
 /// TOOLS ///
+int print_help(void);
 void *salloc(size_t size);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);

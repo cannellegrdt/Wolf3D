@@ -19,7 +19,7 @@ static void render_sprite(sfml_t *sfml, wall_sprite_t *sprite)
     float spr_left = spr_screen_x - spr_width / 2;
     float spr_top = window_size.y / 2 - spr_height / 2;
     sfRectangleShape *spr_shape = sfRectangleShape_create();
-    float brightness = 1.0f / (1.0f + sprite->distance * 0.002f);
+    float brightness = 1.0f / (1.0f + sprite->distance * 0.008f);
 
     sfRectangleShape_setSize(spr_shape, (sfVector2f){spr_width, spr_height});
     sfRectangleShape_setPosition(spr_shape, (sfVector2f){spr_left, spr_top});
