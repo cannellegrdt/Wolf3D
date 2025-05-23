@@ -20,6 +20,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <dirent.h>
 
 #ifdef _WIN32
     #define MKDIR(path) mkdir(path)
