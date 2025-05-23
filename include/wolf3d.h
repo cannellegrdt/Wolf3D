@@ -97,6 +97,8 @@
     #define MAX_FILENAME 64
     #define MAX_FULLPATH 256
 
+    #define TARGET_RATIO 0.40f
+
 extern char **menu_sections;
 extern char **options_sections;
 
@@ -519,6 +521,15 @@ typedef struct volume_controls_params_s {
     float right_margin;
 } volume_controls_params_t;
 
+typedef struct flood_fill_context_s {
+    sfml_t *sfml;
+    int visited[MAP_HEIGHT][MAP_WIDTH];
+    region_t **regions;
+    int *region_count;
+    point_t *stack;
+    int *stack_size;
+} flood_fill_context_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -592,6 +603,14 @@ void move_player(sfml_t *sfml, float speed, float angle);
 void init_map(sfml_t *sfml, FILE *file);
 void open_map(sfml_t *sfml, char *filename);
 void generate_procedural_map(sfml_t *sfml);
+void connect_regions(sfml_t *sfml, region_t **regions, int region_count);
+void add_point_to_region(region_t *region, int x, int y);
+void free_regions(region_t **regions, int region_count);
+region_t *create_region(void);
+void create_tunnel(sfml_t *sfml, point_t from, point_t to);
+region_t **find_all_regions(sfml_t *sfml, int *region_count);
+void adjust_density(sfml_t *sfml);
+int count_wall_neighbors(sfml_t *sfml, int x, int y, int radius);
 
 /// MINI MAP ///
 void init_mini_map(sfml_t *sfml);
