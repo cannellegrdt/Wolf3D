@@ -252,11 +252,7 @@ int list_saves_and_load_latest(sfml_t *sfml)
         printf("No save files found.\n");
         return -1;
     }
-    printf("\n=== Available Save Files ===\n");
-    for (int i = 0; i < count && i < 10; i++)
-        printf("%d. %s\n", i + 1, saves[i]);
-    printf("============================\n");
-    printf("Loading most recent save: %s\n", saves[0]);
+    printf("Loading most recent save.\n");
     int result = load_game(sfml, saves[0]);
     free_save_list(saves, count);
     if (result == 0)

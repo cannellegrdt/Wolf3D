@@ -48,6 +48,8 @@ void free_options(sfml_t *sfml)
     free_menu_button(opt->music_label);
     free_menu_button(opt->music_minus);
     free_menu_button(opt->music_plus);
+    free_menu_button(opt->save_button);
+    free_menu_button(opt->load_button);
     free_volume_controls(opt->sfx_volume_text);
     free_volume_controls(opt->music_volume_text);
     free(opt);
