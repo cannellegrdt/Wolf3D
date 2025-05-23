@@ -19,7 +19,7 @@ static void handle_fist_anim(sfml_t *sfml, weapon_t *weapon)
             play_sound(sfml, "fist_swing", 100);
         if (new_current_frame == 4) {
             play_sound(sfml, "punch", 100);
-            play_weapon_particle(sfml);
+            play_weapon_particle(sfml, 0);
         }
         weapon->anim_timer -= FRAME_DURATION;
     }
@@ -31,7 +31,7 @@ static void handle_chaingun_anim(sfml_t *sfml, weapon_t *weapon)
         set_current_frame(weapon->sheet,
             weapon->sheet->current_frame == 1 ? 2 : 1);
         play_weapon_sound(sfml, sfml->game->player->weapon->type);
-        play_weapon_particle(sfml);
+        play_weapon_particle(sfml, 0);
         weapon->anim_timer -= FRAME_DURATION;
     }
 }
@@ -70,15 +70,17 @@ void update_weapon(sfml_t *sfml, weapon_t *weapon)
 
 static void make_particles_from_weapon(sfml_t *sfml, weapon_t *weapon)
 {
+    int i = 0;
+
     if (weapon->type == SHOTGUN) {
-        for (int i = 0; i < 7; i++)
-            play_weapon_particle(sfml);
+        for (; i < 7; i++)
+            play_weapon_particle(sfml, i);
     }
     if (weapon->type == SUPER_SHOTGUN) {
-        for (int i = 0; i < 20; i++)
-            play_weapon_particle(sfml);
+        for (; i < 20; i++)
+            play_weapon_particle(sfml, i);
     }
-    play_weapon_particle(sfml);
+    play_weapon_particle(sfml, i);
 }
 
 void handle_shooting(sfml_t *sfml)
