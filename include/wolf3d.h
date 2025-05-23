@@ -21,6 +21,12 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+#ifdef _WIN32
+    #define MKDIR(path) mkdir(path)
+#else
+    #define MKDIR(path) mkdir(path, 0755)
+#endif //_WIN32
+
 #ifndef WOLF3D_H
     #define WOLF3D_H
 
@@ -85,6 +91,9 @@
     #define START_Y 250.0f
     #define LEFT_MARGIN 200.0f
     #define RIGHT_MARGIN 400.0f
+
+    #define SAVE_DIR "saves/"
+    #define MAX_FILENAME 64
 
 extern char **menu_sections;
 extern char **options_sections;
@@ -345,6 +354,18 @@ typedef struct sfml_s {
     sound_handler_t *sound;
     window_size_t *window_size;
 } sfml_t;
+
+typedef struct save_data_s {
+    char version[16];
+    char timestamp[32];
+    player_t player;
+    int map[MAP_HEIGHT][MAP_WIDTH];
+    int current_weapon;
+    weapon_t weapons[WEAPONS_AMOUNT];
+    float minimap_zoom;
+    int minimap_active;
+    float play_time;
+} save_data_t;
 
 /// CODING STYLE ///
 typedef struct switch_state_args_s {
@@ -704,5 +725,8 @@ int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
 
 void render_floor_ceiling(sfml_t *sfml);
+
+/// SAVE/LOAD GAME ///
+int save_game(sfml_t *sfml);
 
 #endif
