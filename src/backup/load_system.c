@@ -10,10 +10,10 @@
 
 int compare_save_files(const void *a, const void *b)
 {
-    return strcmp(*(const char**)b, *(const char**)a);
+    return strcmp(*(const char **)b, *(const char **)a);
 }
 
-char **list_save_files(int *count)
+static char **list_save_files(int *count)
 {
     DIR *dir;
     struct dirent *entry;
@@ -26,7 +26,7 @@ char **list_save_files(int *count)
         printf("No save directory found.\n");
         return NULL;
     }
-    saves = malloc(sizeof(char*) * capacity);
+    saves = malloc(sizeof(char *) * capacity);
     if (!saves) {
         closedir(dir);
         return NULL;
@@ -44,32 +44,8 @@ char **list_save_files(int *count)
     }
     closedir(dir);
     if (*count > 0)
-        qsort(saves, *count, sizeof(char*), compare_save_files);
+        qsort(saves, *count, sizeof(char *), compare_save_files);
     return saves;
-}
-
-void free_save_list(char **saves, int count)
-{
-    if (!saves)
-        return;
-    for (int i = 0; i < count; i++)
-        free(saves[i]);
-    free(saves);
-}
-
-enum WEAPONS string_to_weapon_type(const char *str)
-{
-    if (!strcmp(str, "FIST"))
-        return FIST;
-    if (!strcmp(str, "PISTOL"))
-        return PISTOL;
-    if (!strcmp(str, "SHOTGUN"))
-        return SHOTGUN;
-    if (!strcmp(str, "SUPER_SHOTGUN"))
-        return SUPER_SHOTGUN;
-    if (!strcmp(str, "CHAINGUN"))
-        return CHAINGUN;
-    return PISTOL;
 }
 
 char *find_json_value(const char *json, const char *key)
@@ -85,78 +61,6 @@ char *find_json_value(const char *json, const char *key)
     while (*pos == ' ' || *pos == '\t' || *pos == '\n')
         pos++;
     return pos;
-}
-
-float parse_float_value(const char *json, const char *key)
-{
-    char *pos = find_json_value(json, key);
-
-    if (!pos)
-        return 0.0f;
-    return atof(pos);
-}
-
-int parse_int_value(const char *json, const char *key)
-{
-    char *pos = find_json_value(json, key);
-
-    if (!pos)
-        return 0;
-    return atoi(pos);
-}
-
-int parse_bool_value(const char *json, const char *key)
-{
-    char *pos = find_json_value(json, key);
-
-    if (!pos)
-        return 0;
-    return (strncmp(pos, "true", 4) == 0) ? 1 : 0;
-}
-
-void parse_string_value(const char *json, const char *key, char *output,
-    int max_len)
-{
-    char *pos = find_json_value(json, key);
-    int i = 0;
-
-    if (!pos)
-        return;
-    if (*pos == '"')
-        pos++;
-    while (i < max_len - 1 && pos[i] != '"' && pos[i] != '\0') {
-        output[i] = pos[i];
-        i++;
-    }
-    output[i] = '\0';
-}
-
-void parse_map_data(const char *json, int map[MAP_HEIGHT][MAP_WIDTH])
-{
-    char *data_start = strstr(json, "\"data\": [");
-    int y = 0;
-    int x = 0;
-    char *pos;
-
-    if (!data_start)
-        return;
-    data_start += strlen("\"data\": [");
-    pos = data_start;
-    while (*pos && y < MAP_HEIGHT) {
-        if (*pos == '[') {
-            pos++;
-            x = 0;
-            while (*pos && x < MAP_WIDTH && *pos != ']') {
-                if (*pos >= '0' && *pos <= '9') {
-                    map[y][x] = *pos - '0';
-                    x++;
-                }
-                pos++;
-            }
-            y++;
-        }
-        pos++;
-    }
 }
 
 static char *read_json_file(const char *filename)
@@ -205,10 +109,10 @@ int parse_json_file(const char *filename, save_data_t *data)
     char *json_content;
 
     if (!filename || !data)
-        return -1;
+        return 84;
     json_content = read_json_file(filename);
     if (!json_content)
-        return -1;
+        return 84;
     parse_string_value(json_content, "version", data->version,
         sizeof(data->version));
     parse_string_value(json_content, "timestamp", data->timestamp,
@@ -285,7 +189,7 @@ int load_game(sfml_t *sfml, const char *filename)
     save_data_t data = {0};
 
     if (parse_json_file(filename, &data) != 0)
-        return -1;
+        return 84;
     apply_save_data(sfml, &data);
     return 0;
 }
@@ -298,11 +202,15 @@ int list_saves_and_load_latest(sfml_t *sfml)
 
     if (!saves || count == 0) {
         printf("No save files found.\n");
-        return -1;
+        return 84;
     }
     printf("Loading most recent save.\n");
     result = load_game(sfml, saves[0]);
-    free_save_list(saves, count);
+    if (!saves)
+        return result;
+    for (int i = 0; i < count; i++)
+        free(saves[i]);
+    free(saves);
     if (result == 0)
         play_sound(sfml, "menu_select", 75);
     return result;

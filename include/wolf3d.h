@@ -738,5 +738,13 @@ void render_floor_ceiling(sfml_t *sfml);
 /// SAVE/LOAD GAME ///
 int save_game(sfml_t *sfml);
 int list_saves_and_load_latest(sfml_t *sfml);
+float parse_float_value(const char *json, const char *key);
+int parse_int_value(const char *json, const char *key);
+void parse_string_value(const char *json, const char *key, char *output,
+    int max_len);
+void parse_map_data(const char *json, int map[MAP_HEIGHT][MAP_WIDTH]);
+int parse_bool_value(const char *json, const char *key);
+char *find_json_value(const char *json, const char *key);
+void write_json_to_file(FILE *file, save_data_t *save_data);
 
 #endif
