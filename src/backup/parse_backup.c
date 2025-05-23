@@ -7,6 +7,21 @@
 
 #include "wolf3d.h"
 
+static char *find_json_value(const char *json, const char *key)
+{
+    char search_pattern[MAX_FILENAME];
+    char *pos;
+
+    snprintf(search_pattern, sizeof(search_pattern), "\"%s\":", key);
+    pos = strstr(json, search_pattern);
+    if (!pos)
+        return NULL;
+    pos += strlen(search_pattern);
+    while (*pos == ' ' || *pos == '\t' || *pos == '\n')
+        pos++;
+    return pos;
+}
+
 float parse_float_value(const char *json, const char *key)
 {
     char *pos = find_json_value(json, key);

@@ -22,14 +22,14 @@
 #include <sys/stat.h>
 #include <dirent.h>
 
-#ifdef _WIN32
-    #define MKDIR(path) mkdir(path)
-#else
-    #define MKDIR(path) mkdir(path, 0755)
-#endif //_WIN32
-
 #ifndef WOLF3D_H
     #define WOLF3D_H
+
+    #ifdef _WIN32
+        #define MKDIR(path) mkdir(path)
+    #else
+        #define MKDIR(path) mkdir(path, 0755)
+    #endif
 
     #define PI 3.14159265358979323846
 
@@ -744,7 +744,7 @@ void parse_string_value(const char *json, const char *key, char *output,
     int max_len);
 void parse_map_data(const char *json, int map[MAP_HEIGHT][MAP_WIDTH]);
 int parse_bool_value(const char *json, const char *key);
-char *find_json_value(const char *json, const char *key);
 void write_json_to_file(FILE *file, save_data_t *save_data);
+char **list_save_files(int *count);
 
 #endif

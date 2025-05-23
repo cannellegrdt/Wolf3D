@@ -41,6 +41,14 @@ static void json_write_player(FILE *file, player_t *player)
     fprintf(file, "  }");
 }
 
+static void json_write_detail_map(FILE *file, int map[MAP_HEIGHT][MAP_WIDTH],
+    int x, int y)
+{
+    fprintf(file, "%d", map[y][x]);
+    if (x < MAP_WIDTH - 1)
+        fprintf(file, ",");
+}
+
 static void json_write_map(FILE *file, int map[MAP_HEIGHT][MAP_WIDTH])
 {
     fprintf(file, "  \"map\": {\n");
@@ -49,11 +57,8 @@ static void json_write_map(FILE *file, int map[MAP_HEIGHT][MAP_WIDTH])
     fprintf(file, "    \"data\": [\n");
     for (int y = 0; y < MAP_HEIGHT; y++) {
         fprintf(file, "      [");
-        for (int x = 0; x < MAP_WIDTH; x++) {
-            fprintf(file, "%d", map[y][x]);
-            if (x < MAP_WIDTH - 1)
-                fprintf(file, ",");
-        }
+        for (int x = 0; x < MAP_WIDTH; x++)
+            json_write_detail_map(file, map, x, y);
         fprintf(file, "]");
         if (y < MAP_HEIGHT - 1)
             fprintf(file, ",");

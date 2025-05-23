@@ -8,66 +8,26 @@
 #include "wolf3d.h"
 #include <stdbool.h>
 
-int compare_save_files(const void *a, const void *b)
+static char *read_file_content(FILE *file)
 {
-    return strcmp(*(const char **)b, *(const char **)a);
-}
+    long file_size = 0;
+    char *content;
 
-static char **list_save_files(int *count)
-{
-    DIR *dir;
-    struct dirent *entry;
-    char **saves = NULL;
-    int capacity = 10;
-
-    *count = 0;
-    dir = opendir(SAVE_DIR);
-    if (!dir) {
-        printf("No save directory found.\n");
+    fseek(file, 0, SEEK_END);
+    file_size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    content = malloc(file_size + 1);
+    if (!content)
         return NULL;
-    }
-    saves = malloc(sizeof(char *) * capacity);
-    if (!saves) {
-        closedir(dir);
-        return NULL;
-    }
-    while ((entry = readdir(dir)) != NULL) {
-        if (strstr(entry->d_name, "save_") && strstr(entry->d_name, ".json")) {
-            if (*count >= capacity) {
-                capacity *= 2;
-                saves = realloc(saves, sizeof(char *) * capacity);
-            }
-            saves[*count] = malloc(strlen(entry->d_name) + 1);
-            strcpy(saves[*count], entry->d_name);
-            (*count)++;
-        }
-    }
-    closedir(dir);
-    if (*count > 0)
-        qsort(saves, *count, sizeof(char *), compare_save_files);
-    return saves;
-}
-
-char *find_json_value(const char *json, const char *key)
-{
-    char search_pattern[MAX_FILENAME];
-    char *pos;
-
-    snprintf(search_pattern, sizeof(search_pattern), "\"%s\":", key);
-    pos = strstr(json, search_pattern);
-    if (!pos)
-        return NULL;
-    pos += strlen(search_pattern);
-    while (*pos == ' ' || *pos == '\t' || *pos == '\n')
-        pos++;
-    return pos;
+    fread(content, 1, file_size, file);
+    content[file_size] = '\0';
+    return content;
 }
 
 static char *read_json_file(const char *filename)
 {
     char full_path[MAX_FULLPATH];
     FILE *file;
-    long file_size;
     char *json_content;
 
     snprintf(full_path, sizeof(full_path), "%s%s", SAVE_DIR, filename);
@@ -76,16 +36,11 @@ static char *read_json_file(const char *filename)
         printf("Error: Could not open save file: %s\n", full_path);
         return NULL;
     }
-    fseek(file, 0, SEEK_END);
-    file_size = ftell(file);
-    fseek(file, 0, SEEK_SET);
-    json_content = malloc(file_size + 1);
+    json_content = read_file_content(file);
     if (!json_content) {
         fclose(file);
         return NULL;
     }
-    fread(json_content, 1, file_size, file);
-    json_content[file_size] = '\0';
     fclose(file);
     return json_content;
 }
@@ -184,7 +139,7 @@ void apply_save_data(sfml_t *sfml, save_data_t *data)
     printf("Game state restored successfully!\n");
 }
 
-int load_game(sfml_t *sfml, const char *filename)
+static int load_game(sfml_t *sfml, const char *filename)
 {
     save_data_t data = {0};
 
