@@ -53,7 +53,9 @@ sfVector2f calculate_weapon_position(sfml_t *sfml, weapon_t *weapon)
 {
     sfVector2f hud_pos = sfSprite_getPosition(sfml->game->hud->stbar);
     float weapon_scale = sfSprite_getScale(weapon->sheet->sprite).y;
-    float weapon_y = hud_pos.y - (weapon->sheet->height * weapon_scale * 0.9f);
+    float weapon_y = hud_pos.y - (weapon->sheet->height * weapon_scale * 0.9f)
+        - get_y_weapon_offset(weapon->type) *
+            sfml->window_size->scale_factor_y;
     float weapon_x = get_centered_x(sfml, weapon->sheet->sprite) -
         get_x_weapon_offset(weapon->type) * sfml->window_size->scale_factor_x;
 
