@@ -58,15 +58,15 @@ void free_save_list(char **saves, int count)
 
 enum WEAPONS string_to_weapon_type(const char *str)
 {
-    if (strcmp(str, "FIST") == 0)
+    if (!strcmp(str, "FIST"))
         return FIST;
-    if (strcmp(str, "PISTOL") == 0)
+    if (!strcmp(str, "PISTOL"))
         return PISTOL;
-    if (strcmp(str, "SHOTGUN") == 0)
+    if (!strcmp(str, "SHOTGUN"))
         return SHOTGUN;
-    if (strcmp(str, "SUPER_SHOTGUN") == 0)
+    if (!strcmp(str, "SUPER_SHOTGUN"))
         return SUPER_SHOTGUN;
-    if (strcmp(str, "CHAINGUN") == 0)
+    if (!strcmp(str, "CHAINGUN"))
         return CHAINGUN;
     return PISTOL;
 }
@@ -256,7 +256,6 @@ int list_saves_and_load_latest(sfml_t *sfml)
     for (int i = 0; i < count && i < 10; i++)
         printf("%d. %s\n", i + 1, saves[i]);
     printf("============================\n");
-
     printf("Loading most recent save: %s\n", saves[0]);
     int result = load_game(sfml, saves[0]);
     free_save_list(saves, count);
