@@ -10,7 +10,7 @@
 static float impact_offset_from_id(enum WEAPONS type, int id)
 {
     if (type == SHOTGUN)
-        return -30 + (id == 0 ? 0 : (10 % id));
+        return -30 + (10 * id);
     if (type == SUPER_SHOTGUN)
         return (rand() % 100) - 50;
     return 0;
