@@ -56,13 +56,15 @@ static void draw_hud_armor(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 
 static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 {
-    int ammo;
+    int normal_ammo;
+    int shotgun_ammo;
     sfVector2f pos;
 
-    ammo = sfml->game->player->ammo;
+    shotgun_ammo = sfml->game->player->shotgun_ammo;
+    normal_ammo = sfml->game->player->normal_ammo;
     pos.x = window_size.x / 2 - 320 - 425;
     pos.y = window_size.y - 80 - 40;
-    draw_hud_value(sfml, font, ammo, pos);
+    draw_hud_value(sfml, font, normal_ammo, pos);
 }
 
 static void draw_hud_text(sfml_t *sfml)

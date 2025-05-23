@@ -207,7 +207,8 @@ typedef struct player_s {
     float weapon_bob_y;
     int hp;
     int armor;
-    int ammo;
+    int normal_ammo;
+    int shotgun_ammo;
     weapon_t *weapon;
 } player_t;
 
