@@ -77,7 +77,6 @@ weapon_t *init_weapon(sfml_t *sfml, int type)
     weapon->base_x = weapon_pos.x;
     weapon->base_y = weapon_pos.y;
     weapon->shooting = 0;
-    weapon->anim_timer = 0.0f;
     return weapon;
 }
 

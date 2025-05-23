@@ -7,6 +7,14 @@
 
 #include "wolf3d.h"
 
+void update_game(sfml_t *sfml)
+{
+    draw(sfml);
+    update_player(sfml);
+    update_enemies(sfml);
+    update_particles(sfml);
+}
+
 void update(sfml_t *sfml)
 {
     update_clock(sfml);

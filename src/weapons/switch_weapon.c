@@ -13,7 +13,7 @@ void switch_weapon(sfml_t *sfml, int switch_index)
 
     if (sfml->game->game_substate != NORMAL || switch_index == current_weapon)
         return;
-    sfml->game->player->weapon->anim_timer = 0.0f;
+    sfml->game->player->weapon->sheet->anim_timer = 0.0f;
     set_current_frame(sfml->game->player->weapon->sheet, 0);
     current_weapon = switch_index;
     if (current_weapon < 0)

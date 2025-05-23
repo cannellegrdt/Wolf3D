@@ -99,7 +99,7 @@
     #define FLOOR_TEXTURE "floor"
     #define CEILING_TEXTURE "ceiling"
 
-    #define MAX_PATH 32
+    #define MAX_PATH 64
     #define IMAGE_EXT ".png"
     #define SOUND_EXT ".ogg"
 
@@ -120,6 +120,9 @@
 
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
+
+    #define NUM_ENEMIES 5
+    #define ENEMY_SPEED (TILE_SIZE / 2)
 
 extern char **menu_sections;
 extern char **options_sections;
@@ -202,6 +205,7 @@ typedef struct sprite_sheet_s {
     sfSprite *sprite;
     sfTexture *texture;
     sfVector2i *offsets;
+    float anim_timer;
     int width;
     int height;
     int frames;
@@ -212,11 +216,22 @@ typedef struct particle_s {
     sprite_sheet_t *sheet;
     int life;
     float size;
-    float anim_timer;
     float distance;
     float impact_x;
     float impact_y;
 } particle_t;
+
+typedef struct ennemy_s {
+    float x;
+    float y;
+    float angle;
+    int hp;
+    sprite_sheet_t *walk;
+    sprite_sheet_t *shoot;
+    sprite_sheet_t *death;
+    sprite_sheet_t *hurt;
+    sprite_sheet_t *current;
+} enemy_t;
 
 typedef struct {
     sfSprite *sprite;
@@ -240,7 +255,6 @@ typedef struct weapon_s {
     sprite_sheet_t *sheet;
     enum WEAPONS type;
     int shooting;
-    float anim_timer;
     float base_x;
     float base_y;
 } weapon_t;
@@ -337,6 +351,7 @@ typedef struct game_s {
     wall_sprites_manager_t *sprites;
     particle_t **firesparks;
     particle_t **dusts;
+    enemy_t **enemies;
 } game_t;
 
 typedef struct config_s {
@@ -836,9 +851,16 @@ void play_particle_at_impact(sfml_t *sfml, particle_t *particle,
     bullet_impact_t impact);
 void draw_particles(sfml_t *sfml);
 
+/// ENEMIES ///
+void init_enemies(sfml_t *sfml);
+void update_enemies(sfml_t *sfml);
+void draw_enemies(sfml_t *sfml);
+void free_enemies(sfml_t *sfml);
+
 /// TOOLS ///
 int print_help(void);
 void *salloc(size_t size);
+char *my_strcat(char const *text1, char const *text2);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);
 void init_sounds(sfml_t *sfml);

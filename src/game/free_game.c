@@ -11,6 +11,7 @@ void free_game(sfml_t *sfml)
 {
     free_cameras(sfml);
     free_player(sfml);
+    free_enemies(sfml);
     free_hud(sfml);
     free_mini_map(sfml);
     free_textures(sfml);

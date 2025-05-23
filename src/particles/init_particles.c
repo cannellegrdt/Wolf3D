@@ -25,7 +25,6 @@ void init_particle(particle_t *particle, char const *texture)
         return;
     particle->life = 0;
     particle->size = 0.0f;
-    particle->anim_timer = 0.0f;
 }
 
 void init_particles(sfml_t *sfml)

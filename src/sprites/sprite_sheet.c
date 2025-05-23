@@ -30,11 +30,14 @@ sprite_sheet_t *create_sprite_sheet(char const *img, int width,
     sheet->offsets = salloc(frames * sizeof(sfVector2i));
     init_offsets(sheet->offsets, width, frames);
     set_current_frame(sheet, 0);
+    sheet->anim_timer = 0.0f;
     return sheet;
 }
 
 void free_sprite_sheet(sprite_sheet_t *sheet)
 {
+    if (!sheet)
+        return;
     sfTexture_destroy(sheet->texture);
     sheet->texture = NULL;
     sfSprite_destroy(sheet->sprite);
