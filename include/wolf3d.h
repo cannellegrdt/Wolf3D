@@ -258,6 +258,8 @@ typedef struct player_s {
     int hp;
     int armor;
     int ammo;
+    int normal_ammo;
+    int shotgun_ammo;
     weapon_t *weapon;
 } player_t;
 
@@ -286,10 +288,17 @@ typedef struct cameras_s {
 } cameras_t;
 
 typedef struct hud_s {
-    sfTexture *stbar_texture;
     sfSprite *stbar;
-    sfTexture *doom_guy_texture;
+    sfTexture *stbar_texture;
     sfSprite *doom_guy;
+    sfTexture *doom_guy_texture;
+    sfTexture *doom_sprite_texture;
+    int doomguy_anim_frame;
+    sfClock *doomguy_anim_clock;
+    int doomguy_face_column;
+    int doomguy_face_row;
+    int special_mode;
+    sfClock *special_clock;
 } hud_t;
 
 typedef struct mini_map_s {

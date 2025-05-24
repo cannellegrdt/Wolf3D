@@ -21,6 +21,8 @@ void init_player(sfml_t *sfml)
     sfml->game->player->weapon_bob_y = 0.0f;
     sfml->game->player->hp = 100;
     sfml->game->player->armor = 0;
-    sfml->game->player->ammo = 50;
+    sfml->game->player->armor = 0;
+    sfml->game->player->normal_ammo = 50;
+    sfml->game->player->shotgun_ammo = 8;
     sfml->game->player->weapon = NULL;
 }
