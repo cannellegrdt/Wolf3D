@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static void handle_stop_firing_requested(sfml_t *sfml,
+void handle_stop_firing_requested(sfml_t *sfml,
     int *stop_firing_requested)
 {
     if (*stop_firing_requested == 1 &&
@@ -62,7 +62,7 @@ static void handle_keys(sfml_t *sfml)
         toggle_fullscreen(sfml);
 }
 
-void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
+static void game_key_events(sfml_t *sfml, int *weapon_switch_requested)
 {
     if (sfml->event.key.code == sfKeyEscape) {
         if (sfml->game->game_substate == MINI_MAP)
@@ -128,6 +128,8 @@ void game_events(sfml_t *sfml)
 
     handle_key_inputs(sfml, &weapon_switch_requested);
     handle_mouse_inputs(sfml, &weapon_switch_requested);
+    if (sfJoystick_isConnected(CONTROLLER_ID))
+        handle_controller_inputs(sfml, &weapon_switch_requested);
     if (weapon_switch_requested != 0 &&
         (!sfml->game->player->weapon->shooting ||
         (sfml->game->player->weapon->type == CHAINGUN ||

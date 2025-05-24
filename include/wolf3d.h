@@ -118,6 +118,9 @@
 
     #define TARGET_RATIO 0.40f
 
+    #define CONTROLLER_DEADZONE 30.0f
+    #define CONTROLLER_ID 0
+
 extern char **menu_sections;
 extern char **options_sections;
 
@@ -428,6 +431,12 @@ typedef struct save_data_s {
     float play_time;
 } save_data_t;
 
+typedef struct {
+    int forward_key;
+    int strafe_key;
+    float is_sprinting;
+} input_state_t;
+
 /// CODING STYLE ///
 typedef struct layout_info_s {
     float scale;
@@ -658,6 +667,8 @@ void init_player(sfml_t *sfml);
 void free_player(sfml_t *sfml);
 void update_player(sfml_t *sfml);
 int will_collide_with_wall(sfml_t *sfml, float new_x, float new_y);
+void handle_stop_firing_requested(sfml_t *sfml,
+    int *stop_firing_requested);
 void update_player_movement(sfml_t *sfml, float dt_factor);
 void update_camera_bob(sfml_t *sfml, float dt_factor);
 void move_player(sfml_t *sfml, float speed, float angle);
@@ -679,6 +690,7 @@ int count_wall_neighbors(sfml_t *sfml, int x, int y, int radius);
 void init_mini_map(sfml_t *sfml);
 void free_mini_map(sfml_t *sfml);
 void mini_map_zoom(sfml_t *sfml);
+void mini_map_zoom_controller(sfml_t *sfml);
 void render_mini_map(sfml_t *sfml);
 void draw_wall_sides(sfml_t *sfml, int x, int y);
 void toggle_mini_map(sfml_t *sfml);
@@ -832,6 +844,11 @@ int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
 
 void render_floor_ceiling(sfml_t *sfml);
+
+/// CONTROLLER ///
+void handle_controller_inputs(sfml_t *sfml,
+    int *weapon_switch_requested);
+void get_controller_input(input_state_t *input);
 
 /// SAVE/LOAD GAME ///
 int save_game(sfml_t *sfml);
