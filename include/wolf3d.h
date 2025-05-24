@@ -662,6 +662,9 @@ void init_hud(sfml_t *sfml);
 void free_hud(sfml_t *sfml);
 void draw_hud(sfml_t *sfml);
 void update_doom_guy_face(sfml_t *sfml);
+void update_normal_anim(sfml_t *sfml, int row, float anim_speed);
+void update_special_anim(sfml_t *sfml, int *special_mode,
+    sfClock *special_clock);
 void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
