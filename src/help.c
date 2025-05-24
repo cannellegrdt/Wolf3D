@@ -30,8 +30,6 @@ static void print_options(void)
     printf("    -t,  --title       Set window title (default: \"Wolf3d\")\n");
     printf("    -f,  --framerate   Set target framerate (default: 60)\n");
     printf("    -l,  --load        Load game from .json save file\n");
-    printf("    -s,  --size        Set map dimensions (default: 32x32, "
-        "range: 16x16-64x64)\n");
     printf("    -vm, --vol_music   Set music volume (default: 50%%, "
         "range: 0-100)\n");
     printf("    -vs, --vol_sfx     Set SFX volume (default: 50%%, "

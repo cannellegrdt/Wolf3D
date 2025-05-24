@@ -118,13 +118,6 @@ static int handle_size_options(char **argv, int *i, int argc, config_t *config)
         config->window_height = atoi(argv[*i]);
         return 0;
     }
-    if (str_equals(argv[*i], "-s", "--size") && *i + 1 < argc) {
-        (*i)++;
-        if (sscanf(argv[*i], "%ux%u", &config->map_width, &config->map_height)
-            != 2)
-            return -1;
-        return 0;
-    }
     return handle_extended_options(argv, i, argc, config);
 }
 
