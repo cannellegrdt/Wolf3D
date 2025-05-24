@@ -161,6 +161,7 @@ typedef struct clocks_s {
 typedef struct sound_handler_s {
     sound_player_t *sound_player[MAX_SOUND_BUFFER];
     int active_sound_count;
+    int sfx_volume;
 } sound_handler_t;
 
 typedef struct {

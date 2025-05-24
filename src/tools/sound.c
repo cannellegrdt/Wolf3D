@@ -83,8 +83,7 @@ void play_sound(sfml_t *sfml, const char *snd, int vol)
         if (!find_and_free_completed_sound(sound_handler))
             return;
     }
-    vol /= 4;
-    sound = create_and_play_sound(&buffer, snd, vol);
+    sound = create_and_play_sound(&buffer, snd, sound_handler->sfx_volume / 4);
     if (!sound)
         return;
     insert_sound_in_player(sound_handler, sound, buffer);
@@ -121,6 +120,7 @@ void init_sounds(sfml_t *sfml)
 {
     sfml->sound = salloc(sizeof(sound_handler_t));
     sfml->sound->active_sound_count = 0;
+    sfml->sound->sfx_volume = 50;
     for (int i = 0; i < MAX_SOUND_BUFFER; i++)
         sfml->sound->sound_player[i] = NULL;
 }

@@ -39,6 +39,9 @@ void set_music_volume(sfml_t *sfml, int volume)
 
 void set_sfx_volume(sfml_t *sfml, int volume)
 {
+    if (!sfml->sound)
+        return;
+    sfml->sound->sfx_volume = volume;
     for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
         if (sfml->sound->sound_player[i])
             sfSound_setVolume(sfml->sound->sound_player[i]->sound, volume);
