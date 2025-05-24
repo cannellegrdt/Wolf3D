@@ -33,6 +33,25 @@
 
     #define PI 3.14159265358979323846
 
+    #define DEFAULT_WINDOW_WIDTH 1600
+    #define DEFAULT_WINDOW_HEIGHT 900
+    #define DEFAULT_WINDOW_TITLE "Wolf3d"
+    #define DEFAULT_FRAMERATE 60
+    #define DEFAULT_MAP_SIZE 32
+    #define DEFAULT_MUSIC_VOLUME 50
+    #define DEFAULT_SFX_VOLUME 50
+
+    #define MIN_WINDOW_WIDTH 800
+    #define MAX_WINDOW_WIDTH 3840
+    #define MIN_WINDOW_HEIGHT 600
+    #define MAX_WINDOW_HEIGHT 2160
+    #define MIN_FRAMERATE 30
+    #define MAX_FRAMERATE 240
+    #define MIN_MAP_SIZE 16
+    #define MAX_MAP_SIZE 64
+    #define MIN_VOLUME 0
+    #define MAX_VOLUME 100
+
     #define WINDOW_WIDTH 1600
     #define WINDOW_HEIGHT 900
 
@@ -300,6 +319,19 @@ typedef struct game_s {
     particle_t **firesparks;
     particle_t **dusts;
 } game_t;
+
+typedef struct config_s {
+    unsigned int window_width;
+    unsigned int window_height;
+    char *window_title;
+    unsigned int framerate;
+    unsigned int map_width;
+    unsigned int map_height;
+    char *save_file;
+    int music_volume;
+    int sfx_volume;
+    int use_vsync;
+} config_t;
 
 typedef struct char_sprite_s {
     sfSprite *sprite;
@@ -737,6 +769,14 @@ sprite_sheet_t *create_sprite_sheet(char const *img, int width,
 void set_current_frame(sprite_sheet_t *sheet, int frame);
 void update_skull(sfml_t *sfml, sprite_sheet_t *sheet);
 void free_sprite_sheet(sprite_sheet_t *sheet);
+
+/// CONFIG ///
+config_t *init_default_config(void);
+void destroy_config(config_t *config);
+int parse_args(int argc, char **argv, config_t *config);
+int print_help(void);
+void validate_config(config_t *config);
+
 
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
