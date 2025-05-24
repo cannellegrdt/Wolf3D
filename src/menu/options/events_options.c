@@ -102,21 +102,10 @@ static void handle_save_load_buttons(sfml_t *sfml, sfVector2i m_pos)
 {
     options_t *opt = sfml->menu->options;
 
-    if (sfFloatRect_contains(&opt->save_button->bounds, m_pos.x, m_pos.y)) {
-        play_sound(sfml, "menu_select", 100);
-        if (save_game(sfml) == 0)
-            printf("Game saved successfully!\n");
-        else
-            printf("Failed to save game!\n");
-    }
     if (sfFloatRect_contains(&opt->load_button->bounds, m_pos.x, m_pos.y)) {
         play_sound(sfml, "menu_select", 100);
-        if (list_saves_and_load_latest(sfml) == 0) {
-            printf("Game loaded successfully!\n");
-            switch_state(sfml, (switch_state_args_t)
-                {GAME, &update_game, &game_events});
-        } else
-            printf("Failed to load game!\n");
+        switch_menu_substate(sfml, (switch_menu_substate_args_t)
+            {SAVES, &update_saves, &events_saves});
     }
 }
 

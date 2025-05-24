@@ -26,7 +26,7 @@ Gameplay and mechanics:
 - [ ] Light (flashlight).
 - [x] A basic weapon (knife or pistol): possibility to hit the walls without enemies, enemies are
 NOT a MUST feature.
-- [ ] Backup system.
+- [x] Backup system.
 
 Environment:
 

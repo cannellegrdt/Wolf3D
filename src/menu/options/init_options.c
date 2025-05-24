@@ -44,47 +44,14 @@ static void init_fullscreen_options(sfml_t *sfml, float y_position,
     sfml->menu->options->is_fullscreen = 0;
 }
 
-static void calculate_button_positions(sfml_t *sfml, float *start_x,
-    float button_spacing)
+static void init_load_button(sfml_t *sfml)
 {
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float total_width = sfSprite_getGlobalBounds(
-        sfml->menu->options->save_button->sprite).width +
-        sfSprite_getGlobalBounds(
-        sfml->menu->options->load_button->sprite).width + button_spacing;
-
-    *start_x = (window_size.x - total_width) / 2.0f;
-}
-
-static void position_load_button(sfml_t *sfml, float start_x,
-    float button_spacing)
-{
-    float load_x = start_x +
-        sfSprite_getGlobalBounds(sfml->menu->options->save_button->sprite).
-        width + button_spacing;
-
-    sfSprite_setPosition(sfml->menu->options->load_button->sprite,
-        (sfVector2f){load_x, START_Y + SPACING * 3});
-    sfml->menu->options->load_button->bounds = sfSprite_getGlobalBounds(
-        sfml->menu->options->load_button->sprite);
-}
-
-static void init_save_load_buttons(sfml_t *sfml)
-{
-    float scale = get_scale_factor(sfml);
-    float button_spacing = 250.0f * scale;
-    float start_x;
-
-    sfml->menu->options->save_button = create_button_with_scale("o_save",
-        4.75);
     sfml->menu->options->load_button = create_button_with_scale("o_load",
         4.75);
-    calculate_button_positions(sfml, &start_x, button_spacing);
-    sfSprite_setPosition(sfml->menu->options->save_button->sprite,
-        (sfVector2f){start_x, START_Y + SPACING * 3});
-    sfml->menu->options->save_button->bounds = sfSprite_getGlobalBounds(
-        sfml->menu->options->save_button->sprite);
-    position_load_button(sfml, start_x, button_spacing);
+    sfSprite_setPosition(sfml->menu->options->load_button->sprite,
+        (sfVector2f){LEFT_MARGIN, START_Y + SPACING * 3});
+    sfml->menu->options->load_button->bounds = sfSprite_getGlobalBounds(
+        sfml->menu->options->load_button->sprite);
 }
 
 static void init_exit_and_finalize(sfml_t *sfml)
@@ -109,6 +76,6 @@ void init_options(sfml_t *sfml)
     sfml->menu->options = salloc(sizeof(options_t));
     init_fullscreen_options(sfml, START_Y, LEFT_MARGIN, RIGHT_MARGIN);
     init_volume_options(sfml);
-    init_save_load_buttons(sfml);
+    init_load_button(sfml);
     init_exit_and_finalize(sfml);
 }

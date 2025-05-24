@@ -60,5 +60,6 @@ void free_menu(sfml_t *sfml)
         return;
     free_menu_textures(sfml);
     free_menu_buttons(sfml);
+    free_saves(sfml);
     free(sfml->menu);
 }

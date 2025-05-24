@@ -116,7 +116,8 @@ enum GAME_SUBSTATE {
 
 enum MENU_SUBSTATE {
     MAIN,
-    OPTIONS
+    OPTIONS,
+    SAVES
 };
 
 enum WEAPONS {
@@ -300,6 +301,26 @@ typedef struct game_s {
     particle_t **dusts;
 } game_t;
 
+typedef struct char_sprite_s {
+    sfSprite *sprite;
+    sfTexture *texture;
+} char_sprite_t;
+
+typedef struct saves_s {
+    menu_button_t *save_button;
+    menu_button_t *load_button;
+    menu_button_t *back_button;
+    menu_button_t *arrow_left;
+    menu_button_t *arrow_right;
+    char_sprite_t *char_sprites[12];
+    sfTexture *save_texture;
+    char **save_files;
+    int save_count;
+    int selected_save_index;
+    sfSprite **name_sprites;
+    int name_sprites_count;
+} saves_t;
+
 typedef struct options_s {
     menu_button_t *exit;
     menu_button_t *fullscreen_label;
@@ -336,6 +357,7 @@ typedef struct menu_s {
     sprite_sheet_t *skull_sheet;
     int game_started;
     int intro;
+    saves_t *saves;
 } menu_t;
 
 typedef struct window_size_s {
@@ -374,6 +396,14 @@ typedef struct save_data_s {
 } save_data_t;
 
 /// CODING STYLE ///
+typedef struct layout_info_s {
+    float scale;
+    float char_width;
+    float save_width;
+    float start_x;
+    float y;
+} layout_info_t;
+
 typedef struct switch_state_args_s {
     enum GAME_STATE state;
     void (*update)(sfml_t *);
@@ -660,6 +690,14 @@ void init_volume_options(sfml_t *sfml);
 void config_menu_button(menu_button_t *button, float scale, float pos_x,
     float pos_y);
 menu_button_t *create_button_with_scale(char const *texture_path, float scale);
+void init_saves(sfml_t *sfml);
+void update_saves(sfml_t *sfml);
+void events_saves(sfml_t *sfml);
+void free_saves(sfml_t *sfml);
+void create_name_sprites(sfml_t *sfml, saves_t *saves);
+void position_arrows(sfml_t *sfml, saves_t *saves);
+void load_saves_list(saves_t *saves);
+void update_saves_menu_positions(sfml_t *sfml);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
@@ -765,5 +803,7 @@ void parse_map_data(const char *json, int map[MAP_HEIGHT][MAP_WIDTH]);
 int parse_bool_value(const char *json, const char *key);
 void write_json_to_file(FILE *file, save_data_t *save_data);
 char **list_save_files(int *count);
+void apply_save_data(sfml_t *sfml, save_data_t *data);
+int parse_json_file(const char *filename, save_data_t *data);
 
 #endif

@@ -69,6 +69,8 @@ static void update_menu_on_resize(sfml_t *sfml)
     update_main_menu_positions(sfml);
     if (sfml->menu->options)
         update_options_menu_positions(sfml);
+    if (sfml->menu->saves)
+        update_saves_menu_positions(sfml);
 }
 
 void handle_window_resize(sfml_t *sfml)

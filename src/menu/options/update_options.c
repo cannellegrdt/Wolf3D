@@ -34,7 +34,6 @@ void render_options(sfml_t *sfml)
         opt->fullscreen_yes->sprite;
     sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
     render_music_and_sfx(sfml, opt);
-    sfRenderWindow_drawSprite(sfml->window, opt->save_button->sprite, NULL);
     sfRenderWindow_drawSprite(sfml->window, opt->load_button->sprite, NULL);
 }
 

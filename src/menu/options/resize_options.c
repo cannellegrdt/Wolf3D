@@ -30,61 +30,12 @@ static void update_fullscreen_options(const menu_layout_params_t *params)
             params->minus_x, params->start_y);
 }
 
-static void update_buttons_scale(const menu_layout_params_t *params)
+static void update_load_option(const menu_layout_params_t *params)
 {
-    sfVector2f scale_vector = {4.75f * params->scale, 4.75f * params->scale};
-
-    sfSprite_setScale(params->opt->save_button->sprite, scale_vector);
-    sfSprite_setScale(params->opt->load_button->sprite, scale_vector);
-}
-
-static float calculate_buttons_start_position(const menu_layout_params_t
-    *params, float button_spacing)
-{
-    float total_width = sfSprite_getGlobalBounds(
-        params->opt->save_button->sprite).width +
-        sfSprite_getGlobalBounds(params->opt->load_button->sprite).width +
-        button_spacing;
-
-    return (params->window_size.x - total_width) / 2.0f;
-}
-
-static void update_save_button_position(const menu_layout_params_t *params,
-    float start_x)
-{
-    sfVector2f save_position = {start_x,
-        params->start_y + params->spacing * 3};
-
-    sfSprite_setPosition(params->opt->save_button->sprite, save_position);
-    params->opt->save_button->bounds = sfSprite_getGlobalBounds(
-        params->opt->save_button->sprite);
-}
-
-static void update_load_button_position(const menu_layout_params_t *params,
-    float start_x, float button_spacing)
-{
-    float load_x = start_x +
-        sfSprite_getGlobalBounds(params->opt->save_button->sprite).width +
-        button_spacing;
-    sfVector2f load_position = {load_x, params->start_y + params->spacing * 3};
-
-    sfSprite_setPosition(params->opt->load_button->sprite, load_position);
-    params->opt->load_button->bounds = sfSprite_getGlobalBounds(
-        params->opt->load_button->sprite);
-}
-
-static void update_save_load_options(const menu_layout_params_t *params)
-{
-    float button_spacing;
-    float start_x;
-
-    if (!(params->opt->save_button && params->opt->load_button))
+    if (!params->opt->load_button)
         return;
-    button_spacing = 250.0f * params->scale;
-    update_buttons_scale(params);
-    start_x = calculate_buttons_start_position(params, button_spacing);
-    update_save_button_position(params, start_x);
-    update_load_button_position(params, start_x, button_spacing);
+    config_menu_button(params->opt->load_button, params->scale * 4.75f,
+        params->left_margin, params->start_y + params->spacing * 3);
 }
 
 static void update_exit_option(const menu_layout_params_t *params)
@@ -123,6 +74,6 @@ void update_options_menu_positions(sfml_t *sfml)
     update_fullscreen_options(&params);
     update_sfx_options(&params);
     update_music_options(&params);
-    update_save_load_options(&params);
+    update_load_option(&params);
     update_exit_option(&params);
 }
