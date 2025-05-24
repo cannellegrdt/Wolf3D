@@ -18,6 +18,8 @@ void init_window_size(sfml_t *sfml)
 
 void init_window(sfml_t *sfml)
 {
+    if (sfml->window)
+        return;
     sfml->window = sfRenderWindow_create(
         (sfVideoMode){sfml->window_size->width, sfml->window_size->height, 32},
         "Wolf3d", sfResize | sfClose, NULL

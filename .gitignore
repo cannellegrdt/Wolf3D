@@ -2,6 +2,7 @@
 *.a
 *.lib
 *.out
+*.json
 
 /wolf3d
 /.vscode

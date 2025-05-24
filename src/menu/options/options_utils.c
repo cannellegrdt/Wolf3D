@@ -7,6 +7,30 @@
 
 #include "wolf3d.h"
 
+void position_plus_button(menu_button_t *percentage,
+    menu_button_t *plus_button, int volume)
+{
+    float percent_x;
+    float y_position;
+    float scale;
+    float plus_x;
+
+    if (!percentage || !plus_button)
+        return;
+    percent_x = sfSprite_getPosition(percentage->sprite).x;
+    y_position = sfSprite_getPosition(percentage->sprite).y;
+    scale = sfSprite_getScale(percentage->sprite).x;
+    if (volume == 10)
+        plus_x = percent_x + 220 * scale;
+    else if (volume >= 1 && volume <= 9)
+        plus_x = percent_x + 200 * scale;
+    else
+        plus_x = percent_x + 130 * scale;
+    sfSprite_setPosition(plus_button->sprite,
+        (sfVector2f){plus_x, y_position});
+    plus_button->bounds = sfSprite_getGlobalBounds(plus_button->sprite);
+}
+
 void set_music_volume(sfml_t *sfml, int volume)
 {
     if (sfml->music)
@@ -15,6 +39,9 @@ void set_music_volume(sfml_t *sfml, int volume)
 
 void set_sfx_volume(sfml_t *sfml, int volume)
 {
+    if (!sfml->sound)
+        return;
+    sfml->sound->sfx_volume = volume;
     for (int i = 0; i < MAX_SOUND_BUFFER; i++) {
         if (sfml->sound->sound_player[i])
             sfSound_setVolume(sfml->sound->sound_player[i]->sound, volume);

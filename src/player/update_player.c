@@ -65,6 +65,19 @@ static void handle_mouse_movement(sfml_t *sfml)
         sfml->window);
 }
 
+static void update_player_rotation_controller(sfml_t *sfml)
+{
+    float joy_x = sfJoystick_getAxisPosition(CONTROLLER_ID, sfJoystickU);
+
+    if (fabs(joy_x) > CONTROLLER_DEADZONE) {
+        if (joy_x < - CONTROLLER_DEADZONE)
+            sfml->game->player->angle -= ROTATION_SPEED * 1.4f;
+        if (joy_x > CONTROLLER_DEADZONE)
+            sfml->game->player->angle += ROTATION_SPEED * 1.4f;
+        sfml->game->player->angle = normalize_angle(sfml->game->player->angle);
+    }
+}
+
 static void update_player_rotation(sfml_t *sfml)
 {
     if (sfKeyboard_isKeyPressed(sfKeyLeft)) {
@@ -84,6 +97,8 @@ void update_player(sfml_t *sfml)
 
     if (dt_factor > 5.0f)
         dt_factor = 5.0f;
+    if (sfJoystick_isConnected(CONTROLLER_ID))
+        update_player_rotation_controller(sfml);
     update_player_rotation(sfml);
     update_player_movement(sfml, dt_factor);
     apply_momentum(sfml, dt_factor);

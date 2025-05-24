@@ -50,6 +50,24 @@ static float calculate_max_momentum(sfml_t *sfml, int forward_key,
     return max_momentum;
 }
 
+void get_keyboard_input(input_state_t *input)
+{
+    input->forward_key = 0;
+    input->strafe_key = 0;
+    input->is_sprinting = 0.0f;
+    if (sfKeyboard_isKeyPressed(sfKeyLShift) ||
+        sfKeyboard_isKeyPressed(sfKeyRShift))
+        input->is_sprinting = 1.0f;
+    if (sfKeyboard_isKeyPressed(sfKeyUp) || sfKeyboard_isKeyPressed(sfKeyZ))
+        input->forward_key = 1;
+    if (sfKeyboard_isKeyPressed(sfKeyDown) || sfKeyboard_isKeyPressed(sfKeyS))
+        input->forward_key = -1;
+    if (sfKeyboard_isKeyPressed(sfKeyQ))
+        input->strafe_key = -1;
+    if (sfKeyboard_isKeyPressed(sfKeyD))
+        input->strafe_key = 1;
+}
+
 static void limit_player_momentum_to_max(sfml_t *sfml, float max_momentum)
 {
     player_t *player = sfml->game->player;
@@ -65,22 +83,31 @@ static void limit_player_momentum_to_max(sfml_t *sfml, float max_momentum)
     }
 }
 
+static void combine_input_states(input_state_t *keyboard,
+    input_state_t *controller, input_state_t *final)
+{
+    final->forward_key = controller->forward_key != 0 ?
+        controller->forward_key : keyboard->forward_key;
+    final->strafe_key = controller->strafe_key != 0 ?
+        controller->strafe_key : keyboard->strafe_key;
+    final->is_sprinting = (keyboard->is_sprinting > 0.0f ||
+        controller->is_sprinting > 0.0f) ? 1.0f : 0.0f;
+}
+
 void update_player_movement(sfml_t *sfml, float dt_factor)
 {
-    int forward_key = 0;
-    int strafe_key = 0;
-    float is_sprinting = (sfKeyboard_isKeyPressed(sfKeyLShift) ||
-        sfKeyboard_isKeyPressed(sfKeyRShift)) ? 1.0f : 0.0f;
+    input_state_t keyboard_input = {0};
+    input_state_t controller_input = {0};
+    input_state_t final_input = {0};
 
-    if (sfKeyboard_isKeyPressed(sfKeyUp) || sfKeyboard_isKeyPressed(sfKeyZ))
-        forward_key = 1;
-    if (sfKeyboard_isKeyPressed(sfKeyDown) || sfKeyboard_isKeyPressed(sfKeyS))
-        forward_key = -1;
-    if (sfKeyboard_isKeyPressed(sfKeyQ))
-        strafe_key = -1;
-    if (sfKeyboard_isKeyPressed(sfKeyD))
-        strafe_key = 1;
-    apply_doom_strafe(sfml, dt_factor, forward_key, strafe_key);
+    get_keyboard_input(&keyboard_input);
+    get_controller_input(&controller_input);
+    combine_input_states(&keyboard_input, &controller_input,
+        &final_input);
+    apply_doom_strafe(sfml, dt_factor, final_input.forward_key,
+        final_input.strafe_key);
     limit_player_momentum_to_max(sfml, calculate_max_momentum(sfml,
-        forward_key, strafe_key, is_sprinting));
+        final_input.forward_key,
+        final_input.strafe_key,
+        final_input.is_sprinting));
 }
