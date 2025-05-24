@@ -89,6 +89,7 @@ static void handle_save_click(saves_t *saves, sfml_t *sfml)
             free(saves->save_files[i]);
         free(saves->save_files);
     }
+    cleanup_name_sprites(saves);
     load_saves_list(saves);
     create_name_sprites(sfml, saves);
     position_arrows(sfml, saves);

@@ -846,5 +846,5 @@ void write_json_to_file(FILE *file, save_data_t *save_data);
 char **list_save_files(int *count);
 void apply_save_data(sfml_t *sfml, save_data_t *data);
 int parse_json_file(const char *filename, save_data_t *data);
-
+void cleanup_name_sprites(saves_t *saves);
 #endif

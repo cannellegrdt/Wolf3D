@@ -18,7 +18,7 @@ static char get_char_index(char c)
     return -1;
 }
 
-static void cleanup_name_sprites(saves_t *saves)
+void cleanup_name_sprites(saves_t *saves)
 {
     if (!saves->name_sprites)
         return;
@@ -28,7 +28,6 @@ static void cleanup_name_sprites(saves_t *saves)
     }
     free(saves->name_sprites);
     saves->name_sprites = NULL;
-    saves->name_sprites_count = 0;
 }
 
 static int extract_save_name(saves_t *saves, char *name, size_t name_size)
@@ -67,18 +66,10 @@ static void calculate_layout(sfml_t *sfml, int valid_count,
 static int create_save_prefix_sprite(saves_t *saves,
     const layout_info_t *layout)
 {
-    sfTexture *save_texture;
-
     saves->name_sprites[0] = sfSprite_create();
     if (!saves->name_sprites[0])
         return 84;
-    save_texture = sfTexture_createFromFile(image("o_save"), NULL);
-    if (!save_texture) {
-        sfSprite_destroy(saves->name_sprites[0]);
-        saves->name_sprites[0] = NULL;
-        return 84;
-    }
-    sfSprite_setTexture(saves->name_sprites[0], save_texture, sfTrue);
+    sfSprite_setTexture(saves->name_sprites[0], saves->save_texture, sfTrue);
     sfSprite_setScale(saves->name_sprites[0],
         (sfVector2f){layout->scale * 3.00f, layout->scale * 3.00f});
     sfSprite_setPosition(saves->name_sprites[0],
@@ -147,7 +138,7 @@ static int initialize_sprite_array(saves_t *saves, int valid_count)
 {
     saves->name_sprites_count = valid_count + 1;
     saves->name_sprites = salloc(sizeof(sfSprite *) *
-    saves->name_sprites_count);
+        saves->name_sprites_count);
     if (!saves->name_sprites) {
         saves->name_sprites_count = 0;
         return -1;

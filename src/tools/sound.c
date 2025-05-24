@@ -83,7 +83,8 @@ void play_sound(sfml_t *sfml, const char *snd, int vol)
         if (!find_and_free_completed_sound(sound_handler))
             return;
     }
-    sound = create_and_play_sound(&buffer, snd, sound_handler->sfx_volume / 4);
+    sound = create_and_play_sound(&buffer, snd,
+        (sound_handler->sfx_volume / 4) * (vol / 100));
     if (!sound)
         return;
     insert_sound_in_player(sound_handler, sound, buffer);

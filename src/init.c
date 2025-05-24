@@ -11,7 +11,6 @@ void init_sfml(sfml_t *sfml)
 {
     srand(time(NULL));
     sfml->state = MENU;
-    init_window_size(sfml);
     init_cursor(sfml);
     init_sounds(sfml);
     init_fonts(sfml);
