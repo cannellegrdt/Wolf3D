@@ -70,6 +70,7 @@ void init_doom_guy(sfml_t *sfml)
 void init_hud(sfml_t *sfml)
 {
     sfml->game->hud = salloc(sizeof(hud_t));
+    memset(sfml->game->hud, 0, sizeof(hud_t));
     sfml->game->hud->doomguy_anim_frame = 0;
     sfml->game->hud->doomguy_anim_clock = sfClock_create();
     init_stbar(sfml);

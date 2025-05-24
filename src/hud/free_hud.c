@@ -49,7 +49,7 @@ static void free_hud_clocks(hud_t *hud)
 
 static void free_hud_fonts(fonts_t *fonts)
 {
-    if (fonts->doom_ui) {
+    if ((fonts) && (fonts->doom_ui)) {
         sfFont_destroy(fonts->doom_ui);
         fonts->doom_ui = NULL;
     }
@@ -57,7 +57,7 @@ static void free_hud_fonts(fonts_t *fonts)
 
 void free_hud(sfml_t *sfml)
 {
-    if (!sfml->game->hud)
+    if ((!sfml->game) || (!sfml->game->hud))
         return;
     free_hud_sprites(sfml->game->hud);
     free_hud_textures(sfml->game->hud);
