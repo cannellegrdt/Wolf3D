@@ -53,7 +53,7 @@ static void handle_numbers_input(sfKeyCode key,
 static void handle_keys(sfml_t *sfml)
 {
     if (sfml->event.key.code == sfKeyR)
-        reset_map(sfml);
+        generate_procedural_map(sfml);
     if (sfml->event.key.code == sfKeyTab) {
         render_mini_map(sfml);
         toggle_mini_map(sfml);

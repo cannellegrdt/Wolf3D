@@ -20,9 +20,16 @@
 #include <time.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <dirent.h>
 
 #ifndef WOLF3D_H
     #define WOLF3D_H
+
+    #ifdef _WIN32
+        #define MKDIR(path) mkdir(path)
+    #else
+        #define MKDIR(path) mkdir(path, 0755)
+    #endif
 
     #define PI 3.14159265358979323846
 
@@ -82,9 +89,15 @@
     #define WEAPONS_AMOUNT 5
 
     #define SPACING 150.0f
-    #define START_Y 250.0f
+    #define START_Y 180.0f
     #define LEFT_MARGIN 200.0f
     #define RIGHT_MARGIN 400.0f
+
+    #define SAVE_DIR "saves/"
+    #define MAX_FILENAME 64
+    #define MAX_FULLPATH 256
+
+    #define TARGET_RATIO 0.40f
 
 extern char **menu_sections;
 extern char **options_sections;
@@ -103,7 +116,8 @@ enum GAME_SUBSTATE {
 
 enum MENU_SUBSTATE {
     MAIN,
-    OPTIONS
+    OPTIONS,
+    SAVES
 };
 
 enum WEAPONS {
@@ -129,6 +143,16 @@ typedef struct sound_handler_s {
     sound_player_t *sound_player[MAX_SOUND_BUFFER];
     int active_sound_count;
 } sound_handler_t;
+
+typedef struct {
+    int x, y;
+} point_t;
+
+typedef struct {
+    point_t *points;
+    int size;
+    int capacity;
+} region_t;
 
 typedef struct wall_sprite_s {
     float x;
@@ -277,6 +301,26 @@ typedef struct game_s {
     particle_t **dusts;
 } game_t;
 
+typedef struct char_sprite_s {
+    sfSprite *sprite;
+    sfTexture *texture;
+} char_sprite_t;
+
+typedef struct saves_s {
+    menu_button_t *save_button;
+    menu_button_t *load_button;
+    menu_button_t *back_button;
+    menu_button_t *arrow_left;
+    menu_button_t *arrow_right;
+    char_sprite_t *char_sprites[12];
+    sfTexture *save_texture;
+    char **save_files;
+    int save_count;
+    int selected_save_index;
+    sfSprite **name_sprites;
+    int name_sprites_count;
+} saves_t;
+
 typedef struct options_s {
     menu_button_t *exit;
     menu_button_t *fullscreen_label;
@@ -293,6 +337,8 @@ typedef struct options_s {
     menu_button_t *music_plus;
     menu_button_t *music_volume_text[11];
     int music_volume;
+    menu_button_t *save_button;
+    menu_button_t *load_button;
 } options_t;
 
 typedef struct menu_s {
@@ -311,6 +357,7 @@ typedef struct menu_s {
     sprite_sheet_t *skull_sheet;
     int game_started;
     int intro;
+    saves_t *saves;
 } menu_t;
 
 typedef struct window_size_s {
@@ -336,7 +383,27 @@ typedef struct sfml_s {
     window_size_t *window_size;
 } sfml_t;
 
+typedef struct save_data_s {
+    char version[16];
+    char timestamp[32];
+    player_t player;
+    int map[MAP_HEIGHT][MAP_WIDTH];
+    int current_weapon;
+    weapon_t weapons[WEAPONS_AMOUNT];
+    float minimap_zoom;
+    int minimap_active;
+    float play_time;
+} save_data_t;
+
 /// CODING STYLE ///
+typedef struct layout_info_s {
+    float scale;
+    float char_width;
+    float save_width;
+    float start_x;
+    float y;
+} layout_info_t;
+
 typedef struct switch_state_args_s {
     enum GAME_STATE state;
     void (*update)(sfml_t *);
@@ -484,6 +551,15 @@ typedef struct volume_controls_params_s {
     float right_margin;
 } volume_controls_params_t;
 
+typedef struct flood_fill_context_s {
+    sfml_t *sfml;
+    int visited[MAP_HEIGHT][MAP_WIDTH];
+    region_t **regions;
+    int *region_count;
+    point_t *stack;
+    int *stack_size;
+} flood_fill_context_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -556,9 +632,15 @@ void move_player(sfml_t *sfml, float speed, float angle);
 /// MAP ///
 void init_map(sfml_t *sfml, FILE *file);
 void open_map(sfml_t *sfml, char *filename);
-void determine_map_content(sfml_t *sfml, int i, int j, int check_player);
-void reset_map(sfml_t *sfml);
-void draw_floor_and_ceiling(sfml_t *sfml);
+void generate_procedural_map(sfml_t *sfml);
+void connect_regions(sfml_t *sfml, region_t **regions, int region_count);
+void add_point_to_region(region_t *region, int x, int y);
+void free_regions(region_t **regions, int region_count);
+region_t *create_region(void);
+void create_tunnel(sfml_t *sfml, point_t from, point_t to);
+region_t **find_all_regions(sfml_t *sfml, int *region_count);
+void adjust_density(sfml_t *sfml);
+int count_wall_neighbors(sfml_t *sfml, int x, int y, int radius);
 
 /// MINI MAP ///
 void init_mini_map(sfml_t *sfml);
@@ -592,7 +674,6 @@ void update_menu(sfml_t *sfml);
 void events_menu(sfml_t *sfml);
 void free_menu(sfml_t *sfml);
 void render_color(sfml_t *sfml);
-
 void init_options(sfml_t *sfml);
 void update_options(sfml_t *sfml);
 void events_options(sfml_t *sfml);
@@ -603,6 +684,20 @@ void set_music_volume(sfml_t *sfml, int volume);
 void toggle_fullscreen(sfml_t *sfml);
 void position_plus_button(menu_button_t *percentage,
     menu_button_t *plus_button, int volume);
+void update_sfx_options(const menu_layout_params_t *params);
+void update_music_options(const menu_layout_params_t *params);
+void init_volume_options(sfml_t *sfml);
+void config_menu_button(menu_button_t *button, float scale, float pos_x,
+    float pos_y);
+menu_button_t *create_button_with_scale(char const *texture_path, float scale);
+void init_saves(sfml_t *sfml);
+void update_saves(sfml_t *sfml);
+void events_saves(sfml_t *sfml);
+void free_saves(sfml_t *sfml);
+void create_name_sprites(sfml_t *sfml, saves_t *saves);
+void position_arrows(sfml_t *sfml, saves_t *saves);
+void load_saves_list(saves_t *saves);
+void update_saves_menu_positions(sfml_t *sfml);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
@@ -696,5 +791,19 @@ int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
 
 void render_floor_ceiling(sfml_t *sfml);
+
+/// SAVE/LOAD GAME ///
+int save_game(sfml_t *sfml);
+int list_saves_and_load_latest(sfml_t *sfml);
+float parse_float_value(const char *json, const char *key);
+int parse_int_value(const char *json, const char *key);
+void parse_string_value(const char *json, const char *key, char *output,
+    int max_len);
+void parse_map_data(const char *json, int map[MAP_HEIGHT][MAP_WIDTH]);
+int parse_bool_value(const char *json, const char *key);
+void write_json_to_file(FILE *file, save_data_t *save_data);
+char **list_save_files(int *count);
+void apply_save_data(sfml_t *sfml, save_data_t *data);
+int parse_json_file(const char *filename, save_data_t *data);
 
 #endif

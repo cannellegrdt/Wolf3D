@@ -98,6 +98,25 @@ static void handle_sfx_volume(sfml_t *sfml, sfVector2i m_pos)
         increase_sfx_volume(sfml);
 }
 
+static void handle_save_load_buttons(sfml_t *sfml, sfVector2i m_pos)
+{
+    options_t *opt = sfml->menu->options;
+
+    if (sfFloatRect_contains(&opt->load_button->bounds, m_pos.x, m_pos.y)) {
+        play_sound(sfml, "menu_select", 100);
+        switch_menu_substate(sfml, (switch_menu_substate_args_t)
+            {SAVES, &update_saves, &events_saves});
+    }
+}
+
+static void handle_buttons(sfml_t *sfml, sfVector2i m_pos)
+{
+    handle_fullscreen_toggle(sfml, m_pos);
+    handle_sfx_volume(sfml, m_pos);
+    handle_music_volume(sfml, m_pos);
+    handle_save_load_buttons(sfml, m_pos);
+}
+
 void events_options(sfml_t *sfml)
 {
     sfVector2i m_pos = sfMouse_getPositionRenderWindow(sfml->window);
@@ -110,9 +129,7 @@ void events_options(sfml_t *sfml)
             switch_menu_substate(sfml, (switch_menu_substate_args_t)
                 {MAIN, &update_menu, &events_menu});
         }
-        handle_fullscreen_toggle(sfml, m_pos);
-        handle_sfx_volume(sfml, m_pos);
-        handle_music_volume(sfml, m_pos);
+        handle_buttons(sfml, m_pos);
     }
     if (sfml->event.type == sfEvtKeyPressed &&
         sfKeyboard_isKeyPressed(sfKeyEscape)) {

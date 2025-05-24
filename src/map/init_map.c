@@ -7,38 +7,6 @@
 
 #include "wolf3d.h"
 
-static void determine_map_borders(sfml_t *sfml, int i, int j)
-{
-    if (i == 0 || j == 0 || i == MAP_HEIGHT - 1 || j == MAP_WIDTH - 1)
-        sfml->game->map[i][j] = 1;
-    else
-        determine_map_content(sfml, i, j, 0);
-}
-
-void determine_map_content(sfml_t *sfml, int i, int j, int check_player)
-{
-    int x = (int)floor(sfml->game->player->x / TILE_SIZE) * TILE_SIZE;
-    int y = (int)floor(sfml->game->player->y / TILE_SIZE) * TILE_SIZE;
-
-    if (check_player && ((i * TILE_SIZE) == x || (j * TILE_SIZE) == y)) {
-        sfml->game->map[i][j] = 0;
-    } else {
-        if (rand() % 5 == 0)
-            sfml->game->map[i][j] = 1;
-        else
-            sfml->game->map[i][j] = 0;
-    }
-}
-
-static void init_map_default(sfml_t *sfml)
-{
-    for (int i = 0; i < MAP_HEIGHT; i++) {
-        for (int j = 0; j < MAP_WIDTH; j++)
-            determine_map_borders(sfml, i, j);
-    }
-    sfml->game->map[1][1] = 0;
-}
-
 static void fill_map_line(sfml_t *sfml, char *line, int i)
 {
     char *token = strtok(line, " \n");
@@ -73,7 +41,7 @@ static void determine_file_map(sfml_t *sfml, FILE *file)
 void init_map(sfml_t *sfml, FILE *file)
 {
     if (file == NULL) {
-        init_map_default(sfml);
+        generate_procedural_map(sfml);
         return;
     }
     determine_file_map(sfml, file);

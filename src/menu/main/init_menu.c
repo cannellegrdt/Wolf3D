@@ -58,4 +58,5 @@ void init_menu(sfml_t *sfml)
     sfml->menu->intro = 1;
     complete_doom_menu(sfml);
     init_options(sfml);
+    init_saves(sfml);
 }
