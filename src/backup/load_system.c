@@ -12,14 +12,21 @@ static char *read_file_content(FILE *file)
 {
     long file_size = 0;
     char *content;
+    size_t bytes_read;
 
-    fseek(file, 0, SEEK_END);
+    if (fseek(file, 0, SEEK_END) != 0)
+        return NULL;
     file_size = ftell(file);
-    fseek(file, 0, SEEK_SET);
+    if (file_size == -1 || fseek(file, 0, SEEK_SET) != 0)
+        return NULL;
     content = malloc(file_size + 1);
     if (!content)
         return NULL;
-    fread(content, 1, file_size, file);
+    bytes_read = fread(content, 1, file_size, file);
+    if (bytes_read != (size_t)file_size) {
+        free(content);
+        return NULL;
+    }
     content[file_size] = '\0';
     return content;
 }
