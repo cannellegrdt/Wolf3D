@@ -35,11 +35,8 @@ static void json_write_player(FILE *file, player_t *player)
         player->momentum_x, player->momentum_y);
     fprintf(file, "    \"health\": %d,\n", player->hp);
     fprintf(file, "    \"armor\": %d,\n", player->armor);
-    fprintf(file, "    \"ammo_normal\": %d,\n", player->ammo.normal);
-    fprintf(file, "    \"ammo_shotgun\": %d,\n", player->ammo.shotgun);
-    fprintf(file, "    \"ammo_super_shotgun\": %d,\n",
-        player->ammo.super_shotgun);
-    fprintf(file, "    \"ammo_chaingun\": %d,\n", player->ammo.chaingun);
+    fprintf(file, "    \"ammo_normal\": %d,\n", player->ammo.bullets);
+    fprintf(file, "    \"ammo_shotgun\": %d,\n", player->ammo.shells);
     fprintf(file, "    \"bob_phase\": %.4f,\n", player->bob_phase);
     fprintf(file, "    \"height_offset\": %.2f\n", player->height_offset);
     fprintf(file, "  }");

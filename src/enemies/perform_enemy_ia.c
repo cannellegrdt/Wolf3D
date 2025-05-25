@@ -1,0 +1,91 @@
+/*
+** EPITECH PROJECT, 2025
+** wolf3d
+** File description:
+** perform_enemy_ia.c
+*/
+
+#include "wolf3d.h"
+
+static int try_moving_diagonally(sfml_t *sfml, enemy_t *enemy,
+    float target_dx, float target_dy)
+{
+    float new_x;
+    float new_y;
+    float angles[] = {0.5f, -0.5f, 1.0f, -1.0f, 1.5f, -1.5f, 2.0f, -2.0f};
+    float angle;
+
+    for (int i = 0; i < sizeof(angles) / sizeof(angles[0]); i++) {
+        angle = angles[i];
+        new_x = enemy->world_x +
+            (target_dx * cos(angle) - target_dy * sin(angle)) * ENEMY_SPEED;
+        new_y = enemy->world_y +
+            (target_dx * sin(angle) + target_dy * cos(angle)) * ENEMY_SPEED;
+        if (!will_collide_with_wall(sfml, new_x, new_y)) {
+            enemy->world_x = new_x;
+            enemy->world_y = new_y;
+            enemy->x = enemy->world_x;
+            enemy->y = enemy->world_y;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int try_moving_vertically(sfml_t *sfml, enemy_t *enemy, float target_dy)
+{
+    float new_x = enemy->world_x;
+    float new_y = enemy->world_y + target_dy * ENEMY_SPEED;
+
+    if (!will_collide_with_wall(sfml, new_x, new_y)) {
+        enemy->world_y = new_y;
+        enemy->y = enemy->world_y;
+        return 1;
+    }
+    return 0;
+}
+
+static void try_alternative_movement(sfml_t *sfml, enemy_t *enemy,
+    float target_dx, float target_dy)
+{
+    float new_x = enemy->world_x + target_dx * ENEMY_SPEED;
+    float new_y = enemy->world_y;
+
+    if (!will_collide_with_wall(sfml, new_x, new_y)) {
+        enemy->world_x = new_x;
+        enemy->x = enemy->world_x;
+        return;
+    }
+    if (try_moving_vertically(sfml, enemy, target_dy))
+        return;
+    if (try_moving_diagonally(sfml, enemy, target_dx, target_dy))
+        return;
+}
+
+void move_towards_player(sfml_t *sfml, enemy_t *enemy)
+{
+    float dx = sfml->game->player->x - enemy->world_x;
+    float dy = sfml->game->player->y - enemy->world_y;
+    float distance = sqrt(dx * dx + dy * dy);
+    float new_x;
+    float new_y;
+
+    if (distance <= 0.5f || distance <= 0)
+        return;
+    dx /= distance;
+    dy /= distance;
+    new_x = enemy->world_x + dx * ENEMY_SPEED;
+    new_y = enemy->world_y + dy * ENEMY_SPEED;
+    if (!will_collide_with_wall(sfml, new_x, new_y)) {
+        enemy->world_x = new_x;
+        enemy->world_y = new_y;
+        enemy->x = enemy->world_x;
+        enemy->y = enemy->world_y;
+    } else
+        try_alternative_movement(sfml, enemy, dx, dy);
+}
+
+void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy)
+{
+    move_towards_player(sfml, enemy);
+}

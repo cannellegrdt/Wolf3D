@@ -62,13 +62,11 @@ static int get_ammo_count(player_t *player)
 {
     switch (player->weapon->type) {
         case PISTOL:
-            return (player->ammo.normal);
-        case SHOTGUN:
-            return (player->ammo.shotgun);
-        case SUPER_SHOTGUN:
-            return (player->ammo.super_shotgun);
         case CHAINGUN:
-            return (player->ammo.chaingun);
+            return (player->ammo.bullets);
+        case SHOTGUN:
+        case SUPER_SHOTGUN:
+            return (player->ammo.shells);
         default:
             return (0);
     }

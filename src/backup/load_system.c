@@ -60,12 +60,8 @@ static void parse_player_data(const char *json_content, save_data_t *data)
     data->player.momentum_x = parse_float_value(json_content, "momentum");
     data->player.hp = parse_int_value(json_content, "health");
     data->player.armor = parse_int_value(json_content, "armor");
-    data->player.ammo.normal = parse_int_value(json_content, "ammo_normal");
-    data->player.ammo.shotgun = parse_int_value(json_content, "ammo_shotgun");
-    data->player.ammo.super_shotgun =
-        parse_int_value(json_content, "ammo_super_shotgun");
-    data->player.ammo.chaingun =
-        parse_int_value(json_content, "ammo_chaingun");
+    data->player.ammo.bullets = parse_int_value(json_content, "ammo_bullets");
+    data->player.ammo.shells = parse_int_value(json_content, "ammo_shells");
     data->player.bob_phase = parse_float_value(json_content, "bob_phase");
     data->player.height_offset =
         parse_float_value(json_content, "height_offset");

@@ -123,7 +123,7 @@
     #define CONTROLLER_ID 0
 
     #define NUM_ENEMIES 15
-    #define ENEMY_SPEED (TILE_SIZE / 2)
+    #define ENEMY_SPEED 1.0f
 
 extern char **menu_sections;
 extern char **options_sections;
@@ -279,10 +279,8 @@ typedef struct weapon_s {
 } weapon_t;
 
 typedef struct ammo_s {
-    int normal;
-    int shotgun;
-    int super_shotgun;
-    int chaingun;
+    int bullets;
+    int shells;
 } ammo_t;
 
 typedef struct player_s {
@@ -300,7 +298,6 @@ typedef struct player_s {
     ammo_t ammo;
     weapon_t *weapon;
 } player_t;
-
 
 typedef struct ray_data_s {
     float xintercept;
@@ -878,6 +875,7 @@ void draw_particles(sfml_t *sfml);
 
 /// ENEMIES ///
 void init_enemies(sfml_t *sfml);
+void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy);
 void update_enemies(sfml_t *sfml);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);
@@ -888,6 +886,7 @@ void *salloc(size_t size);
 char *my_strcat(char const *text1, char const *text2);
 void cat(char *dest, const char *src);
 float normalize_angle(float angle);
+float normalize_angle_range(float angle);
 void init_sounds(sfml_t *sfml);
 void free_sounds(sfml_t *sfml);
 void play_sound(sfml_t *sfml, const char *snd, int vol);

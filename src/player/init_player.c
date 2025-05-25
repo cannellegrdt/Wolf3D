@@ -22,9 +22,7 @@ void init_player(sfml_t *sfml)
     sfml->game->player->hp = 100;
     sfml->game->player->armor = 0;
     sfml->game->player->armor = 0;
-    sfml->game->player->ammo.normal = 50;
-    sfml->game->player->ammo.shotgun = 8;
-    sfml->game->player->ammo.super_shotgun = 4;
-    sfml->game->player->ammo.chaingun = 100;
+    sfml->game->player->ammo.bullets = 150;
+    sfml->game->player->ammo.shells = 16;
     sfml->game->player->weapon = NULL;
 }

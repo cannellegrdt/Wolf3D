@@ -7,15 +7,6 @@
 
 #include "wolf3d.h"
 
-static float normalize_angle_range(float angle)
-{
-    while (angle > PI)
-        angle -= 2.0f * PI;
-    while (angle < - PI)
-        angle += 2.0f * PI;
-    return angle;
-}
-
 static void handle_enemy_death(enemy_t *enemy)
 {
     if (enemy->current != enemy->death) {
@@ -106,7 +97,14 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy)
 
 void update_enemies(sfml_t *sfml)
 {
+    static float last_update = 0.0f;
+
+    last_update += sfml->clocks->deltaTime;
     for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (last_update >= GAME_TIC)
+            perform_enemy_ia(sfml, sfml->game->enemies[i]);
         update_enemy(sfml, sfml->game->enemies[i]);
     }
+    if (last_update >= GAME_TIC)
+        last_update = 0.0f;
 }
