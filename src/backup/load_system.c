@@ -106,6 +106,7 @@ static void apply_player_data(sfml_t *sfml, save_data_t *data)
     sfml->game->player->height_offset = data->player.height_offset;
     sfml->game->player->weapon_bob_x = 0.0f;
     sfml->game->player->weapon_bob_y = 0.0f;
+    sfml->game->player->muzzle_flash_timer = 0.0f;
 }
 
 static void apply_minimap_state(sfml_t *sfml, save_data_t *data)

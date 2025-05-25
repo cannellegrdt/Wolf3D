@@ -46,6 +46,8 @@ void handle_weapon_anim(sfml_t *sfml, weapon_t *weapon)
         sfml->game->player->weapon->sheet->current_frame != 0)
         return;
     sfml->game->player->weapon->shooting = 1;
+    if (weapon->type != FIST)
+        sfml->game->player->muzzle_flash_timer = MUZZLE_FLASH_DURATION;
     if ((sfml->game->player->weapon->type == CHAINGUN ||
         sfml->game->player->weapon->type == FIST)) {
         sfml->game->player->weapon->sheet->anim_timer = FRAME_DURATION;
