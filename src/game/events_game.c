@@ -52,8 +52,11 @@ static void handle_numbers_input(sfKeyCode key,
 
 static void handle_keys(sfml_t *sfml)
 {
-    if (sfml->event.key.code == sfKeyR)
+    if (sfml->event.key.code == sfKeyR) {
+        free_enemies(sfml);
         generate_procedural_map(sfml);
+        init_enemies(sfml);
+    }
     if (sfml->event.key.code == sfKeyTab) {
         render_mini_map(sfml);
         toggle_mini_map(sfml);

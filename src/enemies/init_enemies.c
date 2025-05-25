@@ -46,7 +46,7 @@ static char *get_enemy_file(void)
 {
     int type = rand() % 2;
 
-    if (type == 4)
+    if (type == 1)
         return "enemies/shotguy";
     return "enemies/soldier";
 }

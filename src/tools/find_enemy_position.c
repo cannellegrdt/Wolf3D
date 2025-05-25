@@ -32,8 +32,8 @@ void find_enemy_position(sfml_t *sfml, enemy_t *enemy)
     int y;
 
     while (attempts < max_attempts) {
-        x = rand() % MAP_WIDTH;
-        y = rand() % MAP_HEIGHT;
+        x = rand() % (MAP_WIDTH + 2) - 1;
+        y = rand() % (MAP_HEIGHT + 2) - 1;
         if (is_wall_at_grid(sfml, x, y) == 0) {
             enemy->x = x;
             enemy->y = y;
