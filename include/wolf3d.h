@@ -69,6 +69,9 @@
     #define PLAYER_HEIGHT 30
     #define NUM_PARTICLES 48
 
+    #define LIGHT_RADIUS 100.0f
+    #define LIGHT_CENTER_DISTANCE 80.0f
+
     #define GRID_SIZE_X 96
     #define GRID_SIZE_Y 96
 
@@ -298,6 +301,7 @@ typedef struct player_s {
     int armor;
     ammo_t ammo;
     weapon_t *weapon;
+    int flashlight_active;
 } player_t;
 
 typedef struct ray_data_s {
@@ -546,6 +550,7 @@ typedef struct player_movement_s {
 } player_movement_t;
 
 typedef struct floor_render_params_s {
+    sfml_t *sfml;
     float ray_dir_x0;
     float ray_dir_y0;
     float ray_dir_x1;
@@ -805,6 +810,12 @@ void create_name_sprites(sfml_t *sfml, saves_t *saves);
 void position_arrows(sfml_t *sfml, saves_t *saves);
 void load_saves_list(saves_t *saves);
 void update_saves_menu_positions(sfml_t *sfml);
+
+/// FLASHLIGHT ///
+void toggle_flashlight(sfml_t *sfml);
+int is_in_flashlight_cone(sfml_t *sfml, float world_x, float world_y);
+float apply_flashlight(sfml_t *sfml, float world_x,
+    float world_y, float original_brightness);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);

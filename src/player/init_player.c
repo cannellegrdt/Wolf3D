@@ -25,4 +25,5 @@ void init_player(sfml_t *sfml)
     sfml->game->player->ammo.bullets = 150;
     sfml->game->player->ammo.shells = 16;
     sfml->game->player->weapon = NULL;
+    sfml->game->player->flashlight_active = 0;
 }
