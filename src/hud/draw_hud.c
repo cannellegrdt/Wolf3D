@@ -7,6 +7,12 @@
 
 #include "wolf3d.h"
 
+static int is_fullscreen(sfVector2u window_size)
+{
+    return ((window_size.x >= FULLSCREEN_WIDTH)
+        && (window_size.y >= FULLSCREEN_HEIGHT));
+}
+
 static void draw_hud_text_value(sfml_t *sfml, sfText *text, sfVector2f pos)
 {
     sfText_setPosition(text, pos);
@@ -38,23 +44,31 @@ static void draw_hud_value(sfml_t *sfml, sfFont *font, int value,
 
 static void draw_hud_hp(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 {
-    int hp;
+    int hp = sfml->game->player->hp;
     sfVector2f pos;
 
-    hp = sfml->game->player->hp;
-    pos.x = window_size.x / 2 - 160 - 315;
-    pos.y = window_size.y - 80 - 40;
+    if (is_fullscreen(window_size)) {
+        pos.x = window_size.x / 2 - 550;
+        pos.y = window_size.y - 150;
+    } else {
+        pos.x = window_size.x / 2 - 475;
+        pos.y = window_size.y - 120;
+    }
     draw_hud_value(sfml, font, hp, pos);
 }
 
 static void draw_hud_armor(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 {
-    int armor;
+    int armor = sfml->game->player->armor;
     sfVector2f pos;
 
-    armor = sfml->game->player->armor;
-    pos.x = window_size.x / 2 + 120 + 50;
-    pos.y = window_size.y - 80 - 40;
+    if (is_fullscreen(window_size)) {
+        pos.x = window_size.x / 2 + 220;
+        pos.y = window_size.y - 150;
+    } else {
+        pos.x = window_size.x / 2 + 170;
+        pos.y = window_size.y - 120;
+    }
     draw_hud_value(sfml, font, armor, pos);
 }
 
@@ -78,8 +92,13 @@ static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
     int ammo_count = get_ammo_count(player);
     sfVector2f pos;
 
-    pos.x = window_size.x / 2 - 320 - 425;
-    pos.y = window_size.y - 80 - 40;
+    if (is_fullscreen(window_size)) {
+        pos.x = window_size.x / 2 - 870;
+        pos.y = window_size.y - 150;
+    } else {
+        pos.x = window_size.x / 2 - 745;
+        pos.y = window_size.y - 120;
+    }
     draw_hud_value(sfml, font, ammo_count, pos);
 }
 
