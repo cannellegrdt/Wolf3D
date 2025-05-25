@@ -23,7 +23,7 @@ Gameplay and mechanics:
 - [x] Basic movements (forward, backward, left and right).
 - [x] First-person perspective.
 - [x] Use of textures and sprites for objects.
-- [ ] Light (flashlight).
+- [x] Light (flashlight).
 - [x] A basic weapon (knife or pistol): possibility to hit the walls without enemies, enemies are
 NOT a MUST feature.
 - [x] Backup system.
@@ -54,11 +54,11 @@ User interface:
 - [x] Weapons: Several weapons ranging from knife to missile launcher, through machine guns.
 - [x] Map or Mini-Map: Display of the level map to help navigation.
 - [x] Procedural labyrinthine levels: Procedural generation of levels with walls, doors, floor, ceiling.
-- [ ] Various enemies: Different types of enemies with distinct behaviors.
+- [x] Various enemies: Different types of enemies with distinct behaviors.
 - [ ] Inventory: Interface to manage the collected items.
 - [ ] Localized damage system: Different damage values based on the enemies’ affected areas.
 - [ ] Health system: Player’s health indicator.
-- [ ] Ammunition: Ammunition management for each weapon.
+- [x] Ammunition: Ammunition management for each weapon.
 - [ ] Doors and Secrets: Locked doors requiring keys, hidden walls with secrets.
 - [ ] Collectibles: Treasures, keys and other collectibles.
 - [ ] Environmental interactions: Firing on explosive barrels or triggering traps.
