@@ -32,10 +32,14 @@ static void json_write_player(FILE *file, player_t *player)
         player->y);
     fprintf(file, "    \"angle\": %.4f,\n", player->angle);
     fprintf(file, "    \"momentum\": {\"x\": %.4f, \"y\": %.4f},\n",
-            player->momentum_x, player->momentum_y);
+        player->momentum_x, player->momentum_y);
     fprintf(file, "    \"health\": %d,\n", player->hp);
     fprintf(file, "    \"armor\": %d,\n", player->armor);
-    fprintf(file, "    \"ammo\": %d,\n", player->ammo);
+    fprintf(file, "    \"ammo_normal\": %d,\n", player->ammo.normal);
+    fprintf(file, "    \"ammo_shotgun\": %d,\n", player->ammo.shotgun);
+    fprintf(file, "    \"ammo_super_shotgun\": %d,\n",
+        player->ammo.super_shotgun);
+    fprintf(file, "    \"ammo_chaingun\": %d,\n", player->ammo.chaingun);
     fprintf(file, "    \"bob_phase\": %.4f,\n", player->bob_phase);
     fprintf(file, "    \"height_offset\": %.2f\n", player->height_offset);
     fprintf(file, "  }");
@@ -81,8 +85,7 @@ static void json_write_weapons(FILE *file, weapon_t weapons[WEAPONS_AMOUNT],
             weapon_type_to_string(weapons[i].type));
         fprintf(file, "        \"shooting\": %s,\n",
             weapons[i].shooting ? "true" : "false");
-        fprintf(file, "        \"anim_timer\": %.4f\n",
-            weapons[i].anim_timer);
+        fprintf(file, "        \"anim_timer\": %.4f\n", weapons[i].anim_timer);
         fprintf(file, "      }");
         if (i < WEAPONS_AMOUNT - 1)
             fprintf(file, ",");

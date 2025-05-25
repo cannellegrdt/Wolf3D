@@ -56,16 +56,44 @@ static void draw_hud_armor(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 
 static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
 {
-    int normal_ammo;
-    int shotgun_ammo;
-    sfVector2f pos;
+    int ammo_count = 0;
+    player_t *player = sfml->game->player;
 
-    shotgun_ammo = sfml->game->player->shotgun_ammo;
-    normal_ammo = sfml->game->player->normal_ammo;
+    switch (player->weapon->type) {
+        case PISTOL:
+            ammo_count = player->ammo.normal;
+            break;
+        case SHOTGUN:
+            ammo_count = player->ammo.shotgun;
+            break;
+        case SUPER_SHOTGUN:
+            ammo_count = player->ammo.super_shotgun;
+            break;
+        case CHAINGUN:
+            ammo_count = player->ammo.chaingun;
+            break;
+        default:
+            ammo_count = 0;
+            break;
+    }
+    sfVector2f pos;
     pos.x = window_size.x / 2 - 320 - 425;
     pos.y = window_size.y - 80 - 40;
-    draw_hud_value(sfml, font, normal_ammo, pos);
+    draw_hud_value(sfml, font, ammo_count, pos);
 }
+
+// static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+// {
+//     int normal_ammo;
+//     int shotgun_ammo;
+//     sfVector2f pos;
+
+//     shotgun_ammo = sfml->game->player->shotgun_ammo;
+//     normal_ammo = sfml->game->player->normal_ammo;
+//     pos.x = window_size.x / 2 - 320 - 425;
+//     pos.y = window_size.y - 80 - 40;
+//     draw_hud_value(sfml, font, normal_ammo, pos);
+// }
 
 static void draw_hud_text(sfml_t *sfml)
 {

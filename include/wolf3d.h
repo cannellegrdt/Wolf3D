@@ -245,6 +245,13 @@ typedef struct weapon_s {
     float base_y;
 } weapon_t;
 
+typedef struct ammo_s {
+    int normal;
+    int shotgun;
+    int super_shotgun;
+    int chaingun;
+} ammo_t;
+
 typedef struct player_s {
     float x;
     float y;
@@ -257,11 +264,10 @@ typedef struct player_s {
     float weapon_bob_y;
     int hp;
     int armor;
-    int ammo;
-    int normal_ammo;
-    int shotgun_ammo;
+    ammo_t ammo;
     weapon_t *weapon;
 } player_t;
+
 
 typedef struct ray_data_s {
     float xintercept;

@@ -23,7 +23,7 @@ static char *read_file_content(FILE *file)
     if (!content)
         return NULL;
     bytes_read = fread(content, 1, file_size, file);
-    if (bytes_read != (size_t)file_size) {
+    if (bytes_read != (size_t) file_size) {
         free(content);
         return NULL;
     }
@@ -60,10 +60,15 @@ static void parse_player_data(const char *json_content, save_data_t *data)
     data->player.momentum_x = parse_float_value(json_content, "momentum");
     data->player.hp = parse_int_value(json_content, "health");
     data->player.armor = parse_int_value(json_content, "armor");
-    data->player.ammo = parse_int_value(json_content, "ammo");
+    data->player.ammo.normal = parse_int_value(json_content, "ammo_normal");
+    data->player.ammo.shotgun = parse_int_value(json_content, "ammo_shotgun");
+    data->player.ammo.super_shotgun =
+        parse_int_value(json_content, "ammo_super_shotgun");
+    data->player.ammo.chaingun =
+        parse_int_value(json_content, "ammo_chaingun");
     data->player.bob_phase = parse_float_value(json_content, "bob_phase");
-    data->player.height_offset = parse_float_value(json_content,
-        "height_offset");
+    data->player.height_offset =
+        parse_float_value(json_content, "height_offset");
 }
 
 int parse_json_file(const char *filename, save_data_t *data)
@@ -124,13 +129,13 @@ static void apply_minimap_zoom(sfml_t *sfml, save_data_t *data)
     float target_width;
     float target_height;
 
-    if (!sfml->game->cameras || !sfml->game->cameras->camGame ||
-        data->minimap_zoom <= 0)
+    if (!sfml->game->cameras || !sfml->game->cameras->camGame
+        || data->minimap_zoom <= 0)
         return;
     target_width = WINDOW_WIDTH * data->minimap_zoom;
     target_height = WINDOW_HEIGHT * data->minimap_zoom;
-    sfView_setSize(sfml->game->cameras->camGame, (sfVector2f){target_width,
-        target_height});
+    sfView_setSize(sfml->game->cameras->camGame,
+        (sfVector2f){target_width, target_height});
 }
 
 void apply_save_data(sfml_t *sfml, save_data_t *data)
