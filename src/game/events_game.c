@@ -95,31 +95,57 @@ static void process_weapon_change(sfml_t *sfml, int *weapon_switch_requested)
     *weapon_switch_requested = target_weapon + 1;
 }
 
+static int handle_shoot_and_flash(sfml_t *sfml, int continuous,
+    int *stop_firing_requested)
+{
+    if (continuous)
+        handle_shooting(sfml, sfml->game->player);
+    else
+        handle_release_shooting(sfml, stop_firing_requested);
+    return continuous;
+}
+
 void handle_key_inputs(sfml_t *sfml, int *weapon_switch_requested)
 {
     static int stop_firing_requested = 0;
+    static int continuous_fire_active = 0;
 
     if (sfKeyboard_isKeyPressed(sfKeyLControl) ||
-        sfKeyboard_isKeyPressed(sfKeyRControl))
-        handle_shooting(sfml);
+        sfKeyboard_isKeyPressed(sfKeyRControl)) {
+        continuous_fire_active = handle_shoot_and_flash(sfml, 1,
+            &stop_firing_requested);
+    } else {
+        if (continuous_fire_active)
+            continuous_fire_active = handle_shoot_and_flash(sfml, 0,
+            &stop_firing_requested);
+    }
     if (sfml->event.type == sfEvtKeyPressed)
         game_key_events(sfml, weapon_switch_requested);
     if (sfml->event.type == sfEvtKeyReleased &&
         (sfml->event.key.code == sfKeyLControl ||
         sfml->event.key.code == sfKeyRControl))
-        handle_release_shooting(sfml, &stop_firing_requested);
+        continuous_fire_active = handle_shoot_and_flash(sfml, 0,
+            &stop_firing_requested);
     handle_stop_firing_requested(sfml, &stop_firing_requested);
 }
 
 void handle_mouse_inputs(sfml_t *sfml, int *weapon_switch_requested)
 {
     static int stop_firing_requested = 0;
+    static int continuous_fire_active = 0;
 
     if (sfMouse_isButtonPressed(sfMouseLeft))
-        handle_shooting(sfml);
-    else if (sfml->event.type == sfEvtMouseButtonReleased &&
+        continuous_fire_active = handle_shoot_and_flash(sfml, 1,
+            &stop_firing_requested);
+    else {
+        if (continuous_fire_active)
+            continuous_fire_active = handle_shoot_and_flash(sfml, 0,
+                &stop_firing_requested);
+    }
+    if (sfml->event.type == sfEvtMouseButtonReleased &&
         sfml->event.mouseButton.button == sfMouseLeft)
-        handle_release_shooting(sfml, &stop_firing_requested);
+        continuous_fire_active = handle_shoot_and_flash(sfml, 0,
+            &stop_firing_requested);
     if (sfml->event.type == sfEvtMouseWheelScrolled) {
         process_weapon_change(sfml, weapon_switch_requested);
         mini_map_zoom(sfml);

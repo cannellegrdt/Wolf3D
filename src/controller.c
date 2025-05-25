@@ -66,7 +66,7 @@ void handle_controller_inputs(sfml_t *sfml,
 
     printf("Right Trigger: %f\n", right_trigger);
     if (right_trigger > 0)
-        handle_shooting(sfml);
+        handle_shooting(sfml, sfml->game->player);
     if (right_trigger < 0 && !sfMouse_isButtonPressed(sfMouseLeft))
         handle_release_shooting(sfml, &stop_firing_requested);
     if (sfml->event.type == sfEvtJoystickButtonPressed) {

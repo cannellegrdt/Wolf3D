@@ -40,6 +40,7 @@ static void handle_chaingun_anim(sfml_t *sfml, weapon_t *weapon)
             weapon->sheet->current_frame == 1 ? 2 : 1);
         play_weapon_sound(sfml, sfml->game->player->weapon->type);
         play_weapon_particle(sfml, 0);
+        trigger_muzzle_flash(sfml);
         weapon->sheet->anim_timer -= FRAME_DURATION;
     }
 }

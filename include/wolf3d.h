@@ -825,6 +825,9 @@ void toggle_flashlight(sfml_t *sfml);
 int is_in_flashlight_cone(sfml_t *sfml, float world_x, float world_y);
 float apply_flashlight(sfml_t *sfml, float world_x,
     float world_y, float original_brightness);
+void trigger_muzzle_flash(sfml_t *sfml);
+void trigger_muzzle_flash_repetitive(sfml_t *sfml, float intensity);
+int can_trigger_new_flash(sfml_t *sfml);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);
@@ -874,7 +877,7 @@ void validate_config(config_t *config);
 
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
-void handle_shooting(sfml_t *sfml);
+void handle_shooting(sfml_t *sfml, player_t *player);
 void handle_release_shooting(sfml_t *sfml,
     int *stop_firing_requested);
 void switch_weapon(sfml_t *sfml, int direction);
