@@ -10,9 +10,10 @@
 static void setup_sfx_volume_texts(const menu_layout_params_t *params,
     float sfx_y)
 {
+    float consistent_spacing = 30 * params->scale;
     float percent_x = params->minus_x + (params->opt->sfx_minus ?
         sfSprite_getGlobalBounds(params->opt->sfx_minus->sprite).width : 0) +
-        30 * params->scale;
+        consistent_spacing;
 
     for (int i = 0; i <= 10; i++) {
         if (params->opt->sfx_volume_text[i])
@@ -36,17 +37,17 @@ void update_sfx_options(const menu_layout_params_t *params)
         sfSprite_setScale(params->opt->sfx_plus->sprite, (sfVector2f){1.2f *
             params->scale, 1.2f * params->scale});
         position_plus_button(params->opt->sfx_volume_text
-            [params->opt->sfx_volume], params->opt->sfx_plus,
-            params->opt->sfx_volume);
+            [params->opt->sfx_volume], params->opt->sfx_plus);
     }
 }
 
 static void setup_music_volume_texts(const menu_layout_params_t *params,
     float music_y)
 {
+    float consistent_spacing = 30 * params->scale;
     float percent_x = params->minus_x + (params->opt->music_minus ?
         sfSprite_getGlobalBounds(params->opt->music_minus->sprite).width : 0) +
-        30 * params->scale;
+        consistent_spacing;
 
     for (int i = 0; i <= 10; i++) {
         if (params->opt->music_volume_text[i])
@@ -70,8 +71,7 @@ void update_music_options(const menu_layout_params_t *params)
         sfSprite_setScale(params->opt->music_plus->sprite,
             (sfVector2f){1.2f * params->scale, 1.2f * params->scale});
         position_plus_button(params->opt->music_volume_text
-            [params->opt->music_volume], params->opt->music_plus,
-            params->opt->music_volume);
+            [params->opt->music_volume], params->opt->music_plus);
     }
 }
 
@@ -95,8 +95,9 @@ static void position_volume_elements(sfml_t *sfml,
 {
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     float minus_x = window_size.x - RIGHT_MARGIN - 100;
+    float consistent_spacing = 30;
     float percent_x = minus_x + sfSprite_getGlobalBounds(
-        (*(params->minus))->sprite).width + 30;
+        (*(params->minus))->sprite).width + consistent_spacing;
 
     sfSprite_setPosition((*(params->label))->sprite,
         (sfVector2f){LEFT_MARGIN, params->y_position});
@@ -114,7 +115,7 @@ static void finalize_volume_controls(volume_controls_params_t *params)
 {
     *(params->volume_value) = 5;
     position_plus_button(params->volume_text[*(params->volume_value)],
-        *(params->plus), *(params->volume_value));
+        *(params->plus));
     (*(params->label))->bounds = sfSprite_getGlobalBounds(
         (*(params->label))->sprite);
     (*(params->minus))->bounds = sfSprite_getGlobalBounds(

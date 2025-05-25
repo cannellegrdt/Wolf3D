@@ -47,8 +47,6 @@
     #define MAX_WINDOW_HEIGHT 2160
     #define MIN_FRAMERATE 30
     #define MAX_FRAMERATE 240
-    #define MIN_MAP_SIZE 16
-    #define MAX_MAP_SIZE 64
     #define MIN_VOLUME 0
     #define MAX_VOLUME 100
 
@@ -73,6 +71,9 @@
 
     #define GRID_SIZE_X 96
     #define GRID_SIZE_Y 96
+
+    #define NUMBER_OF_FRAMERATE 10
+    #define NUMBER_OF_VOLUME 11
 
     #define ROTATION_SPEED 0.0125f
     #define SPRINT_SPEED 7.125f
@@ -108,7 +109,7 @@
     #define WEAPONS_AMOUNT 5
 
     #define SPACING 150.0f
-    #define START_Y 180.0f
+    #define START_Y 40.0f
     #define LEFT_MARGIN 200.0f
     #define RIGHT_MARGIN 400.0f
 
@@ -382,13 +383,18 @@ typedef struct options_s {
     menu_button_t *sfx_label;
     menu_button_t *sfx_minus;
     menu_button_t *sfx_plus;
-    menu_button_t *sfx_volume_text[11];
+    menu_button_t *sfx_volume_text[NUMBER_OF_VOLUME];
     int sfx_volume;
     menu_button_t *music_label;
     menu_button_t *music_minus;
     menu_button_t *music_plus;
-    menu_button_t *music_volume_text[11];
+    menu_button_t *music_volume_text[NUMBER_OF_VOLUME];
     int music_volume;
+    menu_button_t *framerate_label;
+    menu_button_t *framerate_minus;
+    menu_button_t *framerate_plus;
+    menu_button_t *framerate_text[NUMBER_OF_FRAMERATE];
+    int framerate_index;
     menu_button_t *save_button;
     menu_button_t *load_button;
 } options_t;
@@ -747,7 +753,7 @@ void set_sfx_volume(sfml_t *sfml, int volume);
 void set_music_volume(sfml_t *sfml, int volume);
 void toggle_fullscreen(sfml_t *sfml);
 void position_plus_button(menu_button_t *percentage,
-    menu_button_t *plus_button, int volume);
+    menu_button_t *plus_button);
 void update_sfx_options(const menu_layout_params_t *params);
 void update_music_options(const menu_layout_params_t *params);
 void init_volume_options(sfml_t *sfml);
