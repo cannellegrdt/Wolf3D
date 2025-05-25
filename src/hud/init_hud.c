@@ -77,6 +77,7 @@ void init_hud(sfml_t *sfml)
     init_doom_guy(sfml);
     sfml->game->hud->doom_sprite_texture =
         sfTexture_createFromFile("assets/images/doom_sprite.png", NULL);
+    sfFont_destroy(sfml->fonts->doom_ui);
     sfml->fonts->doom_ui = sfFont_createFromFile("assets/fonts/doom.ttf");
     if (!sfml->fonts->doom_ui) {
         fprintf(stderr, "Failed to load doom.ttf\n");

@@ -78,17 +78,11 @@ static void get_window_settings(sfml_t *sfml, sfVideoMode *mode,
 static void recreate_window(sfml_t *sfml, sfVideoMode mode,
     sfWindowStyle style)
 {
-    sfView *gameView = sfView_copy(sfml->game->cameras->camGame);
-    sfView *hudView = sfView_copy(sfml->game->cameras->camHUD);
-    sfView *menuView = sfView_copy(sfml->game->cameras->camMenu);
-
     sfRenderWindow_destroy(sfml->window);
+    free_cameras(sfml);
     sfml->window = sfRenderWindow_create(mode, "Wolf3d", style, NULL);
+    init_cameras(sfml);
     sfRenderWindow_setVerticalSyncEnabled(sfml->window, 1);
-    sfRenderWindow_setView(sfml->window, menuView);
-    sfml->game->cameras->camGame = gameView;
-    sfml->game->cameras->camHUD = hudView;
-    sfml->game->cameras->camMenu = menuView;
 }
 
 void toggle_fullscreen(sfml_t *sfml)
