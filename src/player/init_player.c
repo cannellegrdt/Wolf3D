@@ -26,4 +26,5 @@ void init_player(sfml_t *sfml)
     sfml->game->player->ammo.shells = 16;
     sfml->game->player->weapon = NULL;
     sfml->game->player->flashlight_active = 0;
+    sfml->game->player->muzzle_flash_timer = 0.0f;
 }

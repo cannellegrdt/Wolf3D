@@ -93,6 +93,10 @@
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
 
+    #define MUZZLE_FLASH_DURATION 0.08f
+    #define MUZZLE_FLASH_INTENSITY 3.0f
+    #define FLASH_CONE (PI / 3.0f)
+
     #define BOB_SPEED 22.0f
     #define MAX_BOB 0x100000
     #define WEAPON_BOB_SCALE 0.5f
@@ -305,6 +309,7 @@ typedef struct player_s {
     ammo_t ammo;
     weapon_t *weapon;
     int flashlight_active;
+    float muzzle_flash_timer;
 } player_t;
 
 typedef struct ray_data_s {
