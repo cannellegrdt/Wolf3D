@@ -70,58 +70,28 @@ static void play_particules(sfml_t *sfml, weapon_t *weapon)
         play_weapon_particle(sfml, i);
 }
 
-static void handle_automatic_fire(sfml_t *sfml, weapon_t *weapon)
+void handle_shooting(sfml_t *sfml)
 {
-    float fire_rates[] = {[FIST] = 0.0f, [PISTOL] = 0.2f,
-        [SHOTGUN] = 0.8f, [SUPER_SHOTGUN] = 1.2f, [CHAINGUN] = 0.1f};
-    static float last_shot_time = 0.0f;
-    float current_time = sfml->clocks->elapsed;
-
-    if (weapon->type == FIST || weapon->type == CHAINGUN)
-        return;
-    if (current_time - last_shot_time >= fire_rates[weapon->type]) {
-        if (handle_ammo(sfml->game->player, weapon)) {
-            trigger_muzzle_flash(sfml);
-            play_weapon_sound(sfml, weapon->type);
-            play_particules(sfml, weapon);
-            last_shot_time = current_time;
-        }
-    }
-}
-
-void handle_shooting(sfml_t *sfml, player_t *player)
-{
+    player_t *player = sfml->game->player;
     weapon_t *weapon = player->weapon;
-    static int is_continuous_firing = 0;
-    static float continuous_fire_timer = 0.0f;
+    int can_shoot = 0;
 
-    if (weapon->type == CHAINGUN || weapon->type == FIST) {
-        if (!weapon->shooting && weapon->sheet->current_frame == 0 &&
-            handle_ammo(player, weapon))
-            handle_weapon_anim(sfml, weapon);
+    if (weapon->shooting)
         return;
-    }
-    if (!weapon->shooting && weapon->sheet->current_frame == 0) {
-        if (handle_ammo(player, weapon)) {
-            handle_weapon_anim(sfml, weapon);
-            is_continuous_firing = 1;
-            continuous_fire_timer = 0.0f;
-        }
-    } else if (is_continuous_firing) {
-        continuous_fire_timer += sfml->clocks->deltaTime;
-        handle_automatic_fire(sfml, weapon);
-    }
+    if (weapon->sheet->current_frame != 0)
+        return;
+    can_shoot = handle_ammo(player, weapon);
+    if (!can_shoot)
+        return;
+    handle_weapon_anim(sfml, weapon);
 }
 
 void handle_release_shooting(sfml_t *sfml, int *stop_firing_requested)
 {
-    static int is_continuous_firing = 0;
-
     if (sfml->game->player->weapon->shooting) {
         if (sfml->game->player->weapon->type == CHAINGUN)
             sfml->game->player->weapon->shooting = 0;
         if (sfml->game->player->weapon->type == FIST)
             *stop_firing_requested = 1;
     }
-    is_continuous_firing = 0;
 }

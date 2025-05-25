@@ -877,7 +877,7 @@ void validate_config(config_t *config);
 
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
-void handle_shooting(sfml_t *sfml, player_t *player);
+void handle_shooting(sfml_t *sfml);
 void handle_release_shooting(sfml_t *sfml,
     int *stop_firing_requested);
 void switch_weapon(sfml_t *sfml, int direction);
