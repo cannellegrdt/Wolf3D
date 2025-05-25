@@ -654,6 +654,12 @@ typedef struct flood_fill_context_s {
     int *stack_size;
 } flood_fill_context_t;
 
+typedef struct wall_check_args_s {
+    float current_x;
+    float current_y;
+    float dx;
+    float dy;
+} wall_check_args_t;
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -845,7 +851,6 @@ int parse_args(int argc, char **argv, config_t *config);
 int print_help(void);
 void validate_config(config_t *config);
 
-
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
 void handle_shooting(sfml_t *sfml);
@@ -877,6 +882,8 @@ void draw_particles(sfml_t *sfml);
 void init_enemies(sfml_t *sfml);
 void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy);
 void update_enemies(sfml_t *sfml);
+void update_enemy_anims(enemy_t *enemy);
+void hurt_enemy(enemy_t *enemy);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);
 

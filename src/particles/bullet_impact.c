@@ -16,6 +16,43 @@ static float impact_offset_from_id(enum WEAPONS type, int id)
     return 0;
 }
 
+int is_enemy_hit(enemy_t *enemy, float current_x, float current_y)
+{
+    float dx = current_x - enemy->x;
+    float dy = current_y - enemy->y;
+    float distance = sqrt(dx * dx + dy * dy);
+    float hit_range = enemy->scale * 4.0f;
+
+    return distance < hit_range;
+}
+
+static int check_for_enemies(sfml_t *sfml, float current_x, float current_y)
+{
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (sfml->game->enemies[i]->hp <= 0)
+            continue;
+        if (is_enemy_hit(sfml->game->enemies[i], current_x, current_y)) {
+            hurt_enemy(sfml->game->enemies[i]);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int check_for_walls(sfml_t *sfml, bullet_impact_t *impact,
+    wall_check_args_t args)
+{
+    if (is_wall(sfml, args.current_x, args.current_y)) {
+        impact->hit_x = args.current_x - args.dx;
+        impact->hit_y = args.current_y - args.dy;
+        impact->distance = calculate_actual_distance(sfml->game->player->x,
+            sfml->game->player->y, impact->hit_x, impact->hit_y);
+        impact->hit_found = 1;
+        return 1;
+    }
+    return 0;
+}
+
 bullet_impact_t calculate_bullet_impact(sfml_t *sfml, int id)
 {
     bullet_impact_t impact = {0};
@@ -27,14 +64,11 @@ bullet_impact_t calculate_bullet_impact(sfml_t *sfml, int id)
     float dy = sin(player->angle);
 
     for (; is_within_bounds(current_x, current_y); current_x += dx) {
-        if (is_wall(sfml, current_x, current_y)) {
-            impact.hit_x = current_x - dx;
-            impact.hit_y = current_y - dy;
-            impact.distance = calculate_actual_distance(player->x, player->y,
-                impact.hit_x, impact.hit_y);
-            impact.hit_found = 1;
-            break;
-        }
+        if (check_for_enemies(sfml, current_x, current_y))
+            return impact;
+        if (check_for_walls(sfml, &impact, (wall_check_args_t)
+            {current_x, current_y, dx, dy}))
+            return impact;
         current_y += dy;
     }
     return impact;

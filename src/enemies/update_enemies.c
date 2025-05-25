@@ -22,7 +22,7 @@ static void handle_enemy_death(enemy_t *enemy)
 static int is_enemy_visible(float distance, float relative_angle,
     float half_fov)
 {
-    if (distance < 0.1f || distance > 1000.0f)
+    if (distance < 0.1f || distance > 500.0f)
         return 0;
     if (fabs(relative_angle) > half_fov + 0.2f)
         return 0;
@@ -78,10 +78,10 @@ static void update_enemy_position(sfml_t *sfml, enemy_t *enemy)
 
 void update_enemy(sfml_t *sfml, enemy_t *enemy)
 {
-    if (!enemy || (enemy->current == enemy->death &&
-        enemy->current->current_frame == enemy->current->frames - 1))
-        return;
     update_enemy_position(sfml, enemy);
+    if (enemy->current == enemy->death &&
+        enemy->current->current_frame == enemy->current->frames - 1)
+        return;
     enemy->current->anim_timer += sfml->clocks->deltaTime;
     if (enemy->current->anim_timer >= FRAME_DURATION) {
         enemy->current->anim_timer -= FRAME_DURATION;
@@ -89,9 +89,7 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy)
             handle_enemy_death(enemy);
             return;
         }
-        set_current_frame(enemy->current,
-            (enemy->current->current_frame == enemy->current->frames - 1) ? 0
-                : enemy->current->current_frame + 1);
+        update_enemy_anims(enemy);
     }
 }
 

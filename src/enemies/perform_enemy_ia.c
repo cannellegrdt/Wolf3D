@@ -15,7 +15,7 @@ static int try_moving_diagonally(sfml_t *sfml, enemy_t *enemy,
     float angles[] = {0.5f, -0.5f, 1.0f, -1.0f, 1.5f, -1.5f, 2.0f, -2.0f};
     float angle;
 
-    for (int i = 0; i < sizeof(angles) / sizeof(angles[0]); i++) {
+    for (int i = 0; i < 8; i++) {
         angle = angles[i];
         new_x = enemy->world_x +
             (target_dx * cos(angle) - target_dy * sin(angle)) * ENEMY_SPEED;
@@ -70,7 +70,7 @@ void move_towards_player(sfml_t *sfml, enemy_t *enemy)
     float new_x;
     float new_y;
 
-    if (distance <= 0.5f || distance <= 0)
+    if (distance <= 20)
         return;
     dx /= distance;
     dy /= distance;
@@ -87,5 +87,7 @@ void move_towards_player(sfml_t *sfml, enemy_t *enemy)
 
 void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy)
 {
+    if (enemy->hp <= 0 || enemy->current == enemy->hurt)
+        return;
     move_towards_player(sfml, enemy);
 }

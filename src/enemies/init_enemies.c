@@ -27,7 +27,7 @@ static void init_enemy_anims(enemy_t *enemy, char *enemy_name, sfVector2i size)
     enemy->walk = create_sprite_sheet(walk_anim_name, size.x, size.y, 4);
     enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 2);
     enemy->death = create_sprite_sheet(death_anim_name, size.x, size.y, 5);
-    enemy->hurt = create_sprite_sheet(hurt_anim_name, size.x, size.y, 1);
+    enemy->hurt = create_sprite_sheet(hurt_anim_name, size.x, size.y, 2);
     enemy->current = enemy->walk;
     free(walk_anim_name);
     free(shoot_anim_name);
@@ -59,7 +59,7 @@ enemy_t *init_enemy(sfml_t *sfml)
     memset(enemy, 0, sizeof(enemy_t));
     find_enemy_position(sfml, enemy);
     enemy->angle = 0.0f;
-    enemy->hp = 100;
+    enemy->hp = 30;
     enemy->type = get_enemy_type(enemy_name);
     init_enemy_anims(enemy, enemy_name, get_enemy_frame_size(enemy->type));
     return enemy;
