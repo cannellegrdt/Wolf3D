@@ -60,6 +60,8 @@ static void handle_keys(sfml_t *sfml)
     }
     if (sfml->event.key.code == sfKeyF)
         toggle_fullscreen(sfml);
+    if (sfml->event.key.code == sfKeyL)
+        toggle_flashlight(sfml);
 }
 
 static void game_key_events(sfml_t *sfml, int *weapon_switch_requested)

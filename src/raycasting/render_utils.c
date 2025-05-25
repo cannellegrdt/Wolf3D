@@ -51,14 +51,17 @@ sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params)
         fmodf(sfml->game->player->y / 1.5 + params.ray_dir_y * params.row_dist,
             TILE_SIZE) / TILE_SIZE * TILE_SIZE
     };
+    float brightness;
 
     if (tex.x < 0)
         tex.x += TILE_SIZE;
     if (tex.y < 0)
         tex.y += TILE_SIZE;
+    brightness = apply_flashlight(sfml, sfml->game->player->x +
+        params.ray_dir_x * params.row_dist, sfml->game->player->y +
+        params.ray_dir_y * params.row_dist, params.row_brightness);
     return (sfVertex){.position = {params.screen_x, params.screen_y},
-    .color = fetch_color(params.row_brightness),
-    .texCoords = {tex.x, tex.y}};
+        .color = fetch_color(brightness), .texCoords = {tex.x, tex.y}};
 }
 
 static sfVector2f fetch_tex(float ray_angle, float row_distance, sfml_t *sfml,

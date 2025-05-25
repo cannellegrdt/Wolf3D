@@ -27,4 +27,5 @@ void init_player(sfml_t *sfml)
     sfml->game->player->ammo.super_shotgun = 4;
     sfml->game->player->ammo.chaingun = 100;
     sfml->game->player->weapon = NULL;
+    sfml->game->player->flashlight_active = 0;
 }

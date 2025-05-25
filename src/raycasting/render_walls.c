@@ -30,6 +30,7 @@ static void calculate_ray_directions(player_t *player,
 static void init_floor_render_params(sfml_t *sfml,
     floor_render_params_t *params)
 {
+    params->sfml = sfml;
     params->window = sfml->window;
     params->window_size = sfRenderWindow_getSize(sfml->window);
     params->tile_world_size = TILE_SIZE;
@@ -67,19 +68,19 @@ static sfColor calculate_block_color(floor_render_params_t *params,
     int tx;
     int ty;
     sfColor tex_color;
+    float final_brightness;
 
-    if (cell_rel_x < 0)
-        cell_rel_x += 1.0f;
-    if (cell_rel_y < 0)
-        cell_rel_y += 1.0f;
-    if (cell_x >= 0 && cell_y >= 0) {
-        tx = (int)(params->floor_texture->width * cell_rel_x);
-        ty = (int)(params->floor_texture->height * cell_rel_y);
-        tex_color = sfImage_getPixel(params->floor_texture->image, tx, ty);
-        return sfColor_fromRGB(tex_color.r * row_data->brightness, tex_color.g
-        * row_data->brightness, tex_color.b * row_data->brightness);
-    } else
+    cell_rel_x += (cell_rel_x < 0) ? 1.0f : 0.0f;
+    cell_rel_y += (cell_rel_y < 0) ? 1.0f : 0.0f;
+    if (!(cell_x >= 0 && cell_y >= 0))
         return sfColor_fromRGB(0, 0, 50);
+    tx = (int)(params->floor_texture->width * cell_rel_x);
+    ty = (int)(params->floor_texture->height * cell_rel_y);
+    tex_color = sfImage_getPixel(params->floor_texture->image, tx, ty);
+    final_brightness = apply_flashlight(params->sfml, floor_x, floor_y,
+        row_data->brightness);
+    return sfColor_fromRGB(tex_color.r * final_brightness, tex_color.g *
+        final_brightness, tex_color.b * final_brightness);
 }
 
 static void process_floor_row(floor_render_params_t *par,
@@ -126,20 +127,20 @@ static void render_textured_wall_strip(sfml_t *sfml,
     wall_strip_params_t params)
 {
     ray_t *ray = &sfml->game->rays[params.index];
-    texture_t *texture = &sfml->game->wall_texture;
+    texture_t *text = &sfml->game->wall_texture;
     float wall_hit_pos = fmodf((ray->was_hit_vertical) ? ray->wall_hit_y :
         ray->wall_hit_x, TILE_SIZE);
-    int tex_x = (wall_hit_pos * texture->width / TILE_SIZE);
     sfRectangleShape *wall_strip = sfRectangleShape_create();
-    sfIntRect texture_rect = { .left = tex_x % texture->width, .top = 0,
-        .width = 1, .height = texture->height };
-    float brightness = 1.0f / (1.0f + ray->distance * 0.004f);
+    sfIntRect texture_rect = {.left = (int)(wall_hit_pos * text->width /
+    TILE_SIZE) % text->width, .top = 0, .width = 1, .height = text->height};
+    float brightness = apply_flashlight(sfml, ray->wall_hit_x, ray->wall_hit_y,
+        1.0f / (1.0f + ray->distance * 0.004f));
 
     sfRectangleShape_setSize(wall_strip, (sfVector2f){params.strip_width + 1,
         params.height});
     sfRectangleShape_setPosition(wall_strip, (sfVector2f){params.index *
         params.strip_width, params.top_pixel});
-    sfRectangleShape_setTexture(wall_strip, texture->texture, sfFalse);
+    sfRectangleShape_setTexture(wall_strip, text->texture, sfFalse);
     sfRectangleShape_setTextureRect(wall_strip, texture_rect);
     sfRectangleShape_setFillColor(wall_strip, sfColor_fromRGB(255 *
         brightness, 255 * brightness, 255 * brightness));
