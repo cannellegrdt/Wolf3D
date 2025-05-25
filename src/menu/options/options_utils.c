@@ -44,8 +44,10 @@ void position_plus_button(menu_button_t *percentage,
 
 void set_music_volume(sfml_t *sfml, int volume)
 {
-    if (sfml->music)
-        sfMusic_setVolume(sfml->music, volume);
+    if (sfml->music) {
+        sfMusic_setVolume(sfml->music->menu_music, volume);
+        sfMusic_setVolume(sfml->music->music, volume);
+    }
 }
 
 void set_sfx_volume(sfml_t *sfml, int volume)

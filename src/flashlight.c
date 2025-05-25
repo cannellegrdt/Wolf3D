@@ -13,7 +13,7 @@ void toggle_flashlight(sfml_t *sfml)
         return;
     sfml->game->player->flashlight_active =
         !sfml->game->player->flashlight_active;
-    play_sound(sfml, "menu_select", 30);
+    play_sound(sfml, "switch", 30);
 }
 
 static float get_brightness(player_t *player, float world_x,

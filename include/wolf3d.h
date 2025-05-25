@@ -414,6 +414,12 @@ typedef struct saves_s {
     int name_sprites_count;
 } saves_t;
 
+typedef struct music_s {
+    sfMusic *menu_music;
+    sfMusic *music;
+    sfMusic *current;
+} music_t;
+
 typedef struct options_s {
     menu_button_t *exit;
     menu_button_t *fullscreen_label;
@@ -468,7 +474,7 @@ typedef struct window_size_s {
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
-    sfMusic *music;
+    music_t *music;
     clocks_t *clocks;
     enum GAME_STATE state;
     fonts_t *fonts;
@@ -729,9 +735,7 @@ void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
-void play_music(sfml_t *sfml);
-void change_music(sfml_t *sfml);
-void pause_music(sfml_t *sfml);
+void change_music(sfml_t *sfml, sfMusic *music);
 void free_music(sfml_t *sfml);
 
 /// PLAYER ///
