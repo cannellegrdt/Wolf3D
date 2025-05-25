@@ -7,25 +7,36 @@
 
 #include "wolf3d.h"
 
+menu_button_t *create_button_with_scale(char const *texture_path, float scale)
+{
+    menu_button_t *button = salloc(sizeof(menu_button_t));
+
+    button->texture = sfTexture_createFromFile(image(texture_path), NULL);
+    button->sprite = sfSprite_create();
+    sfSprite_setTexture(button->sprite, button->texture, sfTrue);
+    sfSprite_setScale(button->sprite, (sfVector2f){scale, scale});
+    button->bounds = sfSprite_getGlobalBounds(button->sprite);
+    return button;
+}
+
 void position_plus_button(menu_button_t *percentage,
-    menu_button_t *plus_button, int volume)
+    menu_button_t *plus_button)
 {
     float percent_x;
     float y_position;
     float scale;
     float plus_x;
+    float percentage_width;
+    float consistent_spacing;
 
     if (!percentage || !plus_button)
         return;
     percent_x = sfSprite_getPosition(percentage->sprite).x;
     y_position = sfSprite_getPosition(percentage->sprite).y;
     scale = sfSprite_getScale(percentage->sprite).x;
-    if (volume == 10)
-        plus_x = percent_x + 220 * scale;
-    else if (volume >= 1 && volume <= 9)
-        plus_x = percent_x + 200 * scale;
-    else
-        plus_x = percent_x + 130 * scale;
+    percentage_width = sfSprite_getGlobalBounds(percentage->sprite).width;
+    consistent_spacing = 30 * scale;
+    plus_x = percent_x + percentage_width + consistent_spacing;
     sfSprite_setPosition(plus_button->sprite,
         (sfVector2f){plus_x, y_position});
     plus_button->bounds = sfSprite_getGlobalBounds(plus_button->sprite);
@@ -64,7 +75,8 @@ static void get_window_settings(sfml_t *sfml, sfVideoMode *mode,
     }
 }
 
-void recreate_window(sfml_t *sfml, sfVideoMode mode, sfWindowStyle style)
+static void recreate_window(sfml_t *sfml, sfVideoMode mode,
+    sfWindowStyle style)
 {
     sfView *gameView = sfView_copy(sfml->game->cameras->camGame);
     sfView *hudView = sfView_copy(sfml->game->cameras->camHUD);
@@ -86,4 +98,7 @@ void toggle_fullscreen(sfml_t *sfml)
 
     get_window_settings(sfml, &mode, &style);
     recreate_window(sfml, mode, style);
+    sfRenderWindow_setMouseCursorVisible(sfml->window, 0);
+    if (sfml->state == GAME)
+        recenter_mouse(sfml);
 }

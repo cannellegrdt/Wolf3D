@@ -60,10 +60,6 @@ void validate_config(config_t *config)
         MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT);
     config->framerate = validate_range(config->framerate,
         MIN_FRAMERATE, MAX_FRAMERATE);
-    config->map_width = validate_range(config->map_width,
-        MIN_MAP_SIZE, MAX_MAP_SIZE);
-    config->map_height = validate_range(config->map_height,
-        MIN_MAP_SIZE, MAX_MAP_SIZE);
     config->music_volume = validate_range(config->music_volume,
         MIN_VOLUME, MAX_VOLUME);
     config->sfx_volume = validate_range(config->sfx_volume,
