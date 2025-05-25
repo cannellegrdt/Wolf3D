@@ -19,14 +19,14 @@ static void handle_enemy_death(enemy_t *enemy)
     }
 }
 
-static int is_enemy_visible(float distance, float relative_angle,
-    float half_fov)
+static int is_enemy_visible(sfml_t *sfml, enemy_t *enemy, float distance,
+    float relative_angle)
 {
     if (distance < 0.1f || distance > 500.0f)
         return 0;
-    if (fabs(relative_angle) > half_fov + 0.2f)
+    if (fabs(relative_angle) > (FOV / 2.0f) + 0.2f)
         return 0;
-    return 1;
+    return is_enemy_visible_with_walls(sfml, enemy);
 }
 
 static void calculate_sprite_scale_and_position(sfml_t *sfml, enemy_t *enemy,
@@ -64,16 +64,18 @@ static void update_enemy_position(sfml_t *sfml, enemy_t *enemy)
     float dy = enemy->world_y - player->y;
     float distance = sqrt(dx * dx + dy * dy);
     float enemy_angle = atan2(dy, dx);
-    float relative_angle = normalize_angle_range(enemy_angle - player->angle);
-    float half_fov = FOV / 2.0f;
+    float angle = normalize_angle_range(enemy_angle - player->angle);
+    sfColor current_color;
 
-    enemy->visible = is_enemy_visible(distance, relative_angle, half_fov);
+    enemy->visible = is_enemy_visible(sfml, enemy, distance, angle);
     if (!enemy->visible)
         return;
     enemy->distance = distance;
-    calculate_sprite_scale_and_position(sfml, enemy,
-        window_size, relative_angle);
+    calculate_sprite_scale_and_position(sfml, enemy, window_size, angle);
     update_sprite_properties(enemy);
+    current_color = sfSprite_getColor(enemy->current->sprite);
+    current_color.a = 255;
+    sfSprite_setColor(enemy->current->sprite, current_color);
 }
 
 void update_enemy(sfml_t *sfml, enemy_t *enemy)

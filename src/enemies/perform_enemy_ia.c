@@ -85,9 +85,23 @@ void move_towards_player(sfml_t *sfml, enemy_t *enemy)
         try_alternative_movement(sfml, enemy, dx, dy);
 }
 
+static int enemy_can_see_player(sfml_t *sfml, enemy_t *enemy)
+{
+    player_t *player = sfml->game->player;
+    float dx = player->x - enemy->world_x;
+    float dy = player->y - enemy->world_y;
+    float distance = sqrt(dx * dx + dy * dy);
+
+    if (distance > 300.0f)
+        return 0;
+    return has_clear_line_of_sight(sfml, (line_t){enemy->world_x,
+        enemy->world_y, player->x, player->y});
+}
+
 void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy)
 {
     if (enemy->hp <= 0 || enemy->current == enemy->hurt)
         return;
-    move_towards_player(sfml, enemy);
+    if (enemy_can_see_player(sfml, enemy))
+        move_towards_player(sfml, enemy);
 }

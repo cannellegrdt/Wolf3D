@@ -129,7 +129,7 @@
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
 
-    #define NUM_ENEMIES 15
+    #define NUM_ENEMIES 75
     #define ENEMY_SPEED 1.0f
 
 extern char **menu_sections;
@@ -307,6 +307,8 @@ typedef struct player_s {
     weapon_t *weapon;
     int flashlight_active;
     float muzzle_flash_timer;
+    float cos_angle;
+    float sin_angle;
 } player_t;
 
 typedef struct ray_data_s {
@@ -677,6 +679,14 @@ typedef struct wall_check_args_s {
     float dx;
     float dy;
 } wall_check_args_t;
+
+typedef struct line_s {
+    float x1;
+    float y1;
+    float x2;
+    float y2;
+} line_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -911,6 +921,9 @@ void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
 void hurt_enemy(sfml_t *sfml, enemy_t *enemy);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);
+float calculate_enemy_visibility_percentage(sfml_t *sfml, enemy_t *enemy);
+int has_clear_line_of_sight(sfml_t *sfml, line_t line);
+int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
 
 /// TOOLS ///
 int print_help(void);

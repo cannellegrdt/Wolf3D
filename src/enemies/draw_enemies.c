@@ -37,10 +37,9 @@ static void sort_enemies_by_distance(enemy_depth_t *visible_enemies,
 static void draw_visible_enemies(sfml_t *sfml, enemy_depth_t *visible_enemies,
     int visible_count)
 {
-    for (int i = 0; i < visible_count; i++) {
+    for (int i = 0; i < visible_count; i++)
         sfRenderWindow_drawSprite(sfml->window,
             visible_enemies[i].enemy->current->sprite, NULL);
-    }
 }
 
 void draw_enemies(sfml_t *sfml)
@@ -49,8 +48,7 @@ void draw_enemies(sfml_t *sfml)
     int visible_count = 0;
 
     collect_visible_enemies(sfml, visible_enemies, &visible_count);
-    for (int i = 0; i < visible_count - 1; i++) {
+    for (int i = 0; i < visible_count - 1; i++)
         sort_enemies_by_distance(visible_enemies, visible_count, i);
-    }
     draw_visible_enemies(sfml, visible_enemies, visible_count);
 }
