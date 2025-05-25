@@ -90,6 +90,7 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy)
             return;
         }
         update_enemy_anims(enemy);
+        enemy_grunt(sfml, enemy);
     }
 }
 

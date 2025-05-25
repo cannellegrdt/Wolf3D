@@ -884,6 +884,7 @@ void init_enemies(sfml_t *sfml);
 void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy);
 void update_enemies(sfml_t *sfml);
 void update_enemy_anims(enemy_t *enemy);
+void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
 void hurt_enemy(sfml_t *sfml, enemy_t *enemy);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);

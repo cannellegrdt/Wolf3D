@@ -32,13 +32,13 @@ void hurt_enemy(sfml_t *sfml, enemy_t *enemy)
     enemy->hp -= 10;
     if (enemy->hp <= 0) {
         enemy->hp = 0;
-        play_sound(sfml, get_enemy_death_sound(enemy->type), 50);
+        play_sound(sfml, get_enemy_death_sound(enemy->type), 75);
         enemy->current = enemy->death;
         enemy->current->anim_timer = 0.0f;
         set_current_frame(enemy->current, 0);
         return;
     }
-    play_sound(sfml, get_enemy_pain_sound(enemy->type), 50);
+    play_sound(sfml, get_enemy_pain_sound(enemy->type), 75);
     enemy->current = enemy->hurt;
     enemy->current->anim_timer = 0.0f;
     set_current_frame(enemy->current, 0);

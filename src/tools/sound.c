@@ -84,8 +84,8 @@ void play_sound(sfml_t *sfml, const char *snd, int vol)
         if (!find_and_free_completed_sound(sound_handler))
             return;
     }
-    volume = (vol / 100) * sound_handler->sfx_volume;
-    printf("volume: %f\n", volume);
+    volume = vol * sound_handler->sfx_volume;
+    volume /= 100;
     sound = create_and_play_sound(&buffer, snd, volume);
     if (!sound)
         return;
