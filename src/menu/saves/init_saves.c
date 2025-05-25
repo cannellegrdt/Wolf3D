@@ -10,9 +10,9 @@
 static void init_char_sprites(saves_t *saves)
 {
     const char *char_names[] = {
-        "load_0", "load_1", "load_2", "load_3", "load_4",
-        "load_5", "load_6", "load_7", "load_8", "load_9",
-        "load_-", "load__"
+        "options/load_0", "options/load_1", "options/load_2", "options/load_3",
+        "options/load_4", "options/load_5", "options/load_6", "options/load_7",
+        "options/load_8", "options/load_9", "options/load_-", "options/load__"
     };
 
     for (int i = 0; i < 12; i++) {
@@ -33,7 +33,7 @@ static void init_char_sprites(saves_t *saves)
 
 static void init_arrow(menu_button_t *arrow, float scale_x, float scale_y)
 {
-    arrow->texture = sfTexture_createFromFile(image("m_arrow"), NULL);
+    arrow->texture = sfTexture_createFromFile(image("options/m_arrow"), NULL);
     if (arrow->texture) {
         arrow->sprite = sfSprite_create();
         if (arrow->sprite) {
@@ -69,15 +69,18 @@ static void init_saves_buttons(sfml_t *sfml, saves_t *saves)
     float scale = get_scale_factor(sfml);
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
 
-    saves->save_button = create_button_with_scale("o_save", 4.75f * scale);
+    saves->save_button = create_button_with_scale("options/o_save",
+        4.75f * scale);
     init_button(saves->save_button,
         LEFT_MARGIN * sfml->window_size->scale_factor_x,
         START_Y * sfml->window_size->scale_factor_y);
-    saves->load_button = create_button_with_scale("o_load", 4.75f * scale);
+    saves->load_button = create_button_with_scale("options/o_load",
+        4.75f * scale);
     init_button(saves->load_button,
         LEFT_MARGIN * sfml->window_size->scale_factor_x,
         (START_Y + SPACING) * sfml->window_size->scale_factor_x);
-    saves->back_button = create_button_with_scale("o_exit", 4.75f * scale);
+    saves->back_button = create_button_with_scale("options/o_exit",
+        4.75f * scale);
     init_button(saves->load_button,
         (window_size.x - sfSprite_getGlobalBounds(saves->back_button->sprite)
         .width) / 2.0f,
@@ -129,7 +132,8 @@ void init_saves(sfml_t *sfml)
 
     sfml->menu->saves = salloc(sizeof(saves_t));
     saves = sfml->menu->saves;
-    saves->save_texture = sfTexture_createFromFile(image("o_save"), NULL);
+    saves->save_texture = sfTexture_createFromFile(image("options/o_save"),
+        NULL);
     init_char_sprites(saves);
     init_navigation_arrows(sfml, saves);
     init_saves_buttons(sfml, saves);

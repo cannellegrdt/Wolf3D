@@ -90,6 +90,10 @@
     #define MAX_MOMENTUM 1.8f
     #define MOMENTUM_THRESHOLD 0.02f
 
+    #define MUZZLE_FLASH_DURATION 0.08f
+    #define MUZZLE_FLASH_INTENSITY 3.0f
+    #define FLASH_CONE (PI / 3.0f)
+
     #define BOB_SPEED 22.0f
     #define MAX_BOB 0x100000
     #define WEAPON_BOB_SCALE 0.5f
@@ -302,6 +306,7 @@ typedef struct player_s {
     ammo_t ammo;
     weapon_t *weapon;
     int flashlight_active;
+    float muzzle_flash_timer;
 } player_t;
 
 typedef struct ray_data_s {
@@ -409,6 +414,12 @@ typedef struct saves_s {
     int name_sprites_count;
 } saves_t;
 
+typedef struct music_s {
+    sfMusic *menu_music;
+    sfMusic *music;
+    sfMusic *current;
+} music_t;
+
 typedef struct options_s {
     menu_button_t *exit;
     menu_button_t *fullscreen_label;
@@ -463,7 +474,7 @@ typedef struct window_size_s {
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
-    sfMusic *music;
+    music_t *music;
     clocks_t *clocks;
     enum GAME_STATE state;
     fonts_t *fonts;
@@ -724,9 +735,7 @@ void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
-void play_music(sfml_t *sfml);
-void change_music(sfml_t *sfml);
-void pause_music(sfml_t *sfml);
+void change_music(sfml_t *sfml, sfMusic *music);
 void free_music(sfml_t *sfml);
 
 /// PLAYER ///

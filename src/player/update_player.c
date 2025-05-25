@@ -97,6 +97,11 @@ void update_player(sfml_t *sfml)
 
     if (dt_factor > 5.0f)
         dt_factor = 5.0f;
+    if (sfml->game->player->muzzle_flash_timer > 0.0f) {
+        sfml->game->player->muzzle_flash_timer -= sfml->clocks->deltaTime;
+        if (sfml->game->player->muzzle_flash_timer < 0.0f)
+            sfml->game->player->muzzle_flash_timer = 0.0f;
+    }
     if (sfJoystick_isConnected(CONTROLLER_ID))
         update_player_rotation_controller(sfml);
     update_player_rotation(sfml);
