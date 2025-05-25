@@ -854,6 +854,7 @@ void play_sound(sfml_t *sfml, const char *snd, int vol);
 void sound_update(sfml_t *sfml);
 void destroy_sounds(sfml_t *sfml);
 void change_bg_sprite(sfml_t *sfml);
+void recenter_mouse(sfml_t *sfml);
 float get_centered_x(sfml_t *sfml, sfSprite *sprite);
 float get_centered_y(sfml_t *sfml, sfSprite *sprite);
 void switch_state(sfml_t *sfml, switch_state_args_t args);

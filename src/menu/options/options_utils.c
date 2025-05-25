@@ -98,4 +98,7 @@ void toggle_fullscreen(sfml_t *sfml)
 
     get_window_settings(sfml, &mode, &style);
     recreate_window(sfml, mode, style);
+    sfRenderWindow_setMouseCursorVisible(sfml->window, 0);
+    if (sfml->state == GAME)
+        recenter_mouse(sfml);
 }
