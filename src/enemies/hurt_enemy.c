@@ -7,16 +7,38 @@
 
 #include "wolf3d.h"
 
-void hurt_enemy(enemy_t *enemy)
+static char *get_enemy_death_sound(int type)
+{
+    switch (type) {
+        case IMP:
+            return "imp_death";
+        default:
+            return "zombie_death";
+    }
+}
+
+static char *get_enemy_pain_sound(int type)
+{
+    switch (type) {
+        case IMP:
+            return "imp_pain";
+        default:
+            return "zombie_pain";
+    }
+}
+
+void hurt_enemy(sfml_t *sfml, enemy_t *enemy)
 {
     enemy->hp -= 10;
     if (enemy->hp <= 0) {
         enemy->hp = 0;
+        play_sound(sfml, get_enemy_death_sound(enemy->type), 50);
         enemy->current = enemy->death;
         enemy->current->anim_timer = 0.0f;
         set_current_frame(enemy->current, 0);
         return;
     }
+    play_sound(sfml, get_enemy_pain_sound(enemy->type), 50);
     enemy->current = enemy->hurt;
     enemy->current->anim_timer = 0.0f;
     set_current_frame(enemy->current, 0);

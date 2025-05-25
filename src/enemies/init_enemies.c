@@ -12,6 +12,8 @@ static sfVector2i get_enemy_frame_size(enum ENEMY type)
     switch (type) {
         case SHOTGUY:
             return (sfVector2i){64, 60};
+        case IMP:
+            return (sfVector2i){69, 62};
         default:
             return (sfVector2i){55, 55};
     }
@@ -39,15 +41,19 @@ static enum ENEMY get_enemy_type(char *enemy_name)
 {
     if (strcmp(enemy_name, "enemies/shotguy") == 0)
         return SHOTGUY;
+    if (strcmp(enemy_name, "enemies/imp") == 0)
+        return IMP;
     return SOLDIER;
 }
 
 static char *get_enemy_file(void)
 {
-    int type = rand() % 2;
+    int type = rand() % 3;
 
     if (type == 1)
         return "enemies/shotguy";
+    if (type == 2)
+        return "enemies/imp";
     return "enemies/soldier";
 }
 

@@ -32,7 +32,7 @@ static int check_for_enemies(sfml_t *sfml, float current_x, float current_y)
         if (sfml->game->enemies[i]->hp <= 0)
             continue;
         if (is_enemy_hit(sfml->game->enemies[i], current_x, current_y)) {
-            hurt_enemy(sfml->game->enemies[i]);
+            hurt_enemy(sfml, sfml->game->enemies[i]);
             return 1;
         }
     }

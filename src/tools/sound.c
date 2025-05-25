@@ -14,7 +14,7 @@ static sfSound *create_and_play_sound(sfSoundBuffer **buffer, const char *snd,
 
     *buffer = sfSoundBuffer_createFromFile(sound(snd));
     if (!vol || vol < 0)
-        vol = 100;
+        vol = DEFAULT_SFX_VOLUME;
     if (!(*buffer) || !temp) {
         if (*buffer)
             sfSoundBuffer_destroy(*buffer);
@@ -78,13 +78,15 @@ void play_sound(sfml_t *sfml, const char *snd, int vol)
     sfSoundBuffer *buffer;
     sfSound *sound;
     sound_handler_t *sound_handler = sfml->sound;
+    float volume;
 
     if (sound_handler->active_sound_count >= MAX_SOUND_BUFFER) {
         if (!find_and_free_completed_sound(sound_handler))
             return;
     }
-    sound = create_and_play_sound(&buffer, snd,
-        (sound_handler->sfx_volume / 4) * (vol / 100));
+    volume = (vol / 100) * sound_handler->sfx_volume;
+    printf("volume: %f\n", volume);
+    sound = create_and_play_sound(&buffer, snd, volume);
     if (!sound)
         return;
     insert_sound_in_player(sound_handler, sound, buffer);
