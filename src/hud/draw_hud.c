@@ -7,29 +7,33 @@
 
 #include "wolf3d.h"
 
+static void draw_hud_text_value(sfml_t *sfml, sfText *text, sfVector2f pos)
+{
+    sfText_setPosition(text, pos);
+    sfRenderWindow_drawText(sfml->window, text, NULL);
+    sfText_destroy(text);
+}
+
 static void draw_hud_value(sfml_t *sfml, sfFont *font, int value,
     sfVector2f pos)
 {
     char buffer[32];
     sfText *text_shadow;
     sfText *text;
+
     snprintf(buffer, sizeof(buffer), "%03d", value);
     text_shadow = sfText_create();
     sfText_setFont(text_shadow, font);
     sfText_setCharacterSize(text_shadow, 42);
     sfText_setString(text_shadow, buffer);
     sfText_setColor(text_shadow, sfColor_fromRGB(0, 0, 0));
-    sfText_setPosition(text_shadow, (sfVector2f){pos.x + 2, pos.y + 2});
-    sfRenderWindow_drawText(sfml->window, text_shadow, NULL);
-    sfText_destroy(text_shadow);
+    draw_hud_text_value(sfml, text_shadow, (sfVector2f){pos.x + 2, pos.y + 2});
     text = sfText_create();
     sfText_setFont(text, font);
     sfText_setCharacterSize(text, 42);
     sfText_setString(text, buffer);
     sfText_setColor(text, sfColor_fromRGB(201, 201, 201));
-    sfText_setPosition(text, pos);
-    sfRenderWindow_drawText(sfml->window, text, NULL);
-    sfText_destroy(text);
+    draw_hud_text_value(sfml, text, pos);
 }
 
 static void draw_hud_hp(sfml_t *sfml, sfFont *font, sfVector2u window_size)
@@ -54,46 +58,32 @@ static void draw_hud_armor(sfml_t *sfml, sfFont *font, sfVector2u window_size)
     draw_hud_value(sfml, font, armor, pos);
 }
 
-static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+static int get_ammo_count(player_t *player)
 {
-    int ammo_count = 0;
-    player_t *player = sfml->game->player;
-
     switch (player->weapon->type) {
         case PISTOL:
-            ammo_count = player->ammo.normal;
-            break;
+            return (player->ammo.normal);
         case SHOTGUN:
-            ammo_count = player->ammo.shotgun;
-            break;
+            return (player->ammo.shotgun);
         case SUPER_SHOTGUN:
-            ammo_count = player->ammo.super_shotgun;
-            break;
+            return (player->ammo.super_shotgun);
         case CHAINGUN:
-            ammo_count = player->ammo.chaingun;
-            break;
+            return (player->ammo.chaingun);
         default:
-            ammo_count = 0;
-            break;
+            return (0);
     }
+}
+
+static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+{
+    player_t *player = sfml->game->player;
+    int ammo_count = get_ammo_count(player);
     sfVector2f pos;
+
     pos.x = window_size.x / 2 - 320 - 425;
     pos.y = window_size.y - 80 - 40;
     draw_hud_value(sfml, font, ammo_count, pos);
 }
-
-// static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
-// {
-//     int normal_ammo;
-//     int shotgun_ammo;
-//     sfVector2f pos;
-
-//     shotgun_ammo = sfml->game->player->shotgun_ammo;
-//     normal_ammo = sfml->game->player->normal_ammo;
-//     pos.x = window_size.x / 2 - 320 - 425;
-//     pos.y = window_size.y - 80 - 40;
-//     draw_hud_value(sfml, font, normal_ammo, pos);
-// }
 
 static void draw_hud_text(sfml_t *sfml)
 {

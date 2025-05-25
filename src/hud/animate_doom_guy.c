@@ -78,25 +78,38 @@ void setup_doomguy_sprite(sfml_t *sfml, sfIntRect rect, sfVector2f pos,
     sfSprite_setScale(sfml->game->hud->doom_guy, (sfVector2f){scale, scale});
 }
 
-void animate_doom_guy(sfml_t *sfml)
+static void prepare_doomguy_anim(sfml_t *sfml, int *row, int *col,
+    float *scale)
+{
+    *row = sfml->game->hud->doomguy_face_row;
+    *col = sfml->game->hud->doomguy_face_column;
+    *scale = 0.8f;
+    setup_special_clock(sfml);
+}
+
+static void draw_doomguy_anim(sfml_t *sfml, int row, int col, float scale)
 {
     const int face_width = 146;
     const int face_height = 187;
     const float anim_speed = 2.0f;
-    int row;
-    int col;
     int frame;
-    float scale;
     sfIntRect rect;
     sfVector2f pos;
-    row = sfml->game->hud->doomguy_face_row;
-    col = sfml->game->hud->doomguy_face_column;
-    scale = 0.8f;
-    setup_special_clock(sfml);
+
     update_doomguy_anim_frame(sfml, row, anim_speed);
     frame = sfml->game->hud->doomguy_anim_frame;
     col = get_face_column(sfml, frame, row, col);
     rect = get_doomguy_rect(col, row, face_width, face_height);
     pos = get_doomguy_draw_pos(sfml->window, face_width, face_height, scale);
     setup_doomguy_sprite(sfml, rect, pos, scale);
+}
+
+void animate_doom_guy(sfml_t *sfml)
+{
+    int row;
+    int col;
+    float scale;
+
+    prepare_doomguy_anim(sfml, &row, &col, &scale);
+    draw_doomguy_anim(sfml, row, col, scale);
 }

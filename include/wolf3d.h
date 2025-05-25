@@ -818,7 +818,10 @@ void switch_weapon(sfml_t *sfml, int direction);
 void draw_weapon(sfml_t *sfml);
 void play_weapon_sound(sfml_t *sfml, enum WEAPONS weapon);
 void update_weapon(sfml_t *sfml, weapon_t *weapon);
+int handle_special_weapons(sfml_t *sfml, weapon_t *weapon);
+int handle_ammo_by_type(player_t *player, int weapon_type);
 void free_weapons(sfml_t *sfml);
+int handle_ammo(player_t *player, weapon_t *weapon);
 
 /// PARTICLES ///
 void init_particles(sfml_t *sfml);
