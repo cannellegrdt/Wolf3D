@@ -305,6 +305,7 @@ typedef struct hud_s {
     int doomguy_face_row;
     int special_mode;
     sfClock *special_clock;
+    float angry_face_timer;
 } hud_t;
 
 typedef struct mini_map_s {

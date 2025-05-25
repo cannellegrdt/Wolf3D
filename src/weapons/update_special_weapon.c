@@ -27,11 +27,17 @@ static void handle_fist_anim(sfml_t *sfml, weapon_t *weapon)
 
 static void handle_chaingun_anim(sfml_t *sfml, weapon_t *weapon)
 {
+    player_t *player = sfml->game->player;
+
     if (weapon->anim_timer >= FRAME_DURATION) {
         set_current_frame(weapon->sheet,
-            weapon->sheet->current_frame == 1 ? 2 : 1);
-        play_weapon_sound(sfml, sfml->game->player->weapon->type);
-        play_weapon_particle(sfml, 0);
+            (weapon->sheet->current_frame + 1) % weapon->sheet->frames);
+        if (player->ammo.chaingun > 0) {
+            player->ammo.chaingun--;
+            play_weapon_sound(sfml, CHAINGUN);
+            play_weapon_particle(sfml, 0);
+        } else
+            weapon->shooting = 0;
         weapon->anim_timer -= FRAME_DURATION;
     }
 }
