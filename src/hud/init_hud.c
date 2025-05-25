@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static float get_scale_factor2(sfRenderWindow *window, sfTexture *texture)
+static float get_scale_factor_hud(sfRenderWindow *window, sfTexture *texture)
 {
     sfVector2u window_size = sfRenderWindow_getSize(window);
     sfVector2u texture_size = sfTexture_getSize(texture);
@@ -28,7 +28,7 @@ void init_stbar(sfml_t *sfml)
 {
     sfTexture *texture = sfTexture_createFromFile(image("stbar"), NULL);
     sfSprite *sprite = sfSprite_create();
-    float scale = get_scale_factor2(sfml->window, texture);
+    float scale = get_scale_factor_hud(sfml->window, texture);
     sfVector2f pos = get_stbar_position(sfml->window, texture, scale);
 
     sfSprite_setTexture(sprite, texture, sfTrue);
@@ -56,7 +56,7 @@ void init_doom_guy(sfml_t *sfml)
     sfTexture *texture = sfTexture_createFromFile(image("doomguy"), NULL);
     sfSprite *sprite = sfSprite_create();
     float scale =
-        get_scale_factor2(sfml->window, sfml->game->hud->stbar_texture);
+        get_scale_factor_hud(sfml->window, sfml->game->hud->stbar_texture);
     sfVector2f pos = get_doomguy_position(sfml->window,
         sfml->game->hud->stbar_texture, texture, scale);
 
@@ -65,23 +65,6 @@ void init_doom_guy(sfml_t *sfml)
     sfSprite_setPosition(sprite, pos);
     sfml->game->hud->doom_guy_texture = texture;
     sfml->game->hud->doom_guy = sprite;
-}
-
-void init_hud(sfml_t *sfml)
-{
-    sfml->game->hud = salloc(sizeof(hud_t));
-    memset(sfml->game->hud, 0, sizeof(hud_t));
-    sfml->game->hud->doomguy_anim_frame = 0;
-    sfml->game->hud->doomguy_anim_clock = sfClock_create();
-    init_stbar(sfml);
-    init_doom_guy(sfml);
-    sfml->game->hud->doom_sprite_texture =
-        sfTexture_createFromFile("assets/images/doom_sprite.png", NULL);
-    sfml->fonts->doom_ui = sfFont_createFromFile("assets/fonts/doom.ttf");
-    if (!sfml->fonts->doom_ui) {
-        fprintf(stderr, "Failed to load doom.ttf\n");
-        exit(84);
-    }
 }
 
 static int get_doomguy_face_row(int hp)
@@ -114,22 +97,25 @@ static int get_doomguy_face_col(int hp)
     return (0);
 }
 
-static void get_doomguy_face_indices(int hp, int armor, int *row, int *col)
-{
-    (void) armor;
-    *row = get_doomguy_face_row(hp);
-    *col = get_doomguy_face_col(hp);
-}
-
 void update_doom_guy_face(sfml_t *sfml)
 {
     int hp = sfml->game->player->hp;
-    int armor = sfml->game->player->armor;
-    int row = 0;
-    int col = 0;
+    int row = get_doomguy_face_row(hp);
+    int col = get_doomguy_face_col(hp);
 
-    get_doomguy_face_indices(hp, armor, &row, &col);
     sfml->game->hud->doomguy_face_row = row;
     sfml->game->hud->doomguy_face_column = col;
     animate_doom_guy(sfml);
+}
+
+void init_hud(sfml_t *sfml)
+{
+    sfml->game->hud = salloc(sizeof(hud_t));
+    memset(sfml->game->hud, 0, sizeof(hud_t));
+    sfml->game->hud->doomguy_anim_frame = 0;
+    sfml->game->hud->doomguy_anim_clock = sfClock_create();
+    init_stbar(sfml);
+    init_doom_guy(sfml);
+    sfml->game->hud->doom_sprite_texture =
+        sfTexture_createFromFile("assets/images/doom_sprite.png", NULL);
 }
