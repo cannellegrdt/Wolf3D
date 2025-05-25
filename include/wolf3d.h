@@ -121,7 +121,7 @@
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
 
-    #define NUM_ENEMIES 5
+    #define NUM_ENEMIES 15
     #define ENEMY_SPEED (TILE_SIZE / 2)
 
 extern char **menu_sections;
@@ -151,6 +151,11 @@ enum WEAPONS {
     SHOTGUN,
     SUPER_SHOTGUN,
     CHAINGUN
+};
+
+enum ENEMY {
+    SOLDIER,
+    SHOTGUY
 };
 
 typedef struct {
@@ -221,17 +226,30 @@ typedef struct particle_s {
     float impact_y;
 } particle_t;
 
-typedef struct ennemy_s {
+typedef struct enemy_s {
     float x;
     float y;
     float angle;
     int hp;
+    float world_x;
+    float world_y;
+    float screen_x;
+    float screen_y;
+    float distance;
+    float scale;
+    int visible;
+    enum ENEMY type;
     sprite_sheet_t *walk;
     sprite_sheet_t *shoot;
     sprite_sheet_t *death;
     sprite_sheet_t *hurt;
     sprite_sheet_t *current;
 } enemy_t;
+
+typedef struct {
+    enemy_t *enemy;
+    float distance;
+} enemy_depth_t;
 
 typedef struct {
     sfSprite *sprite;
@@ -885,6 +903,7 @@ void init_next_coordinates(float xintercept, float yintercept,
 float calculate_actual_distance(float x1, float y1, float x2, float y2);
 int check_wall_hit(sfml_t *sfml, collision_check_t check, int ray_id);
 sfVertex fetch_vect(sfml_t *sfml, fetch_vect_params_t params);
+void find_enemy_position(sfml_t *sfml, enemy_t *enemy);
 
 void render_floor_ceiling(sfml_t *sfml);
 

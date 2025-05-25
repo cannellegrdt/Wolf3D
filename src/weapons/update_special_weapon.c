@@ -11,7 +11,7 @@ static void handle_fist_anim(sfml_t *sfml, weapon_t *weapon)
 {
     int new_current_frame = weapon->sheet->current_frame + 1;
 
-    if (weapon->anim_timer >= FRAME_DURATION) {
+    if (weapon->sheet->anim_timer >= FRAME_DURATION) {
         if (new_current_frame >= weapon->sheet->frames)
             new_current_frame = 1;
         set_current_frame(weapon->sheet, new_current_frame);
@@ -21,18 +21,18 @@ static void handle_fist_anim(sfml_t *sfml, weapon_t *weapon)
             play_sound(sfml, "punch", 100);
             play_weapon_particle(sfml, 0);
         }
-        weapon->anim_timer -= FRAME_DURATION;
+        weapon->sheet->anim_timer -= FRAME_DURATION;
     }
 }
 
 static void handle_chaingun_anim(sfml_t *sfml, weapon_t *weapon)
 {
-    if (weapon->anim_timer >= FRAME_DURATION) {
+    if (weapon->sheet->anim_timer >= FRAME_DURATION) {
         set_current_frame(weapon->sheet,
             weapon->sheet->current_frame == 1 ? 2 : 1);
         play_weapon_sound(sfml, sfml->game->player->weapon->type);
         play_weapon_particle(sfml, 0);
-        weapon->anim_timer -= FRAME_DURATION;
+        weapon->sheet->anim_timer -= FRAME_DURATION;
     }
 }
 

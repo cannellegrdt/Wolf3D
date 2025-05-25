@@ -7,6 +7,15 @@
 
 #include "wolf3d.h"
 
+static float normalize_angle_range(float angle)
+{
+    while (angle > PI)
+        angle -= 2.0f * PI;
+    while (angle < - PI)
+        angle += 2.0f * PI;
+    return angle;
+}
+
 static void handle_enemy_death(enemy_t *enemy)
 {
     if (enemy->current != enemy->death) {
@@ -19,24 +28,61 @@ static void handle_enemy_death(enemy_t *enemy)
     }
 }
 
+static int is_enemy_visible(float distance, float relative_angle,
+    float half_fov)
+{
+    if (distance < 0.1f || distance > 1000.0f)
+        return 0;
+    if (fabs(relative_angle) > half_fov + 0.2f)
+        return 0;
+    return 1;
+}
+
+static void calculate_sprite_scale_and_position(sfml_t *sfml, enemy_t *enemy,
+    sfVector2u window_size, float relative_angle)
+{
+    float distance_proj_plane = (window_size.x / 2.0f) / tan(FOV / 2.0f);
+    float screen_x = (window_size.x / 2.0f) +
+        (tan(relative_angle) * distance_proj_plane);
+    float sprite_scale = (distance_proj_plane / enemy->distance) * 0.525f;
+    sfIntRect sprite_rect = sfSprite_getTextureRect(enemy->current->sprite);
+    float sprite_width = sprite_rect.width * sprite_scale;
+    float sprite_height = sprite_rect.height * sprite_scale;
+    float screen_y = (window_size.y / 2.0f) - (sprite_height * 0.215f) +
+        sfml->game->player->height_offset;
+
+    screen_x -= sprite_width / 2.0f;
+    enemy->screen_x = screen_x;
+    enemy->screen_y = screen_y;
+    enemy->scale = sprite_scale;
+}
+
+static void update_sprite_properties(enemy_t *enemy)
+{
+    sfSprite_setPosition(enemy->current->sprite,
+        (sfVector2f){enemy->screen_x, enemy->screen_y});
+    sfSprite_setScale(enemy->current->sprite,
+        (sfVector2f){enemy->scale, enemy->scale});
+}
+
 static void update_enemy_position(sfml_t *sfml, enemy_t *enemy)
 {
     player_t *player = sfml->game->player;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float dx = player->x - enemy->x;
-    float dy = player->y - enemy->y;
+    float dx = enemy->world_x - player->x;
+    float dy = enemy->world_y - player->y;
     float distance = sqrt(dx * dx + dy * dy);
-    float relative_angle = normalize_angle(atan2(dy, dx) - player->angle);
-    float distance_proj_plane = (window_size.x / 2.0f) / tan(FOV / 2.0f);
-    float screen_x = (window_size.x / 2.0f) +
-        (tan(relative_angle) * distance_proj_plane);
-    float screen_y = (window_size.y / 2.0f) +
-        (distance_proj_plane / distance);
+    float enemy_angle = atan2(dy, dx);
+    float relative_angle = normalize_angle_range(enemy_angle - player->angle);
+    float half_fov = FOV / 2.0f;
 
-    enemy->x = screen_x;
-    enemy->y = screen_y - sfml->game->player->height_offset;
-    sfSprite_setPosition(enemy->current->sprite,
-        (sfVector2f){enemy->x, enemy->y});
+    enemy->visible = is_enemy_visible(distance, relative_angle, half_fov);
+    if (!enemy->visible)
+        return;
+    enemy->distance = distance;
+    calculate_sprite_scale_and_position(sfml, enemy,
+        window_size, relative_angle);
+    update_sprite_properties(enemy);
 }
 
 void update_enemy(sfml_t *sfml, enemy_t *enemy)

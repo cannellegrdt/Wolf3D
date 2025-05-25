@@ -7,17 +7,27 @@
 
 #include "wolf3d.h"
 
-static void init_enemy_anims(enemy_t *enemy, char *enemy_name)
+static sfVector2i get_enemy_frame_size(enum ENEMY type)
+{
+    switch (type) {
+        case SHOTGUY:
+            return (sfVector2i){64, 60};
+        default:
+            return (sfVector2i){55, 55};
+    }
+}
+
+static void init_enemy_anims(enemy_t *enemy, char *enemy_name, sfVector2i size)
 {
     char *walk_anim_name = my_strcat(enemy_name, "_walk");
     char *shoot_anim_name = my_strcat(enemy_name, "_shoot");
     char *death_anim_name = my_strcat(enemy_name, "_death");
     char *hurt_anim_name = my_strcat(enemy_name, "_hurt");
 
-    enemy->walk = create_sprite_sheet(walk_anim_name, 55, 55, 4);
-    enemy->shoot = create_sprite_sheet(shoot_anim_name, 55, 55, 2);
-    enemy->death = create_sprite_sheet(death_anim_name, 55, 55, 5);
-    enemy->hurt = create_sprite_sheet(hurt_anim_name, 55, 55, 1);
+    enemy->walk = create_sprite_sheet(walk_anim_name, size.x, size.y, 4);
+    enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 2);
+    enemy->death = create_sprite_sheet(death_anim_name, size.x, size.y, 5);
+    enemy->hurt = create_sprite_sheet(hurt_anim_name, size.x, size.y, 1);
     enemy->current = enemy->walk;
     free(walk_anim_name);
     free(shoot_anim_name);
@@ -25,27 +35,33 @@ static void init_enemy_anims(enemy_t *enemy, char *enemy_name)
     free(hurt_anim_name);
 }
 
-static char *get_enemy_type(void)
+static enum ENEMY get_enemy_type(char *enemy_name)
 {
-    int type = rand() % 3;
-
-    if (type == 0)
-        return "imp";
-    if (type == 1)
-        return "shotguy";
-    return "soldier";
+    if (strcmp(enemy_name, "enemies/shotguy") == 0)
+        return SHOTGUY;
+    return SOLDIER;
 }
 
-enemy_t *init_enemy(void)
+static char *get_enemy_file(void)
+{
+    int type = rand() % 2;
+
+    if (type == 4)
+        return "enemies/shotguy";
+    return "enemies/soldier";
+}
+
+enemy_t *init_enemy(sfml_t *sfml)
 {
     enemy_t *enemy = salloc(sizeof(enemy_t));
-    char *enemy_name = "enemies/soldier";
+    char *enemy_name = get_enemy_file();
 
-    enemy->x = 0;
-    enemy->y = 0;
-    enemy->angle = 0;
+    memset(enemy, 0, sizeof(enemy_t));
+    find_enemy_position(sfml, enemy);
+    enemy->angle = 0.0f;
     enemy->hp = 100;
-    init_enemy_anims(enemy, enemy_name);
+    enemy->type = get_enemy_type(enemy_name);
+    init_enemy_anims(enemy, enemy_name, get_enemy_frame_size(enemy->type));
     return enemy;
 }
 
@@ -53,5 +69,5 @@ void init_enemies(sfml_t *sfml)
 {
     sfml->game->enemies = salloc(sizeof(enemy_t *) * NUM_ENEMIES);
     for (int i = 0; i < NUM_ENEMIES; i++)
-        sfml->game->enemies[i] = init_enemy();
+        sfml->game->enemies[i] = init_enemy(sfml);
 }

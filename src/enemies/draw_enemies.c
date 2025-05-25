@@ -7,10 +7,50 @@
 
 #include "wolf3d.h"
 
-void draw_enemies(sfml_t *sfml)
+static void collect_visible_enemies(sfml_t *sfml,
+    enemy_depth_t *visible_enemies, int *visible_count)
 {
     for (int i = 0; i < NUM_ENEMIES; i++) {
-        sfRenderWindow_drawSprite(sfml->window,
-            sfml->game->enemies[i]->current->sprite, NULL);
+        if (!sfml->game->enemies[i]->visible)
+            continue;
+        visible_enemies[*visible_count].enemy = sfml->game->enemies[i];
+        visible_enemies[*visible_count].distance =
+            sfml->game->enemies[i]->distance;
+        (*visible_count)++;
     }
+}
+
+static void sort_enemies_by_distance(enemy_depth_t *visible_enemies,
+    int visible_count, int i)
+{
+    enemy_depth_t temp;
+
+    for (int j = 0; j < visible_count - i - 1; j++) {
+        if (visible_enemies[j].distance < visible_enemies[j + 1].distance) {
+            temp = visible_enemies[j];
+            visible_enemies[j] = visible_enemies[j + 1];
+            visible_enemies[j + 1] = temp;
+        }
+    }
+}
+
+static void draw_visible_enemies(sfml_t *sfml, enemy_depth_t *visible_enemies,
+    int visible_count)
+{
+    for (int i = 0; i < visible_count; i++) {
+        sfRenderWindow_drawSprite(sfml->window,
+            visible_enemies[i].enemy->current->sprite, NULL);
+    }
+}
+
+void draw_enemies(sfml_t *sfml)
+{
+    enemy_depth_t visible_enemies[NUM_ENEMIES];
+    int visible_count = 0;
+
+    collect_visible_enemies(sfml, visible_enemies, &visible_count);
+    for (int i = 0; i < visible_count - 1; i++) {
+        sort_enemies_by_distance(visible_enemies, visible_count, i);
+    }
+    draw_visible_enemies(sfml, visible_enemies, visible_count);
 }

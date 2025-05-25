@@ -85,7 +85,8 @@ static void json_write_weapons(FILE *file, weapon_t weapons[WEAPONS_AMOUNT],
             weapon_type_to_string(weapons[i].type));
         fprintf(file, "        \"shooting\": %s,\n",
             weapons[i].shooting ? "true" : "false");
-        fprintf(file, "        \"anim_timer\": %.4f\n", weapons[i].anim_timer);
+        fprintf(file, "        \"anim_timer\": %.4f\n",
+            weapons[i].sheet->anim_timer);
         fprintf(file, "      }");
         if (i < WEAPONS_AMOUNT - 1)
             fprintf(file, ",");
