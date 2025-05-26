@@ -16,14 +16,9 @@ static void handle_transition_state(sfml_t *sfml)
     if (sfml->transition->active == 1) {
         free_transition(sfml);
         init_transition(sfml);
-    } else {
-        sfRenderWindow_clear(sfml->window, sfBlack);
-        sfRenderWindow_drawSprite(sfml->window, sfml->menu->bg_sprite, NULL);
-        sfRenderWindow_display(sfml->window);
     }
-    while (!end) {
+    while (!end)
         end = handle_transition(sfml);
-    }
     sfml->menu->game_started = 1;
 }
 
