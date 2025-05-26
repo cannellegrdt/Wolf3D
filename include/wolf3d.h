@@ -235,6 +235,17 @@ typedef struct particle_s {
     float impact_y;
 } particle_t;
 
+typedef struct enemy_visibility_s {
+    float left_visibility;
+    float right_visibility;
+    float total_visibility;
+    int slice_count;
+    int left_slice;
+    int right_slice;
+} enemy_visibility_t;
+
+void update_visibility_frame(void);
+
 typedef struct enemy_s {
     float x;
     float y;
@@ -254,6 +265,8 @@ typedef struct enemy_s {
     sprite_sheet_t *hurt;
     sprite_sheet_t *current;
 } enemy_t;
+
+enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy, int enemy_id);
 
 typedef struct {
     enemy_t *enemy;
@@ -924,6 +937,7 @@ void free_enemies(sfml_t *sfml);
 float calculate_enemy_visibility_percentage(sfml_t *sfml, enemy_t *enemy);
 int has_clear_line_of_sight(sfml_t *sfml, line_t line);
 int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
+sfVector2i get_enemy_frame_size(enum ENEMY type);
 
 /// TOOLS ///
 int print_help(void);

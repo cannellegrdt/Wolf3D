@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static sfVector2i get_enemy_frame_size(enum ENEMY type)
+sfVector2i get_enemy_frame_size(enum ENEMY type)
 {
     switch (type) {
         case SHOTGUY:

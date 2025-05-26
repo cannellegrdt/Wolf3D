@@ -7,6 +7,94 @@
 
 #include "wolf3d.h"
 
+typedef struct visibility_cache_s {
+    float player_x, player_y, player_angle;
+    float enemy_x, enemy_y;
+    enemy_visibility_t visibility;
+    int frame_calculated;
+} visibility_cache_t;
+
+static visibility_cache_t cache[NUM_ENEMIES];
+static int current_frame = 0;
+
+static int is_point_visible(sfml_t *sfml, float x, float y)
+{
+    return has_clear_line_of_sight(sfml, (line_t){
+        sfml->game->player->x, sfml->game->player->y, x, y
+    });
+}
+
+static enemy_visibility_t calculate_enemy_visibility(sfml_t *sfml, enemy_t *enemy)
+{
+    enemy_visibility_t result = {0};
+    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
+    float enemy_width = enemy_size.x;
+    float half_width = enemy_width / 2.0f;
+    int left_visible = is_point_visible(sfml, enemy->world_x - half_width, enemy->world_y);
+    int center_visible = is_point_visible(sfml, enemy->world_x, enemy->world_y);
+    int right_visible = is_point_visible(sfml, enemy->world_x + half_width, enemy->world_y);
+    float visible_parts = 0.0f;
+    result.left_slice = 4;
+    result.right_slice = -1;
+
+    if (left_visible) {
+        visible_parts += 1.0f;
+        result.left_slice = 0;
+        result.right_slice = 0;
+    }
+    if (center_visible) {
+        visible_parts += 2.0f;
+        if (result.left_slice == 4)
+            result.left_slice = 1;
+        result.right_slice = 2;
+    }
+    if (right_visible) {
+        visible_parts += 1.0f;
+        if (result.left_slice == 4)
+            result.left_slice = 3;
+        result.right_slice = 3;
+    }
+    result.total_visibility = visible_parts / 4.0f;
+    result.slice_count = (result.right_slice >= result.left_slice) ?
+        (result.right_slice - result.left_slice + 1) : 0;
+    if (left_visible && center_visible && !right_visible ||
+        !left_visible && center_visible && right_visible)
+        result.slice_count = 3;
+    else if (left_visible && !center_visible && right_visible)
+        result.slice_count = 2;
+    return result;
+}
+
+enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id)
+{
+    player_t *player = sfml->game->player;
+    visibility_cache_t *cached = &cache[enemy_id];
+
+    if (cached->frame_calculated == current_frame &&
+        fabs(cached->player_x - player->x) < 2.0f &&
+        fabs(cached->player_y - player->y) < 2.0f &&
+        fabs(cached->enemy_x - enemy->world_x) < 2.0f &&
+        fabs(cached->enemy_y - enemy->world_y) < 2.0f) {
+        return cached->visibility;
+    }
+    cached->visibility = calculate_enemy_visibility(sfml, enemy);
+    cached->player_x = player->x;
+    cached->player_y = player->y;
+    cached->player_angle = player->angle;
+    cached->enemy_x = enemy->world_x;
+    cached->enemy_y = enemy->world_y;
+    cached->frame_calculated = current_frame;
+    return cached->visibility;
+}
+
+void update_visibility_frame(void)
+{
+    current_frame++;
+    if (current_frame > 1000000)
+        current_frame = 0;
+}
+
 int has_clear_line_of_sight(sfml_t *sfml, line_t line)
 {
     float dx = line.x2 - line.x1;
