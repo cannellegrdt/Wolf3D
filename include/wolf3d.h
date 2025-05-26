@@ -171,6 +171,22 @@ enum ENEMY {
     IMP
 };
 
+typedef enum {
+    AI_STATE_DIRECT,
+    AI_STATE_WALL_FOLLOW,
+    AI_STATE_SEARCH
+} ai_state_t;
+
+typedef struct enemy_ai_data_s {
+    ai_state_t state;
+    float last_player_x;
+    float last_player_y;
+    float wall_follow_angle;
+    int wall_follow_clockwise;
+    int stuck_counter;
+    int update_frame;
+} enemy_ai_data_t;
+
 typedef struct {
     sfSound *sound;
     sfSoundBuffer *buffer;
@@ -1022,7 +1038,8 @@ void draw_particles(sfml_t *sfml);
 
 /// ENEMIES ///
 void init_enemies(sfml_t *sfml);
-void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy);
+void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy, int enemy_id);
+int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y);
 void update_enemies(sfml_t *sfml);
 void update_enemy_anims(enemy_t *enemy);
 void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
@@ -1039,6 +1056,8 @@ int is_point_visible(sfml_t *sfml, float x, float y);
 void handle_enemy_death(enemy_t *enemy);
 void update_visibility_frame(void);
 float calculate_enemy_distance(enemy_t *enemy, player_t *player);
+void init_enemy_pathfinding(void);
+void update_pathfinding_frame(void);
 
 /// TOOLS ///
 int print_help(void);

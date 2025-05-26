@@ -157,10 +157,11 @@ void update_enemies(sfml_t *sfml)
     enemy_distance_t enemies_by_distance[NUM_ENEMIES];
     int visible_count = 0;
 
+    update_pathfinding_frame();
     last_update += sfml->clocks->deltaTime;
     if (last_update >= GAME_TIC) {
         for (int i = 0; i < NUM_ENEMIES; i++)
-            perform_enemy_ia(sfml, sfml->game->enemies[i]);
+            perform_enemy_ia(sfml, sfml->game->enemies[i], i);
     }
     visible_count = get_visible_enemies(sfml, enemies_by_distance);
     sort_enemies_by_distance(enemies_by_distance, visible_count);
