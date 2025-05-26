@@ -1,0 +1,200 @@
+/*
+** EPITECH PROJECT, 2025
+** wolf3d
+** File description:
+** precise_enemy_occlusion.c
+*/
+
+#include "wolf3d.h"
+
+typedef struct precise_visibility_cache_s {
+    int enemy_id;
+    float last_player_x, last_player_y, last_player_angle;
+    float last_enemy_x, last_enemy_y;
+    precise_enemy_visibility_t cached_visibility;
+    int frame_calculated;
+} precise_visibility_cache_t;
+
+static precise_visibility_cache_t visibility_cache[NUM_ENEMIES];
+static int current_visibility_frame = 0;
+
+precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy)
+{
+    precise_enemy_visibility_t visibility = {0};
+    player_t *player = sfml->game->player;
+    
+    float dx = enemy->world_x - player->x;
+    float dy = enemy->world_y - player->y;
+    float relative_angle = normalize_angle_range(atan2f(dy, dx) - player->angle);
+    
+    if (fabs(relative_angle) > FOV / 2.0f)
+        return visibility;
+    float distance = sqrtf(dx * dx + dy * dy);
+    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
+    float angular_size = atan2f((enemy_size.x * enemy->scale) / 2.0f, distance);
+    
+    float left_angle = relative_angle - angular_size;
+    float right_angle = relative_angle + angular_size;
+    
+    int left_ray = (int)((left_angle + FOV / 2.0f) * NUM_RAYS / FOV);
+    int right_ray = (int)((right_angle + FOV / 2.0f) * NUM_RAYS / FOV);
+    
+    left_ray = fmaxf(0, fminf(NUM_RAYS - 1, left_ray));
+    right_ray = fmaxf(0, fminf(NUM_RAYS - 1, right_ray));
+    
+    if (left_ray > right_ray) {
+        int temp = left_ray;
+        left_ray = right_ray;
+        right_ray = temp;
+    }
+    
+    visibility.start_ray = left_ray;
+    visibility.end_ray = right_ray;
+    int ray_count = right_ray - left_ray + 1;
+    
+    if (ray_count <= 0)
+        return visibility;
+    
+    visibility.visibility_mask = salloc(ray_count * sizeof(float));
+    
+    int visible_count = 0;
+    float total_visibility = 0.0f;
+    
+    for (int i = left_ray; i <= right_ray; i++) {
+        ray_t *ray = &sfml->game->rays[i];
+        if (ray->distance < distance - 10.0f)
+            visibility.visibility_mask[i - left_ray] = 0.0f;
+        else {
+            visibility.visibility_mask[i - left_ray] = 1.0f;
+            visible_count++;
+            total_visibility += 1.0f;
+        }
+    }
+    
+    visibility.visible_rays = visible_count;
+    visibility.total_visibility = total_visibility / ray_count;
+    
+    return visibility;
+}
+
+precise_enemy_visibility_t get_cached_precise_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy, int enemy_id)
+{
+    player_t *player = sfml->game->player;
+    precise_visibility_cache_t *cache = &visibility_cache[enemy_id];
+
+    if (cache->frame_calculated == current_visibility_frame &&
+        fabs(cache->last_player_x - player->x) < 5.0f &&
+        fabs(cache->last_player_y - player->y) < 5.0f &&
+        fabs(cache->last_player_angle - player->angle) < 0.02f &&
+        fabs(cache->last_enemy_x - enemy->world_x) < 2.0f &&
+        fabs(cache->last_enemy_y - enemy->world_y) < 2.0f)
+        return cache->cached_visibility;
+    if (cache->cached_visibility.visibility_mask)
+        free(cache->cached_visibility.visibility_mask);
+    cache->cached_visibility = calculate_precise_enemy_visibility(sfml, enemy);
+    cache->last_player_x = player->x;
+    cache->last_player_y = player->y;
+    cache->last_player_angle = player->angle;
+    cache->last_enemy_x = enemy->world_x;
+    cache->last_enemy_y = enemy->world_y;
+    cache->frame_calculated = current_visibility_frame;
+    return cache->cached_visibility;
+}
+
+void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id)
+{
+    precise_enemy_visibility_t visibility = 
+        get_cached_precise_enemy_visibility(sfml, enemy, enemy_id);
+
+    if (visibility.total_visibility <= 0.01f)
+        return;
+    sfSprite *sprite = enemy->current->sprite;
+    sfIntRect original_rect = sfSprite_getTextureRect(sprite);
+    sfVector2f original_pos = sfSprite_getPosition(sprite);
+    sfVector2f scale = sfSprite_getScale(sprite);
+    
+    if (visibility.total_visibility >= 0.99f) {
+        sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
+        return;
+    }
+    
+    int ray_count = visibility.end_ray - visibility.start_ray + 1;
+    float segment_width = (float)original_rect.width / ray_count;
+    
+    for (int i = 0; i < ray_count; i++) {
+        if (visibility.visibility_mask[i] > 0.5f) {
+            sfIntRect segment_rect;
+            segment_rect.left = original_rect.left + (int)(i * segment_width);
+            segment_rect.top = original_rect.top;
+            segment_rect.width = (int)segment_width + 1;
+            segment_rect.height = original_rect.height;
+            
+            sfVector2f segment_pos;
+            segment_pos.x = original_pos.x + (i * segment_width * scale.x);
+            segment_pos.y = original_pos.y;
+            
+            sfSprite_setTextureRect(sprite, segment_rect);
+            sfSprite_setPosition(sprite, segment_pos);
+            sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
+        }
+    }
+    
+    sfSprite_setTextureRect(sprite, original_rect);
+    sfSprite_setPosition(sprite, original_pos);
+}
+
+void draw_enemies_with_precise_occlusion(sfml_t *sfml)
+{
+    enemy_depth_t visible_enemies[NUM_ENEMIES];
+    int visible_count = 0;
+    precise_enemy_visibility_t visibility;
+
+    current_visibility_frame++;
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (!sfml->game->enemies[i]->visible)
+            continue;
+        visibility = get_cached_precise_enemy_visibility(sfml,
+            sfml->game->enemies[i], i);
+        if (visibility.total_visibility > 0.01f) {
+            visible_enemies[visible_count].enemy = sfml->game->enemies[i];
+            visible_enemies[visible_count].distance =
+                sfml->game->enemies[i]->distance;
+            visible_count++;
+        }
+    }
+    
+    for (int i = 0; i < visible_count - 1; i++) {
+        for (int j = 0; j < visible_count - i - 1; j++) {
+            if (visible_enemies[j].distance < visible_enemies[j + 1].distance) {
+                enemy_depth_t temp = visible_enemies[j];
+                visible_enemies[j] = visible_enemies[j + 1];
+                visible_enemies[j + 1] = temp;
+            }
+        }
+    }
+    
+    for (int i = 0; i < visible_count; i++) {
+        int enemy_id = 0;
+        for (int j = 0; j < NUM_ENEMIES; j++) {
+            if (sfml->game->enemies[j] == visible_enemies[i].enemy) {
+                enemy_id = j;
+                break;
+            }
+        }
+        draw_enemy_with_precise_occlusion(sfml, visible_enemies[i].enemy,
+            enemy_id);
+    }
+}
+
+void cleanup_precise_visibility_cache(void)
+{
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (visibility_cache[i].cached_visibility.visibility_mask) {
+            free(visibility_cache[i].cached_visibility.visibility_mask);
+            visibility_cache[i].cached_visibility.visibility_mask = NULL;
+        }
+    }
+}

@@ -9,6 +9,7 @@
 
 void free_game(sfml_t *sfml)
 {
+    cleanup_precise_visibility_cache();
     free_cameras(sfml);
     free_player(sfml);
     free_enemies(sfml);

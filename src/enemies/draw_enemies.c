@@ -72,43 +72,6 @@ static void draw_enemy_with_clipping(sfml_t *sfml, enemy_t *enemy,
 
 void draw_enemies(sfml_t *sfml)
 {
-    enemy_depth_t visible_enemies[NUM_ENEMIES];
-    int visible_count = 0;
-
     update_visibility_frame();
-    
-    for (int i = 0; i < NUM_ENEMIES; i++) {
-        enemy_t *enemy = sfml->game->enemies[i];
-        if (!enemy->visible)
-            continue;
-        
-        enemy_visibility_t visibility = get_enemy_visibility(sfml, enemy, i);
-        
-        if (visibility.slice_count > 0) {
-            visible_enemies[visible_count].enemy = enemy;
-            visible_enemies[visible_count].distance = enemy->distance;
-            visible_count++;
-        }
-    }
-    for (int i = 0; i < visible_count - 1; i++) {
-        for (int j = 0; j < visible_count - i - 1; j++) {
-            if (visible_enemies[j].distance < visible_enemies[j + 1].distance) {
-                enemy_depth_t temp = visible_enemies[j];
-                visible_enemies[j] = visible_enemies[j + 1];
-                visible_enemies[j + 1] = temp;
-            }
-        }
-    }
-    for (int i = 0; i < visible_count; i++) {
-        enemy_t *enemy = visible_enemies[i].enemy;
-        int enemy_id = 0;
-        for (int j = 0; j < NUM_ENEMIES; j++) {
-            if (sfml->game->enemies[j] == enemy) {
-                enemy_id = j;
-                break;
-            }
-        }
-        enemy_visibility_t visibility = get_enemy_visibility(sfml, enemy, enemy_id);
-        draw_enemy_with_clipping(sfml, enemy, visibility);
-    }
+    draw_enemies_with_precise_occlusion(sfml);
 }

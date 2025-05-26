@@ -244,6 +244,14 @@ typedef struct enemy_visibility_s {
     int right_slice;
 } enemy_visibility_t;
 
+typedef struct {
+    int start_ray;
+    int end_ray;
+    int visible_rays;
+    float *visibility_mask;
+    float total_visibility;
+} precise_enemy_visibility_t;
+
 void update_visibility_frame(void);
 
 typedef struct enemy_s {
@@ -266,7 +274,14 @@ typedef struct enemy_s {
     sprite_sheet_t *current;
 } enemy_t;
 
-enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy, int enemy_id);
+enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id);
+precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy);
+void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id);
+void draw_enemies_with_precise_occlusion(sfml_t *sfml);
+void cleanup_precise_visibility_cache(void);
 
 typedef struct {
     enemy_t *enemy;
