@@ -106,7 +106,8 @@ void draw_hud_text(sfml_t *sfml)
     draw_hud_frags(sfml, window_size);
     draw_hud_hp(sfml, window_size);
     draw_hud_armor(sfml, window_size);
-    draw_hud_ammo(sfml, window_size);
+    if (sfml->game->player->weapon->type != FIST)
+        draw_hud_ammo(sfml, window_size);
 }
 
 void draw_hud(sfml_t *sfml)
