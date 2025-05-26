@@ -10,13 +10,6 @@
 static visibility_cache_t cache[NUM_ENEMIES];
 static int current_frame = 0;
 
-static int is_point_visible(sfml_t *sfml, float x, float y)
-{
-    return has_clear_line_of_sight(sfml, (line_t){
-        sfml->game->player->x, sfml->game->player->y, x, y
-    });
-}
-
 static visibility_points_t check_enemy_points_visibility(sfml_t *sfml,
     enemy_t *enemy)
 {

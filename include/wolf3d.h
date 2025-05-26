@@ -1001,6 +1001,9 @@ float calculate_enemy_visibility_percentage(sfml_t *sfml, enemy_t *enemy);
 int has_clear_line_of_sight(sfml_t *sfml, line_t line);
 int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
 sfVector2i get_enemy_frame_size(enum ENEMY type);
+int is_point_visible(sfml_t *sfml, float x, float y);
+void handle_enemy_death(enemy_t *enemy);
+float calculate_enemy_distance(enemy_t *enemy, player_t *player);
 
 /// TOOLS ///
 int print_help(void);

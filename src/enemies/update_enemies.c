@@ -7,17 +7,6 @@
 
 #include "wolf3d.h"
 
-static void handle_enemy_death(enemy_t *enemy)
-{
-    if (enemy->current != enemy->death) {
-        enemy->current = enemy->death;
-        enemy->current->anim_timer = 0.0f;
-        set_current_frame(enemy->current, 0);
-    } else
-        set_current_frame(enemy->current,
-            enemy->current->current_frame + 1);
-}
-
 static void calculate_sprite_scale_and_position(sfml_t *sfml, enemy_t *enemy,
     sfVector2u window_size, float relative_angle)
 {
@@ -99,14 +88,6 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy, int enemy_id)
         update_enemy_anims(enemy);
         enemy_grunt(sfml, enemy);
     }
-}
-
-static float calculate_enemy_distance(enemy_t *enemy, player_t *player)
-{
-    float dx = enemy->world_x - player->x;
-    float dy = enemy->world_y - player->y;
-
-    return sqrt(dx * dx + dy * dy);
 }
 
 static int get_visible_enemies(sfml_t *sfml,
