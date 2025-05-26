@@ -21,7 +21,7 @@ int is_enemy_hit(enemy_t *enemy, float current_x, float current_y)
     float dx = current_x - enemy->x;
     float dy = current_y - enemy->y;
     float distance = sqrt(dx * dx + dy * dy);
-    float hit_range = enemy->scale * 4.0f;
+    float hit_range = enemy->scale * 2.0f;
 
     return distance < hit_range;
 }

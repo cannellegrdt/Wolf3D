@@ -102,6 +102,13 @@ void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy)
 {
     if (enemy->hp <= 0 || enemy->current == enemy->hurt)
         return;
-    if (enemy_can_see_player(sfml, enemy))
-        move_towards_player(sfml, enemy);
+    if (enemy->current == enemy->shoot) {
+        handle_enemy_attack(sfml, enemy);
+        return;
+    }
+    if (enemy_can_see_player(sfml, enemy)) {
+        attack_player(sfml, enemy);
+        if (enemy->current == enemy->walk)
+            move_towards_player(sfml, enemy);
+    }
 }

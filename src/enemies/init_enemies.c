@@ -27,7 +27,7 @@ static void init_enemy_anims(enemy_t *enemy, char *enemy_name, sfVector2i size)
     char *hurt_anim_name = my_strcat(enemy_name, "_hurt");
 
     enemy->walk = create_sprite_sheet(walk_anim_name, size.x, size.y, 4);
-    enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 2);
+    enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 6);
     enemy->death = create_sprite_sheet(death_anim_name, size.x, size.y, 5);
     enemy->hurt = create_sprite_sheet(hurt_anim_name, size.x, size.y, 2);
     enemy->current = enemy->walk;
