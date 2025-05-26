@@ -31,54 +31,64 @@ static void handle_exit_game(sfml_t *sfml)
     sfRenderWindow_close(sfml->window);
 }
 
+static void handle_code(sfml_t *sfml)
+{
+    switch (sfml->event.key.code) {
+        case sfKeyEnter:
+        case sfKeySpace:
+        case sfKeyR:
+            handle_restart_game(sfml);
+            break;
+        case sfKeyEscape:
+        case sfKeyM:
+            handle_return_to_main_menu(sfml);
+            break;
+        case sfKeyQ:
+            handle_exit_game(sfml);
+            break;
+        default:
+            break;
+    }
+}
+
 static void handle_keyboard_input(sfml_t *sfml)
 {
     static int key_pressed = 0;
-    
+
     if (!sfml->win_lose)
         return;
     if (sfml->win_lose->transition_phase != 2)
         return;
     if (sfml->event.type == sfEvtKeyPressed && !key_pressed) {
         key_pressed = 1;
-        
-        switch (sfml->event.key.code) {
-            case sfKeyEnter:
-            case sfKeySpace:
-            case sfKeyR:
-                handle_restart_game(sfml);
-                break;
-                
-            case sfKeyEscape:
-            case sfKeyM:
-                handle_return_to_main_menu(sfml);
-                break;
-                
-            case sfKeyQ:
-                handle_exit_game(sfml);
-                break;
-                
-            default:
-                break;
-        }
+        handle_code(sfml);
     }
     if (sfml->event.type == sfEvtKeyReleased)
         key_pressed = 0;
 }
 
-static void handle_mouse_input(sfml_t *sfml)
+static bool is_valid_mouse_click(sfml_t *sfml, sfVector2i *mouse_pos)
 {
     if (!sfml->win_lose)
-        return;
-    if (sfml->event.type != sfEvtMouseButtonPressed || 
+        return false;
+    if (sfml->event.type != sfEvtMouseButtonPressed ||
         sfml->event.mouseButton.button != sfMouseLeft) {
-        return;
+        return false;
     }
     if (sfml->win_lose->transition_phase != 2)
+        return false;
+    *mouse_pos = sfMouse_getPositionRenderWindow(sfml->window);
+    return true;
+}
+
+static void handle_mouse_input(sfml_t *sfml)
+{
+    sfVector2i mouse_pos;
+
+    if (!is_valid_mouse_click(sfml, &mouse_pos))
         return;
-    sfVector2i mouse_pos = sfMouse_getPositionRenderWindow(sfml->window);
-    if (sfFloatRect_contains(&sfml->win_lose->restart_button->bounds, 
-         mouse_pos.x, mouse_pos.y)) {
+    if (sfFloatRect_contains(&sfml->win_lose->restart_button->bounds,
+        mouse_pos.x, mouse_pos.y)) {
         handle_restart_game(sfml);
         return;
     }
@@ -101,7 +111,7 @@ static void skip_transition_on_input(sfml_t *sfml)
     if (!sfml->win_lose)
         return;
     if (sfml->win_lose->transition_phase < 2) {
-        if (sfml->event.type == sfEvtKeyPressed || 
+        if (sfml->event.type == sfEvtKeyPressed ||
             sfml->event.type == sfEvtMouseButtonPressed) {
             skip = 1;
         }

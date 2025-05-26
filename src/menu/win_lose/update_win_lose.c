@@ -31,7 +31,7 @@ static void draw_statistics(sfml_t *sfml)
         (window_size.x - text_bounds.width) / 2,
         window_size.y * 0.4f
     });
-    
+
     sfText *shadow_text = sfText_copy(stats_text);
     sfText_setColor(shadow_text, sfColor_fromRGB(0, 0, 0));
     sfText_setPosition(shadow_text, (sfVector2f){
@@ -98,7 +98,6 @@ void update_win_lose(sfml_t *sfml)
             sfRenderWindow_drawRectangleShape(sfml->window,
                 sfml->win_lose->flash_overlay, NULL);
             break;
-            
         case 1:
             update_fade_phase(sfml);
             draw_game(sfml);

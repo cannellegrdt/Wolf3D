@@ -25,14 +25,14 @@ static void init_overlays(sfml_t *sfml)
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
 
     sfml->win_lose->flash_overlay = sfRectangleShape_create();
-    sfRectangleShape_setSize(sfml->win_lose->flash_overlay, 
+    sfRectangleShape_setSize(sfml->win_lose->flash_overlay,
         (sfVector2f){window_size.x, window_size.y});
-    sfRectangleShape_setFillColor(sfml->win_lose->flash_overlay, 
+    sfRectangleShape_setFillColor(sfml->win_lose->flash_overlay,
         sfColor_fromRGBA(255, 0, 0, 128));
     sfml->win_lose->fade_overlay = sfRectangleShape_create();
     sfRectangleShape_setSize(sfml->win_lose->fade_overlay,
         (sfVector2f){window_size.x, window_size.y});
-    sfRectangleShape_setFillColor(sfml->win_lose->fade_overlay, 
+    sfRectangleShape_setFillColor(sfml->win_lose->fade_overlay,
         sfColor_fromRGBA(0, 0, 0, 0));
 }
 
@@ -48,12 +48,10 @@ void init_win_lose(sfml_t *sfml)
     update_win_lose_positions(sfml);
 }
 
-void trigger_game_lose(sfml_t *sfml)
+static void init_lose_display(sfml_t *sfml)
 {
     float scale;
 
-    if (!sfml->win_lose)
-        init_win_lose(sfml);
     sfml->win_lose->is_win = 0;
     sfml->win_lose->game_time = sfml->clocks->elapsed;
     sfml->win_lose->enemies_killed = sfml->game->player->frags;
@@ -66,11 +64,18 @@ void trigger_game_lose(sfml_t *sfml)
     scale = get_scale_factor(sfml);
     sfSprite_setScale(sfml->win_lose->result_sprite,
         (sfVector2f){scale * 3.0f, scale * 3.0f});
-    sfSprite_setPosition(sfml->win_lose->result_sprite,(sfVector2f){
+    sfSprite_setPosition(sfml->win_lose->result_sprite, (sfVector2f){
         get_centered_x(sfml, sfml->win_lose->result_sprite), 50 * scale});
     sfml->win_lose->flash_timer = 0.0f;
     sfml->win_lose->fade_timer = 0.0f;
     sfml->win_lose->transition_phase = 0;
+}
+
+void trigger_game_lose(sfml_t *sfml)
+{
+    if (!sfml->win_lose)
+        init_win_lose(sfml);
+    init_lose_display(sfml);
     switch_state(sfml, (switch_state_args_t){WIN_LOSE, &update_win_lose,
         &events_win_lose});
     sfRenderWindow_setMouseCursorVisible(sfml->window, 1);
