@@ -76,6 +76,12 @@ static void update_enemy_position(sfml_t *sfml, enemy_t *enemy, int enemy_id)
     calculate_sprite_scale_and_position(sfml, enemy, window_size, angle);
     update_sprite_properties(enemy);
     current_color = sfSprite_getColor(enemy->current->sprite);
+    float base_brightness = 1.0f / (1.0f + distance * 0.004f);
+    float final_brightness = apply_flashlight(sfml, enemy->world_x, 
+        enemy->world_y, base_brightness);
+    current_color.r = (sfUint8)(255 * final_brightness);
+    current_color.g = (sfUint8)(255 * final_brightness);
+    current_color.b = (sfUint8)(255 * final_brightness);
     current_color.a = 255;
     sfSprite_setColor(enemy->current->sprite, current_color);
 }
@@ -98,16 +104,58 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy, int enemy_id)
     }
 }
 
+typedef struct enemy_distance_s {
+    enemy_t *enemy;
+    int index;
+    float distance;
+} enemy_distance_t;
+
 void update_enemies(sfml_t *sfml)
 {
     static float last_update = 0.0f;
-
+    enemy_distance_t enemies_by_distance[NUM_ENEMIES];
+    int visible_count = 0;
+    
     last_update += sfml->clocks->deltaTime;
+    
     for (int i = 0; i < NUM_ENEMIES; i++) {
         if (last_update >= GAME_TIC)
             perform_enemy_ia(sfml, sfml->game->enemies[i]);
-        update_enemy_position(sfml, sfml->game->enemies[i], i);
-        update_enemy(sfml, sfml->game->enemies[i], i);
+        float dx = sfml->game->enemies[i]->world_x - sfml->game->player->x;
+        float dy = sfml->game->enemies[i]->world_y - sfml->game->player->y;
+        float distance = sqrt(dx * dx + dy * dy);
+        if (distance < 500.0f) {
+            enemies_by_distance[visible_count].enemy = sfml->game->enemies[i];
+            enemies_by_distance[visible_count].index = i;
+            enemies_by_distance[visible_count].distance = distance;
+            visible_count++;
+        }
+    }
+    for (int i = 1; i < visible_count; i++) {
+        enemy_distance_t key = enemies_by_distance[i];
+        int j = i - 1;
+        while (j >= 0 && enemies_by_distance[j].distance > key.distance) {
+            enemies_by_distance[j + 1] = enemies_by_distance[j];
+            j--;
+        }
+        enemies_by_distance[j + 1] = key;
+    }
+    
+    for (int i = 0; i < visible_count; i++) {
+        update_enemy_position(sfml, enemies_by_distance[i].enemy, 
+            enemies_by_distance[i].index);
+        update_enemy(sfml, enemies_by_distance[i].enemy, 
+            enemies_by_distance[i].index);
+    }
+    
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        float dx = sfml->game->enemies[i]->world_x - sfml->game->player->x;
+        float dy = sfml->game->enemies[i]->world_y - sfml->game->player->y;
+        float distance = sqrt(dx * dx + dy * dy);
+        if (distance >= 500.0f) {
+            update_enemy_position(sfml, sfml->game->enemies[i], i);
+            update_enemy(sfml, sfml->game->enemies[i], i);
+        }
     }
     if (last_update >= GAME_TIC)
         last_update = 0.0f;
