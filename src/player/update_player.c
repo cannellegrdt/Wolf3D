@@ -9,21 +9,29 @@
 
 int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y)
 {
-    float distance;
-    float rough_dx;
-    float rough_dy;
+    float distance_new, distance_current;
+    float dx_current, dy_current, dx_new, dy_new;
+    player_t *player = sfml->game->player;
 
     if (!sfml->game->enemies)
         return 0;
     for (int i = 0; i < NUM_ENEMIES; i++) {
         if (sfml->game->enemies[i]->hp <= 0)
             continue;
-        rough_dx = sfml->game->enemies[i]->world_x - new_x;
-        rough_dy = sfml->game->enemies[i]->world_y - new_y;
-        if (fabs(rough_dx) > 100.0f || fabs(rough_dy) > 100.0f)
+        dx_current = sfml->game->enemies[i]->world_x - player->x;
+        dy_current = sfml->game->enemies[i]->world_y - player->y;
+        dx_new = sfml->game->enemies[i]->world_x - new_x;
+        dy_new = sfml->game->enemies[i]->world_y - new_y;
+        if (fabs(dx_current) > 100.0f || fabs(dy_current) > 100.0f)
             continue;
-        distance = sqrt(rough_dx * rough_dx + rough_dy * rough_dy);
-        if (distance <= 20.0f)
+        distance_current = sqrt(dx_current * dx_current + dy_current *
+            dy_current);
+        distance_new = sqrt(dx_new * dx_new + dy_new * dy_new);
+        if (distance_current > 25.0f && distance_new > 25.0f || distance_new >=
+            distance_current - 0.1f || (new_x - player->x) * dx_current +
+            (new_y - player->y) * dy_current <= 0)
+            continue;
+        if (distance_new <= 20.0f)
             return 1;
     }
     return 0;
