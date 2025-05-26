@@ -32,7 +32,7 @@ static void save_screen_sprite(sfml_t *sfml, sfSprite **sprite,
 static void init_transition_sprites(sfml_t *sfml)
 {
     int columns = sfml->window_size->width / 15;
-    
+
     sfml->transition->columns_count = columns;
     sfml->transition->columns = salloc(sizeof(sfSprite *) * columns);
     for (int i = 0; i < columns; i++) {
