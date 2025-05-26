@@ -133,8 +133,8 @@
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
 
-    #define NUM_ENEMIES 75
-    #define ENEMY_SPEED 1.0f
+    #define NUM_ENEMIES 25
+    #define ENEMY_SPEED 1.5f
 
 extern char **menu_sections;
 extern char **options_sections;

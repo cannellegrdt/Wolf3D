@@ -12,24 +12,16 @@ static int current_frame = 0;
 
 static float get_dir(int index)
 {
-    const float directions[8] = {
-        0.0f,
-        PI/4.0f,
-        PI/2.0f,
-        3*PI/4.0f,
-        PI,
-        5*PI/4.0f,
-        3*PI/2.0f,
-        7*PI/4.0f
-    };
+    float directions[8] = { 0.0f, PI / 4.0f, PI / 2.0f, 3 * PI / 4.0f, PI,
+        5 * PI / 4.0f, 3 * PI / 2.0f, 7 * PI / 4.0f };
 
     return (float)directions[index];
 }
 
 static int is_position_free(sfml_t *sfml, float x, float y)
 {
-    return !will_collide_with_wall(sfml, x, y) && 
-           !will_collide_with_enemy(sfml, x, y);
+    return !will_collide_with_wall(sfml, x, y) &&
+        !will_collide_with_enemy(sfml, x, y);
 }
 
 static float calculate_direction_to_player(sfml_t *sfml, enemy_t *enemy)
@@ -62,8 +54,8 @@ static int try_direct_movement(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 static void init_wall_following(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 {
     float target_angle = calculate_direction_to_player(sfml, enemy);
-    float left_angle = target_angle + PI/2.0f;
-    float right_angle = target_angle - PI/2.0f;
+    float left_angle = target_angle + PI / 2.0f;
+    float right_angle = target_angle - PI / 2.0f;
     float left_x = enemy->world_x + cosf(left_angle) * ENEMY_SPEED;
     float left_y = enemy->world_y + sinf(left_angle) * ENEMY_SPEED;
     float right_x = enemy->world_x + cosf(right_angle) * ENEMY_SPEED;
@@ -83,52 +75,57 @@ static void init_wall_following(sfml_t *sfml, enemy_t *enemy, int enemy_id)
     ai_cache[enemy_id].stuck_counter = 0;
 }
 
-static int try_wall_following(sfml_t *sfml, enemy_t *enemy, int enemy_id)
+static void update_enemy_position(enemy_t *enemy, float new_x, float new_y)
 {
-    enemy_ai_data_t *ai = &ai_cache[enemy_id];
-    float angle = ai->wall_follow_angle;
-    float new_x = enemy->world_x + cosf(angle) * ENEMY_SPEED;
-    float new_y = enemy->world_y + sinf(angle) * ENEMY_SPEED;
-    float turn_increment;
+    enemy->world_x = new_x;
+    enemy->world_y = new_y;
+    enemy->x = enemy->world_x;
+    enemy->y = enemy->world_y;
+}
 
-    if (is_position_free(sfml, new_x, new_y)) {
-        enemy->world_x = new_x;
-        enemy->world_y = new_y;
-        enemy->x = enemy->world_x;
-        enemy->y = enemy->world_y;
-        turn_increment = ai->wall_follow_clockwise ? -PI/8.0f : PI/8.0f;
-        ai->wall_follow_angle = normalize_angle(angle + turn_increment);
-        if (ai->stuck_counter > 20) {
-            if (try_direct_movement(sfml, enemy, enemy_id)) {
-                ai->state = AI_STATE_DIRECT;
-                return 1;
-            }
-        }
-        ai->stuck_counter++;
-        return 1;
-    }
-    turn_increment = ai->wall_follow_clockwise ? PI/4.0f : -PI/4.0f;
-    ai->wall_follow_angle = normalize_angle(angle + turn_increment);
+static void handle_blocked_movement(enemy_ai_data_t *ai)
+{
+    float block = ai->wall_follow_clockwise ? PI / 4.0f : - PI / 4.0f;
+
+    ai->wall_follow_angle = normalize_angle(ai->wall_follow_angle + block);
     ai->stuck_counter++;
     if (ai->stuck_counter > 100) {
         ai->state = AI_STATE_SEARCH;
         ai->stuck_counter = 0;
     }
-    return 0;
+}
+
+static void try_wall_following(sfml_t *sfml, enemy_t *enemy, int enemy_id)
+{
+    enemy_ai_data_t *ai = &ai_cache[enemy_id];
+    float angle = ai->wall_follow_angle;
+    float new_x = enemy->world_x + cosf(angle) * ENEMY_SPEED;
+    float new_y = enemy->world_y + sinf(angle) * ENEMY_SPEED;
+    float free_mvt = ai->wall_follow_clockwise ? - PI / 8.0f : PI / 8.0f;
+
+    if (is_position_free(sfml, new_x, new_y)) {
+        update_enemy_position(enemy, new_x, new_y);
+        ai->wall_follow_angle = normalize_angle(ai->wall_follow_angle +
+            free_mvt);
+        if (ai->stuck_counter > 20 && try_direct_movement(sfml, enemy,
+            enemy_id))
+            ai->state = AI_STATE_DIRECT;
+        ai->stuck_counter++;
+    } else
+        handle_blocked_movement(ai);
 }
 
 static int try_search_movement(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 {
     enemy_ai_data_t *ai = &ai_cache[enemy_id];
+    float x = enemy->world_x;
+    float y = enemy->world_y;
 
     for (int i = 0; i < 8; i++) {
-        float new_x = enemy->world_x + cosf(get_dir((enemy_id + current_frame + i) % 8)) * ENEMY_SPEED;
-        float new_y = enemy->world_y + sinf(get_dir((enemy_id + current_frame + i) % 8)) * ENEMY_SPEED;
-        if (is_position_free(sfml, new_x, new_y)) {
-            enemy->world_x = new_x;
-            enemy->world_y = new_y;
-            enemy->x = enemy->world_x;
-            enemy->y = enemy->world_y;
+        x += cosf(get_dir((enemy_id + current_frame + i) % 8)) * ENEMY_SPEED;
+        y += sinf(get_dir((enemy_id + current_frame + i) % 8)) * ENEMY_SPEED;
+        if (is_position_free(sfml, x, y)) {
+            update_enemy_position(enemy, x, y);
             ai->state = AI_STATE_DIRECT;
             ai->stuck_counter = 0;
             return 1;
@@ -163,13 +160,12 @@ void move_towards_player(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 {
     player_t *player = sfml->game->player;
     enemy_ai_data_t *ai = &ai_cache[enemy_id];
-
-    if ((current_frame + enemy_id) % 3 != 0)
-        return;
     float dx = enemy->world_x - player->x;
     float dy = enemy->world_y - player->y;
     float distance = sqrtf(dx * dx + dy * dy);
 
+    if ((current_frame + enemy_id) % 3 != 0)
+        return;
     if (distance <= 25.0f)
         return;
     if (distance > 400.0f) {
