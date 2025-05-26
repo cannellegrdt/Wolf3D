@@ -100,8 +100,9 @@ void handle_key_inputs(sfml_t *sfml, int *weapon_switch_requested)
     static int stop_firing_requested = 0;
 
     if (sfKeyboard_isKeyPressed(sfKeyLControl) ||
-        sfKeyboard_isKeyPressed(sfKeyRControl))
+        sfKeyboard_isKeyPressed(sfKeyRControl)) {
         handle_shooting(sfml);
+    }
     if (sfml->event.type == sfEvtKeyPressed)
         game_key_events(sfml, weapon_switch_requested);
     if (sfml->event.type == sfEvtKeyReleased &&

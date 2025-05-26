@@ -26,7 +26,7 @@ static sfVector2f get_stbar_position(sfRenderWindow *window,
 
 void init_stbar(sfml_t *sfml)
 {
-    sfTexture *texture = sfTexture_createFromFile(image("stbar"), NULL);
+    sfTexture *texture = sfTexture_createFromFile(image("hud/stbar"), NULL);
     sfSprite *sprite = sfSprite_create();
     float scale = get_scale_factor_hud(sfml->window, texture);
     sfVector2f pos = get_stbar_position(sfml->window, texture, scale);
@@ -53,7 +53,7 @@ static sfVector2f get_doomguy_position(sfRenderWindow *window,
 
 void init_doom_guy(sfml_t *sfml)
 {
-    sfTexture *texture = sfTexture_createFromFile(image("doomguy"), NULL);
+    sfTexture *texture = sfTexture_createFromFile(image("hud/doomguy"), NULL);
     sfSprite *sprite = sfSprite_create();
     float scale =
         get_scale_factor_hud(sfml->window, sfml->game->hud->stbar_texture);
@@ -76,13 +76,9 @@ void init_hud(sfml_t *sfml)
     init_stbar(sfml);
     init_doom_guy(sfml);
     sfml->game->hud->doom_sprite_texture =
-        sfTexture_createFromFile("assets/images/doom_sprite.png", NULL);
+        sfTexture_createFromFile(image("hud/doom_sprite"), NULL);
     sfFont_destroy(sfml->fonts->doom_ui);
-    sfml->fonts->doom_ui = sfFont_createFromFile("assets/fonts/doom.ttf");
-    if (!sfml->fonts->doom_ui) {
-        fprintf(stderr, "Failed to load doom.ttf\n");
-        exit(84);
-    }
+    sfml->fonts->doom_ui = sfFont_createFromFile(font("doom"));
 }
 
 static int get_doomguy_face_row(int hp)

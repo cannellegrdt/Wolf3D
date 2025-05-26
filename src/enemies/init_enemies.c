@@ -46,6 +46,18 @@ static enum ENEMY get_enemy_type(char *enemy_name)
     return SOLDIER;
 }
 
+static int get_enemy_health(enum ENEMY type)
+{
+    switch (type) {
+        case IMP:
+            return 50;
+        case SHOTGUY:
+            return 30;
+        default:
+            return 20;
+    }
+}
+
 static char *get_enemy_file(void)
 {
     int type = rand() % 3;
@@ -65,8 +77,8 @@ enemy_t *init_enemy(sfml_t *sfml)
     memset(enemy, 0, sizeof(enemy_t));
     find_enemy_position(sfml, enemy);
     enemy->angle = 0.0f;
-    enemy->hp = 30;
     enemy->type = get_enemy_type(enemy_name);
+    enemy->hp = get_enemy_health(enemy->type);
     init_enemy_anims(enemy, enemy_name, get_enemy_frame_size(enemy->type));
     return enemy;
 }

@@ -9,10 +9,10 @@
 
 static sprite_sheet_t *create_particle_from_texture(char const *texture)
 {
-    if (strcmp(texture, "spark") == 0)
-        return create_sprite_sheet("spark", 9, 8, 2);
-    if (strcmp(texture, "dust") == 0)
-        return create_sprite_sheet("dust", 15, 15, 2);
+    if (strcmp(texture, "particles/spark") == 0)
+        return create_sprite_sheet("particles/spark", 9, 8, 2);
+    if (strcmp(texture, "particles/dust") == 0)
+        return create_sprite_sheet("particles/dust", 15, 15, 2);
     return NULL;
 }
 
@@ -32,7 +32,7 @@ void init_particles(sfml_t *sfml)
     sfml->game->firesparks = salloc(sizeof(particle_t *) * NUM_PARTICLES);
     for (int i = 0; i < NUM_PARTICLES; i++) {
         sfml->game->firesparks[i] = salloc(sizeof(particle_t));
-        init_particle(sfml->game->firesparks[i], "spark");
+        init_particle(sfml->game->firesparks[i], "particles/spark");
         if (!sfml->game->firesparks[i]->sheet) {
             free_particles(sfml);
             return;
@@ -41,7 +41,7 @@ void init_particles(sfml_t *sfml)
     sfml->game->dusts = salloc(sizeof(particle_t *) * NUM_PARTICLES);
     for (int i = 0; i < NUM_PARTICLES; i++) {
         sfml->game->dusts[i] = salloc(sizeof(particle_t));
-        init_particle(sfml->game->dusts[i], "dust");
+        init_particle(sfml->game->dusts[i], "particles/dust");
         if (!sfml->game->dusts[i]->sheet) {
             free_particles(sfml);
             return;

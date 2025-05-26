@@ -11,15 +11,15 @@ static sprite_sheet_t *load_sheet_from_weapon_type(enum WEAPONS type)
 {
     switch (type) {
         case FIST:
-            return create_sprite_sheet("fist", 230, 76, 6);
+            return create_sprite_sheet("weapons/fist", 230, 76, 6);
         case SHOTGUN:
-            return create_sprite_sheet("shotgun", 119, 151, 9);
+            return create_sprite_sheet("weapons/shotgun", 119, 151, 9);
         case SUPER_SHOTGUN:
-            return create_sprite_sheet("super_shotgun", 201, 130, 13);
+            return create_sprite_sheet("weapons/super_shotgun", 201, 130, 13);
         case CHAINGUN:
-            return create_sprite_sheet("chaingun", 114, 103, 3);
+            return create_sprite_sheet("weapons/chaingun", 114, 103, 3);
         default:
-            return create_sprite_sheet("pistol", 78, 103, 5);
+            return create_sprite_sheet("weapons/pistol", 78, 103, 5);
     }
 }
 

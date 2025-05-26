@@ -417,6 +417,12 @@ typedef struct saves_s {
     int name_sprites_count;
 } saves_t;
 
+typedef struct music_s {
+    sfMusic *menu_music;
+    sfMusic *music;
+    sfMusic *current;
+} music_t;
+
 typedef struct options_s {
     menu_button_t *exit;
     menu_button_t *fullscreen_label;
@@ -471,7 +477,7 @@ typedef struct window_size_s {
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
-    sfMusic *music;
+    music_t *music;
     clocks_t *clocks;
     enum GAME_STATE state;
     fonts_t *fonts;
@@ -732,9 +738,7 @@ void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
-void play_music(sfml_t *sfml);
-void change_music(sfml_t *sfml);
-void pause_music(sfml_t *sfml);
+void change_music(sfml_t *sfml, sfMusic *music);
 void free_music(sfml_t *sfml);
 
 /// PLAYER ///
@@ -824,6 +828,9 @@ void toggle_flashlight(sfml_t *sfml);
 int is_in_flashlight_cone(sfml_t *sfml, float world_x, float world_y);
 float apply_flashlight(sfml_t *sfml, float world_x,
     float world_y, float original_brightness);
+void trigger_muzzle_flash(sfml_t *sfml);
+void trigger_muzzle_flash_repetitive(sfml_t *sfml, float intensity);
+int can_trigger_new_flash(sfml_t *sfml);
 
 /// RAY CASTING ///
 void cast_ray(sfml_t *sfml, float ray_angle, int ray_id);

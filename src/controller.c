@@ -64,7 +64,6 @@ void handle_controller_inputs(sfml_t *sfml,
     float right_trigger =
         sfJoystick_getAxisPosition(CONTROLLER_ID, sfJoystickR);
 
-    printf("Right Trigger: %f\n", right_trigger);
     if (right_trigger > 0)
         handle_shooting(sfml);
     if (right_trigger < 0 && !sfMouse_isButtonPressed(sfMouseLeft))

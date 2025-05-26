@@ -10,32 +10,32 @@
 static void init_fullscreen_options(sfml_t *sfml, float y_position,
     float left_margin, float right_margin)
 {
+    options_t *opt = sfml->menu->options;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
 
-    sfml->menu->options->fullscreen_label = create_button_with_scale(
-        "o_fullscreen", 4.75);
-    sfml->menu->options->fullscreen_yes = create_button_with_scale("o_yes",
-        1.2);
-    sfml->menu->options->fullscreen_no = create_button_with_scale("o_no", 1.2);
-    sfSprite_setPosition(sfml->menu->options->fullscreen_label->sprite,
+    opt->fullscreen_label = create_button_with_scale("options/o_fullscreen",
+        4.75);
+    opt->fullscreen_yes = create_button_with_scale("options/o_yes", 1.2);
+    opt->fullscreen_no = create_button_with_scale("options/o_no", 1.2);
+    sfSprite_setPosition(opt->fullscreen_label->sprite,
         (sfVector2f){left_margin, y_position});
-    sfSprite_setPosition(sfml->menu->options->fullscreen_yes->sprite,
+    sfSprite_setPosition(opt->fullscreen_yes->sprite,
         (sfVector2f){window_size.x - right_margin, y_position});
-    sfSprite_setPosition(sfml->menu->options->fullscreen_no->sprite,
+    sfSprite_setPosition(opt->fullscreen_no->sprite,
         (sfVector2f){window_size.x - right_margin, y_position});
-    sfml->menu->options->fullscreen_label->bounds =
-    sfSprite_getGlobalBounds(sfml->menu->options->fullscreen_label->sprite);
-    sfml->menu->options->fullscreen_yes->bounds =
-    sfSprite_getGlobalBounds(sfml->menu->options->fullscreen_yes->sprite);
-    sfml->menu->options->fullscreen_no->bounds =
-    sfSprite_getGlobalBounds(sfml->menu->options->fullscreen_no->sprite);
-    sfml->menu->options->is_fullscreen = 0;
+    opt->fullscreen_label->bounds =
+    sfSprite_getGlobalBounds(opt->fullscreen_label->sprite);
+    opt->fullscreen_yes->bounds =
+    sfSprite_getGlobalBounds(opt->fullscreen_yes->sprite);
+    opt->fullscreen_no->bounds =
+    sfSprite_getGlobalBounds(opt->fullscreen_no->sprite);
+    opt->is_fullscreen = 0;
 }
 
 static void init_load_button(sfml_t *sfml)
 {
-    sfml->menu->options->load_button = create_button_with_scale("o_load",
-        4.75);
+    sfml->menu->options->load_button = create_button_with_scale(
+        "options/o_load", 4.75);
     sfSprite_setPosition(sfml->menu->options->load_button->sprite,
         (sfVector2f){LEFT_MARGIN, START_Y + SPACING * 4});
     sfml->menu->options->load_button->bounds = sfSprite_getGlobalBounds(
@@ -47,7 +47,8 @@ static void init_exit_and_finalize(sfml_t *sfml)
     sfVector2u window_size;
     float centered_x;
 
-    sfml->menu->options->exit = create_button_with_scale("o_exit", 4.75);
+    sfml->menu->options->exit = create_button_with_scale("options/o_exit",
+        4.75);
     window_size = sfRenderWindow_getSize(sfml->window);
     centered_x = (window_size.x - sfSprite_getGlobalBounds(
         sfml->menu->options->exit->sprite).width) / 2.0f;
@@ -62,17 +63,18 @@ static void init_exit_and_finalize(sfml_t *sfml)
 static void create_framerate_buttons(sfml_t *sfml, float scale)
 {
     const char *framerate_names[] = {
-        "thirty", "sixty", "seventy_five", "ninety", "one_twenty",
-        "one_fortyfour", "one_sixtyfive", "one_eighty", "two_hundred",
-        "two_forty"
+        "options/thirty", "options/sixty", "options/seventy_five",
+        "options/ninety", "options/one_twenty", "options/one_fortyfour",
+        "options/one_sixtyfive", "options/one_eighty", "options/two_hundred",
+        "options/two_forty"
     };
 
     sfml->menu->options->framerate_label = create_button_with_scale(
-        "o_framerate", 4.75 * scale);
-    sfml->menu->options->framerate_minus = create_button_with_scale("o_minus",
-        1.2 * scale);
-    sfml->menu->options->framerate_plus = create_button_with_scale("o_plus",
-        1.2 * scale);
+        "options/o_framerate", 4.75 * scale);
+    sfml->menu->options->framerate_minus = create_button_with_scale(
+        "options/o_minus", 1.2 * scale);
+    sfml->menu->options->framerate_plus = create_button_with_scale(
+        "options/o_plus", 1.2 * scale);
     for (int i = 0; i < 10; i++)
         sfml->menu->options->framerate_text[i] =
         create_button_with_scale(framerate_names[i], 1.2 * scale);

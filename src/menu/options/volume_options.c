@@ -78,13 +78,14 @@ void update_music_options(const menu_layout_params_t *params)
 static void create_volume_elements(volume_controls_params_t *params)
 {
     const char *volume_names[] = {
-        "zero", "ten", "twenty", "thirty", "forty", "fifty",
-        "sixty", "seventy", "eighty", "ninety", "hundred"
+        "options/zero", "options/ten", "options/twenty", "options/thirty",
+        "options/forty", "options/fifty", "options/sixty", "options/seventy",
+        "options/eighty", "options/ninety", "options/hundred"
     };
 
     *(params->label) = create_button_with_scale(params->label_name, 4.75);
-    *(params->minus) = create_button_with_scale("o_minus", 1.2);
-    *(params->plus) = create_button_with_scale("o_plus", 1.2);
+    *(params->minus) = create_button_with_scale("options/o_minus", 1.2);
+    *(params->plus) = create_button_with_scale("options/o_plus", 1.2);
     for (int i = 0; i <= 10; i++)
         params->volume_text[i] = create_button_with_scale(volume_names[i],
             1.2);
@@ -139,7 +140,7 @@ void init_volume_options(sfml_t *sfml)
         .minus = &sfml->menu->options->sfx_minus,
         .plus = &sfml->menu->options->sfx_plus,
         .volume_text = sfml->menu->options->sfx_volume_text,
-        .label_name = "o_sfx", .y_position = START_Y + SPACING,
+        .label_name = "options/o_sfx", .y_position = START_Y + SPACING,
         .volume_value = &sfml->menu->options->sfx_volume,
     };
     volume_controls_params_t music_params = {
@@ -147,7 +148,7 @@ void init_volume_options(sfml_t *sfml)
         .minus = &sfml->menu->options->music_minus,
         .plus = &sfml->menu->options->music_plus,
         .volume_text = sfml->menu->options->music_volume_text,
-        .label_name = "o_music", .y_position = START_Y + SPACING * 2,
+        .label_name = "options/o_music", .y_position = START_Y + SPACING * 2,
         .volume_value = &sfml->menu->options->music_volume,
     };
 
