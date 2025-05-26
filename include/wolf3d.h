@@ -132,7 +132,7 @@
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
 
-    #define NUM_ENEMIES 15
+    #define NUM_ENEMIES 1
     #define ENEMY_SPEED 1.0f
 
 extern char **menu_sections;
@@ -147,7 +147,9 @@ enum GAME_STATE {
 
 enum GAME_SUBSTATE {
     NORMAL,
-    MINI_MAP
+    MINI_MAP,
+    GAME_WIN,
+    GAME_LOSE
 };
 
 enum MENU_SUBSTATE {
@@ -169,6 +171,16 @@ enum ENEMY {
     SHOTGUY,
     IMP
 };
+
+typedef struct end_screen_s {
+    sfSprite *main_menu_sprite;
+    sfTexture *main_menu_tex;
+    sfSprite *end_sprite;
+    sfTexture *end_tex;
+    sfFloatRect main_menu_bounds;
+    int selection;
+    int win;
+} end_screen_t;
 
 typedef struct {
     sfSound *sound;
@@ -379,6 +391,7 @@ typedef struct game_s {
     particle_t **firesparks;
     particle_t **dusts;
     enemy_t **enemies;
+    end_screen_t *end_screen;
 } game_t;
 
 typedef struct config_s {
