@@ -41,6 +41,9 @@
     #define DEFAULT_MUSIC_VOLUME 50
     #define DEFAULT_SFX_VOLUME 50
 
+    #define FULLSCREEN_WIDTH 1920
+    #define FULLSCREEN_HEIGHT 1080
+
     #define MIN_WINDOW_WIDTH 800
     #define MAX_WINDOW_WIDTH 3840
     #define MIN_WINDOW_HEIGHT 600
@@ -331,6 +334,7 @@ typedef struct player_s {
     float weapon_bob_y;
     int hp;
     int armor;
+    int frags;
     ammo_t ammo;
     weapon_t *weapon;
     int flashlight_active;
@@ -368,14 +372,10 @@ typedef struct hud_s {
     sfTexture *stbar_texture;
     sfSprite *doom_guy;
     sfTexture *doom_guy_texture;
-    sfTexture *doom_sprite_texture;
     int doomguy_anim_frame;
-    sfClock *doomguy_anim_clock;
+    float doomguy_anim_clock;
     int doomguy_face_column;
     int doomguy_face_row;
-    int special_mode;
-    sfClock *special_clock;
-    float angry_face_timer;
 } hud_t;
 
 typedef struct mini_map_s {
@@ -812,12 +812,13 @@ void free_clock(sfml_t *sfml);
 /// HUD ///
 void init_hud(sfml_t *sfml);
 void free_hud(sfml_t *sfml);
+void update_hud(sfml_t *sfml);
+void regular_doom_face(sfml_t *sfml);
+int check_doomguy_sprite_row(sfml_t *sfml);
+sfVector2f get_stbar_position(sfRenderWindow *window,
+    sfTexture *texture, float scale);
+void set_doomguy_face(sfml_t *sfml, int column);
 void draw_hud(sfml_t *sfml);
-void update_doom_guy_face(sfml_t *sfml);
-void update_normal_anim(sfml_t *sfml, int row, float anim_speed);
-void update_special_anim(sfml_t *sfml, int *special_mode,
-    sfClock *special_clock);
-void animate_doom_guy(sfml_t *sfml);
 
 /// MUSIC ///
 void init_music(sfml_t *sfml);
@@ -963,7 +964,7 @@ void validate_config(config_t *config);
 
 /// WEAPONS ///
 void init_weapons(sfml_t *sfml);
-void handle_shooting(sfml_t *sfml, player_t *player);
+void handle_shooting(sfml_t *sfml);
 void handle_release_shooting(sfml_t *sfml,
     int *stop_firing_requested);
 void switch_weapon(sfml_t *sfml, int direction);

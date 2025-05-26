@@ -17,9 +17,9 @@ void reset_game(sfml_t *sfml)
         init_rays(&sfml->game->rays[i]);
     free(sfml->game->rays);
     sfml->game->rays = NULL;
+    init_player(sfml);
     init_hud(sfml);
     init_cameras(sfml);
-    init_player(sfml);
     init_enemies(sfml);
     sfml->game->player->weapon =
         (sfml->game->weapons) ? sfml->game->weapons[PISTOL] : NULL;
