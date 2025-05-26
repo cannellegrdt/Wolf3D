@@ -256,8 +256,6 @@ typedef struct {
     float total_visibility;
 } precise_enemy_visibility_t;
 
-void update_visibility_frame(void);
-
 typedef struct enemy_s {
     float x;
     float y;
@@ -809,6 +807,7 @@ void events(sfml_t *sfml);
 void draw(sfml_t *sfml);
 void draw_game(sfml_t *sfml);
 void update(sfml_t *sfml);
+void game_over(sfml_t *sfml);
 void free_sfml(sfml_t *sfml);
 
 /// WINDOW ///
@@ -1028,14 +1027,17 @@ void update_enemies(sfml_t *sfml);
 void update_enemy_anims(enemy_t *enemy);
 void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
 void hurt_enemy(sfml_t *sfml, enemy_t *enemy);
+void handle_enemy_attack(sfml_t *sfml, enemy_t *enemy);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);
+void attack_player(sfml_t *sfml, enemy_t *enemy);
 float calculate_enemy_visibility_percentage(sfml_t *sfml, enemy_t *enemy);
 int has_clear_line_of_sight(sfml_t *sfml, line_t line);
 int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
 sfVector2i get_enemy_frame_size(enum ENEMY type);
 int is_point_visible(sfml_t *sfml, float x, float y);
 void handle_enemy_death(enemy_t *enemy);
+void update_visibility_frame(void);
 float calculate_enemy_distance(enemy_t *enemy, player_t *player);
 
 /// TOOLS ///
@@ -1104,5 +1106,6 @@ void parse_player_data(const char *json_content, save_data_t *data);
 /// TRANSITION ///
 void init_transition(sfml_t *sfml);
 int handle_transition(sfml_t *sfml);
+void handle_transition_state(sfml_t *sfml);
 void free_transition(sfml_t *sfml);
 #endif

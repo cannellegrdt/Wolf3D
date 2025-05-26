@@ -7,32 +7,15 @@
 
 #include "wolf3d.h"
 
-static void handle_transition_state(sfml_t *sfml)
-{
-    int end = 0;
-
-    if (sfml->music->current == sfml->music->menu_music)
-        change_music(sfml, sfml->music->music);
-    if (sfml->transition->active == 1) {
-        free_transition(sfml);
-        init_transition(sfml);
-    }
-    while (!end)
-        end = handle_transition(sfml);
-    sfml->menu->game_started = 1;
-}
-
 static void start_game(sfml_t *sfml)
 {
+    if (!sfml->menu->game_started)
+        sfml->menu->game_started = 1;
+    else
+        reset_game(sfml);
     handle_transition_state(sfml);
     switch_state(sfml, (switch_state_args_t)
         {GAME, &update_game, &game_events});
-    if (sfml->menu->game_started)
-        reset_game(sfml);
-    else {
-        sfml->menu->game_started = 1;
-        play_sound(sfml, "pistol", 100);
-    }
 }
 
 static void select_to_menu(sfml_t *sfml, int cur_select)
