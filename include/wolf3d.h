@@ -471,6 +471,17 @@ typedef struct window_size_s {
     float scale_factor_y;
 } window_size_t;
 
+typedef struct transition_s {
+    int active;
+    float transition_timer;
+    sfSprite **columns;
+    int columns_count;
+    sfSprite *back;
+    sfTexture *back_texture;
+    sfSprite *front;
+    sfTexture *front_texture;
+} transition_t;
+
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
@@ -485,6 +496,7 @@ typedef struct sfml_s {
     void (*events_f)(sfml_t *);
     sound_handler_t *sound;
     window_size_t *window_size;
+    transition_t *transition;
 } sfml_t;
 
 typedef struct save_data_s {
@@ -690,6 +702,7 @@ char *music(char const *msc);
 void init_sfml(sfml_t *sfml);
 void events(sfml_t *sfml);
 void draw(sfml_t *sfml);
+void draw_game(sfml_t *sfml);
 void update(sfml_t *sfml);
 void free_sfml(sfml_t *sfml);
 
@@ -966,4 +979,9 @@ char **list_save_files(int *count);
 void apply_save_data(sfml_t *sfml, save_data_t *data);
 int parse_json_file(const char *filename, save_data_t *data);
 void cleanup_name_sprites(saves_t *saves);
+
+/// TRANSITION ///
+void init_transition(sfml_t *sfml);
+int handle_transition(sfml_t *sfml);
+void free_transition(sfml_t *sfml);
 #endif

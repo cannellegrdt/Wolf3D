@@ -18,6 +18,7 @@ void init_sfml(sfml_t *sfml)
     init_menu(sfml);
     init_clock(sfml);
     init_music(sfml);
+    init_transition(sfml);
     sfml->update_f = &update_menu;
     sfml->events_f = &events_menu;
 }

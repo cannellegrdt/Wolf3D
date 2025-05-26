@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static void draw_game(sfml_t *sfml)
+void draw_game(sfml_t *sfml)
 {
     sfRenderWindow_setView(sfml->window, sfml->game->cameras->camGame);
     cast_all_rays(sfml);

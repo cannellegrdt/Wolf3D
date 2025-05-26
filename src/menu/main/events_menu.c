@@ -7,19 +7,41 @@
 
 #include "wolf3d.h"
 
+static void handle_transition_state(sfml_t *sfml)
+{
+    int end = 0;
+
+    if (sfml->transition->active == 1) {
+        free_transition(sfml);
+        init_transition(sfml);
+    }
+    if (sfml->music->current == sfml->music->menu_music)
+        change_music(sfml, sfml->music->music);
+    while (!end) {
+        end = handle_transition(sfml);
+    }
+    sfml->menu->game_started = 1;
+}
+
+static void start_game(sfml_t *sfml)
+{
+    handle_transition_state(sfml);
+    switch_state(sfml, (switch_state_args_t)
+        {GAME, &update_game, &game_events});
+    if (sfml->menu->game_started)
+        reset_game(sfml);
+    else {
+        sfml->menu->game_started = 1;
+        play_sound(sfml, "pistol", 100);
+    }
+}
+
 static void select_to_menu(sfml_t *sfml, int cur_select)
 {
     play_sound(sfml, "pistol", 100);
     switch (cur_select) {
         case 0:
-            switch_state(sfml, (switch_state_args_t)
-                {GAME, &update_game, &game_events});
-            if (sfml->menu->game_started)
-                reset_game(sfml);
-            else {
-                play_sound(sfml, "pistol", 100);
-                sfml->menu->game_started = 1;
-            }
+            start_game(sfml);
             break;
         case 1:
             switch_menu_substate(sfml, (switch_menu_substate_args_t)
@@ -145,6 +167,7 @@ void handle_mouse_input(sfml_t *sfml, sfVector2i m_pos)
         } else
             reset_game(sfml);
         position_skull_selector(sfml, 0);
+        handle_transition_state(sfml);
         switch_state(sfml, (switch_state_args_t)
             {GAME, &update_game, &game_events});
     }
