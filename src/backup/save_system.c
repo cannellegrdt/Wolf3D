@@ -70,6 +70,49 @@ static void save_camera_data(sfml_t *sfml, save_data_t *data)
     data->minimap_active = (sfml->game->game_substate == MINI_MAP) ? 1 : 0;
 }
 
+static void save_enemies_data(sfml_t *sfml, save_data_t *data)
+{
+    data->enemies_count = NUM_ENEMIES;
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (sfml->game->enemies[i]) {
+            memcpy(&data->enemies[i], sfml->game->enemies[i], sizeof(enemy_t));
+            data->enemies[i].walk = NULL;
+            data->enemies[i].shoot = NULL;
+            data->enemies[i].death = NULL;
+            data->enemies[i].hurt = NULL;
+            data->enemies[i].current = NULL;
+        }
+    }
+}
+
+static void save_user_settings_data(sfml_t *sfml, save_data_t *data)
+{
+    if (sfml->menu && sfml->menu->options) {
+        data->music_volume = sfml->menu->options->music_volume;
+        data->sfx_volume = sfml->menu->options->sfx_volume;
+        data->is_fullscreen = sfml->menu->options->is_fullscreen;
+        data->framerate_index = sfml->menu->options->framerate_index;
+    }
+    if (sfml->window_size) {
+        data->window_width = sfml->window_size->width;
+        data->window_height = sfml->window_size->height;
+    }
+}
+
+static void save_interface_state_data(sfml_t *sfml, save_data_t *data)
+{
+    sfVector2f center;
+    sfVector2f size;
+
+    if (sfml->game->cameras && sfml->game->cameras->camGame) {
+        center = sfView_getCenter(sfml->game->cameras->camGame);
+        data->camera_center_x = center.x;
+        data->camera_center_y = center.y;
+        size = sfView_getSize(sfml->game->cameras->camGame);
+        data->precise_minimap_zoom = size.x / WINDOW_WIDTH;
+    }
+}
+
 static void collect_save_data(sfml_t *sfml, save_data_t *data)
 {
     if (!sfml || !sfml->game || !data)
@@ -81,6 +124,13 @@ static void collect_save_data(sfml_t *sfml, save_data_t *data)
     save_weapons_data(sfml, data);
     save_camera_data(sfml, data);
     data->play_time = (sfml->clocks) ? sfml->clocks->elapsed : 0.0f;
+    save_enemies_data(sfml, data);
+    if (sfml->game->player) {
+        data->flashlight_active = sfml->game->player->flashlight_active;
+        data->muzzle_flash_timer = sfml->game->player->muzzle_flash_timer;
+    }
+    save_user_settings_data(sfml, data);
+    save_interface_state_data(sfml, data);
 }
 
 int save_game(sfml_t *sfml)

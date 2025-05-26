@@ -20,6 +20,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <stdbool.h>
 #include <dirent.h>
 
 #ifndef WOLF3D_H
@@ -501,6 +502,17 @@ typedef struct window_size_s {
     float scale_factor_y;
 } window_size_t;
 
+typedef struct transition_s {
+    int active;
+    float transition_timer;
+    sfSprite **columns;
+    int columns_count;
+    sfSprite *back;
+    sfTexture *back_texture;
+    sfSprite *front;
+    sfTexture *front_texture;
+} transition_t;
+
 typedef struct sfml_s {
     sfRenderWindow *window;
     sfEvent event;
@@ -515,6 +527,7 @@ typedef struct sfml_s {
     void (*events_f)(sfml_t *);
     sound_handler_t *sound;
     window_size_t *window_size;
+    transition_t *transition;
 } sfml_t;
 
 typedef struct save_data_s {
@@ -527,6 +540,19 @@ typedef struct save_data_s {
     float minimap_zoom;
     int minimap_active;
     float play_time;
+    enemy_t enemies[NUM_ENEMIES];
+    int enemies_count;
+    int flashlight_active;
+    float muzzle_flash_timer;
+    int music_volume;
+    int sfx_volume;
+    int window_width;
+    int window_height;
+    int is_fullscreen;
+    int framerate_index;
+    float camera_center_x;
+    float camera_center_y;
+    float precise_minimap_zoom;
 } save_data_t;
 
 typedef struct {
@@ -763,6 +789,11 @@ typedef struct enemy_distance_s {
     float distance;
 } enemy_distance_t;
 
+typedef struct enemy_params_s {
+    sfVector2i frame_size;
+    char *name;
+} enemy_params_t;
+
 /// CODING STYLE ///
 
 /// PATHS ///
@@ -776,6 +807,7 @@ char *music(char const *msc);
 void init_sfml(sfml_t *sfml);
 void events(sfml_t *sfml);
 void draw(sfml_t *sfml);
+void draw_game(sfml_t *sfml);
 void update(sfml_t *sfml);
 void free_sfml(sfml_t *sfml);
 
@@ -1059,4 +1091,18 @@ char **list_save_files(int *count);
 void apply_save_data(sfml_t *sfml, save_data_t *data);
 int parse_json_file(const char *filename, save_data_t *data);
 void cleanup_name_sprites(saves_t *saves);
+const char *weapon_type_to_string(enum WEAPONS type);
+char *parse_float_field(const char *json_section, char *start_pos,
+    const char *field_name, float *value);
+char *parse_int_field(const char *json_section, char *start_pos,
+    const char *field_name, int *value);
+void reinit_enemy_sprites(enemy_t *enemy);
+void parse_enemies_data(const char *json, save_data_t *data);
+char *read_json_file(const char *filename);
+void parse_player_data(const char *json_content, save_data_t *data);
+
+/// TRANSITION ///
+void init_transition(sfml_t *sfml);
+int handle_transition(sfml_t *sfml);
+void free_transition(sfml_t *sfml);
 #endif

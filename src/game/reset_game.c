@@ -24,9 +24,9 @@ void reset_game(sfml_t *sfml)
     sfml->game->player->weapon =
         (sfml->game->weapons) ? sfml->game->weapons[PISTOL] : NULL;
     set_current_frame(sfml->game->player->weapon->sheet, 0);
-    sfml->game->player->weapon->shooting = 0;
     sfml->game->rays = salloc(sizeof(ray_t) * NUM_RAYS);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
     init_map(sfml, NULL);
+    sfml->menu->game_started = 0;
 }

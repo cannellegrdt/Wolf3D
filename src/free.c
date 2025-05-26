@@ -9,6 +9,7 @@
 
 void free_sfml(sfml_t *sfml)
 {
+    free_transition(sfml);
     free_weapons(sfml);
     free_game(sfml);
     free_menu(sfml);
