@@ -54,7 +54,6 @@ static void calculate_visibility_slices(visibility_points_t points,
             result->left_slice = 1;
         result->right_slice = 2;
     }
-    
     if (points.right_visible) {
         if (result->left_slice == 4)
             result->left_slice = 3;

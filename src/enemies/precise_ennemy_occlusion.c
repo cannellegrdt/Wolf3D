@@ -95,46 +95,59 @@ precise_enemy_visibility_t get_cached_precise_enemy_visibility(sfml_t *sfml,
     return cache->cached_visibility;
 }
 
-void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
-    int enemy_id)
+static sprite_properties_t save_sprite_properties(sfSprite *sprite)
 {
-    precise_enemy_visibility_t visibility = 
-        get_cached_precise_enemy_visibility(sfml, enemy, enemy_id);
+    sprite_properties_t props;
 
-    if (visibility.total_visibility <= 0.01f)
-        return;
-    sfSprite *sprite = enemy->current->sprite;
-    sfIntRect original_rect = sfSprite_getTextureRect(sprite);
-    sfVector2f original_pos = sfSprite_getPosition(sprite);
-    sfVector2f scale = sfSprite_getScale(sprite);
-    
-    if (visibility.total_visibility >= 0.99f) {
-        sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
-        return;
-    }
-    
+    props.original_rect = sfSprite_getTextureRect(sprite);
+    props.original_pos = sfSprite_getPosition(sprite);
+    props.scale = sfSprite_getScale(sprite);
+    return props;
+}
+
+static void draw_enemy_with_partial_occlusion(sfml_t *sfml, sfSprite *sprite,
+    precise_enemy_visibility_t visibility, sprite_properties_t props)
+{
     int ray_count = visibility.end_ray - visibility.start_ray + 1;
-    float segment_width = (float)original_rect.width / ray_count;
+    float segment_width = (float)props.original_rect.width / ray_count;
+    sfIntRect segment_rect;
+    sfVector2f segment_pos;
     
     for (int i = 0; i < ray_count; i++) {
         if (visibility.visibility_mask[i] > 0.5f) {
-            sfIntRect segment_rect;
-            segment_rect.left = original_rect.left + (int)(i * segment_width);
-            segment_rect.top = original_rect.top;
+            segment_rect.left = props.original_rect.left + (int)(i *
+                segment_width);
+            segment_rect.top = props.original_rect.top;
             segment_rect.width = (int)segment_width + 1;
-            segment_rect.height = original_rect.height;
-            
-            sfVector2f segment_pos;
-            segment_pos.x = original_pos.x + (i * segment_width * scale.x);
-            segment_pos.y = original_pos.y;
-            
+            segment_rect.height = props.original_rect.height;
+            segment_pos.x = props.original_pos.x + (i * segment_width *
+                props.scale.x);
+            segment_pos.y = props.original_pos.y;
             sfSprite_setTextureRect(sprite, segment_rect);
             sfSprite_setPosition(sprite, segment_pos);
             sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
         }
     }
-    sfSprite_setTextureRect(sprite, original_rect);
-    sfSprite_setPosition(sprite, original_pos);
+}
+
+void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id)
+{
+    precise_enemy_visibility_t visibility = 
+        get_cached_precise_enemy_visibility(sfml, enemy, enemy_id);
+    sfSprite *sprite = enemy->current->sprite;
+    sprite_properties_t props;
+
+    if (!(visibility.total_visibility > 0.01f))
+        return;
+    props = save_sprite_properties(sprite);
+    if (visibility.total_visibility >= 0.99f) {
+        sfRenderWindow_drawSprite(sfml->window, sprite, NULL);
+        return;
+    }
+    draw_enemy_with_partial_occlusion(sfml, sprite, visibility, props);
+    sfSprite_setTextureRect(sprite, props.original_rect);
+    sfSprite_setPosition(sprite, props.original_pos);
 }
 
 static int collect_visible_enemies(sfml_t *sfml,

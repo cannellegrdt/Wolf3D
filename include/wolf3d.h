@@ -537,6 +537,12 @@ typedef struct {
 
 /// CODING STYLE ///
 
+typedef struct sprite_properties_s {
+    sfIntRect original_rect;
+    sfVector2f original_pos;
+    sfVector2f scale;
+} sprite_properties_t;
+
 typedef struct visibility_cache_s {
     float player_x, player_y, player_angle;
     float enemy_x, enemy_y;
