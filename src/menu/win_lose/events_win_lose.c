@@ -12,7 +12,8 @@ static void handle_restart_game(sfml_t *sfml)
     play_sound(sfml, "menu_select", 100);
     free_win_lose(sfml);
     reset_game(sfml);
-    switch_state(sfml, (switch_state_args_t){GAME, &update_game, &game_events});
+    switch_state(sfml, (switch_state_args_t){GAME, &update_game,
+        &game_events});
 }
 
 static void handle_return_to_main_menu(sfml_t *sfml)
@@ -20,7 +21,8 @@ static void handle_return_to_main_menu(sfml_t *sfml)
     play_sound(sfml, "menu_cancel", 100);
     free_win_lose(sfml);
     change_bg_sprite(sfml);
-    switch_state(sfml, (switch_state_args_t){MENU, &update_menu, &events_menu});
+    switch_state(sfml, (switch_state_args_t){MENU, &update_menu,
+        &events_menu});
 }
 
 static void handle_exit_game(sfml_t *sfml)
@@ -76,17 +78,17 @@ static void handle_mouse_input(sfml_t *sfml)
         return;
     sfVector2i mouse_pos = sfMouse_getPositionRenderWindow(sfml->window);
     if (sfFloatRect_contains(&sfml->win_lose->restart_button->bounds, 
-                           mouse_pos.x, mouse_pos.y)) {
+         mouse_pos.x, mouse_pos.y)) {
         handle_restart_game(sfml);
         return;
     }
     if (sfFloatRect_contains(&sfml->win_lose->main_menu_button->bounds,
-                           mouse_pos.x, mouse_pos.y)) {
+        mouse_pos.x, mouse_pos.y)) {
         handle_return_to_main_menu(sfml);
         return;
     }
     if (sfFloatRect_contains(&sfml->win_lose->exit_button->bounds,
-                           mouse_pos.x, mouse_pos.y)) {
+        mouse_pos.x, mouse_pos.y)) {
         handle_exit_game(sfml);
         return;
     }
@@ -94,16 +96,15 @@ static void handle_mouse_input(sfml_t *sfml)
 
 static void skip_transition_on_input(sfml_t *sfml)
 {
+    int skip = 0;
+
     if (!sfml->win_lose)
         return;
     if (sfml->win_lose->transition_phase < 2) {
-        int skip = 0;
-        
         if (sfml->event.type == sfEvtKeyPressed || 
             sfml->event.type == sfEvtMouseButtonPressed) {
             skip = 1;
         }
-        
         if (skip) {
             sfml->win_lose->transition_phase = 2;
             sfml->win_lose->fade_timer = 1.0f;

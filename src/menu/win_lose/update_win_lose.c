@@ -38,21 +38,16 @@ static void draw_statistics(sfml_t *sfml)
         sfText_getPosition(stats_text).x + 2,
         sfText_getPosition(stats_text).y + 2
     });
-    
     sfRenderWindow_drawText(sfml->window, shadow_text, NULL);
     sfRenderWindow_drawText(sfml->window, stats_text, NULL);
-    
     sfText_destroy(stats_text);
     sfText_destroy(shadow_text);
 }
 
 static void update_flash_phase(sfml_t *sfml)
 {
-    const float FLASH_DURATION = 0.3f;
-    
     sfml->win_lose->flash_timer += sfml->clocks->deltaTime;
-    
-    if (sfml->win_lose->flash_timer >= FLASH_DURATION) {
+    if (sfml->win_lose->flash_timer >= 0.3f) {
         sfml->win_lose->transition_phase = 1;
         sfml->win_lose->fade_timer = 0.0f;
     }
@@ -60,30 +55,33 @@ static void update_flash_phase(sfml_t *sfml)
 
 static void update_fade_phase(sfml_t *sfml)
 {
-    const float FADE_DURATION = 1.0f;
-    
+    float fade_progress;
+
     sfml->win_lose->fade_timer += sfml->clocks->deltaTime;
-    
-    float fade_progress = sfml->win_lose->fade_timer / FADE_DURATION;
-    if (fade_progress > 1.0f) fade_progress = 1.0f;
-    
-    int alpha = (int)(fade_progress * 200);
+    fade_progress = sfml->win_lose->fade_timer / 1.0f;
+    if (fade_progress > 1.0f)
+        fade_progress = 1.0f;
     sfRectangleShape_setFillColor(sfml->win_lose->fade_overlay,
-        sfColor_fromRGBA(0, 0, 0, alpha));
-    if (sfml->win_lose->fade_timer >= FADE_DURATION)
+        sfColor_fromRGBA(0, 0, 0, (int)(fade_progress * 200)));
+    if (sfml->win_lose->fade_timer >= 1.0f)
         sfml->win_lose->transition_phase = 2;
 }
 
 static void draw_menu_phase(sfml_t *sfml)
 {
     draw_game(sfml);
-    sfRenderWindow_drawRectangleShape(sfml->window, sfml->win_lose->fade_overlay, NULL);
+    sfRenderWindow_drawRectangleShape(sfml->window,
+        sfml->win_lose->fade_overlay, NULL);
     sfRenderWindow_setView(sfml->window, sfml->game->cameras->camHUD);
-    sfRenderWindow_drawSprite(sfml->window, sfml->win_lose->result_sprite, NULL);
+    sfRenderWindow_drawSprite(sfml->window, sfml->win_lose->result_sprite,
+        NULL);
     draw_statistics(sfml);
-    sfRenderWindow_drawSprite(sfml->window, sfml->win_lose->restart_button->sprite, NULL);
-    sfRenderWindow_drawSprite(sfml->window, sfml->win_lose->main_menu_button->sprite, NULL);
-    sfRenderWindow_drawSprite(sfml->window, sfml->win_lose->exit_button->sprite, NULL);
+    sfRenderWindow_drawSprite(sfml->window,
+        sfml->win_lose->restart_button->sprite, NULL);
+    sfRenderWindow_drawSprite(sfml->window,
+        sfml->win_lose->main_menu_button->sprite, NULL);
+    sfRenderWindow_drawSprite(sfml->window,
+        sfml->win_lose->exit_button->sprite, NULL);
 }
 
 void update_win_lose(sfml_t *sfml)
@@ -94,16 +92,18 @@ void update_win_lose(sfml_t *sfml)
         case 0:
             update_flash_phase(sfml);
             draw_game(sfml);
-            float flash_intensity = sinf(sfml->win_lose->flash_timer * 15.0f) * 0.5f + 0.5f;
             sfRectangleShape_setFillColor(sfml->win_lose->flash_overlay,
-                sfColor_fromRGBA(255, 0, 0, (int)(128 * flash_intensity)));
-            sfRenderWindow_drawRectangleShape(sfml->window, sfml->win_lose->flash_overlay, NULL);
+                sfColor_fromRGBA(255, 0, 0, (int)(128 *
+                (sinf(sfml->win_lose->flash_timer * 15.0f) * 0.5f + 0.5f))));
+            sfRenderWindow_drawRectangleShape(sfml->window,
+                sfml->win_lose->flash_overlay, NULL);
             break;
             
         case 1:
             update_fade_phase(sfml);
             draw_game(sfml);
-            sfRenderWindow_drawRectangleShape(sfml->window, sfml->win_lose->fade_overlay, NULL);
+            sfRenderWindow_drawRectangleShape(sfml->window,
+                sfml->win_lose->fade_overlay, NULL);
             break;
         case 2:
             draw_menu_phase(sfml);

@@ -50,22 +50,28 @@ void init_win_lose(sfml_t *sfml)
 
 void trigger_game_lose(sfml_t *sfml)
 {
+    float scale;
+
     if (!sfml->win_lose)
         init_win_lose(sfml);
     sfml->win_lose->is_win = 0;
     sfml->win_lose->game_time = sfml->clocks->elapsed;
     sfml->win_lose->enemies_killed = sfml->game->player->frags;
     sfml->win_lose->remaining_hp = 0;
-    sfml->win_lose->result_texture = sfTexture_createFromFile(image("death/be_better"), NULL);
+    sfml->win_lose->result_texture = sfTexture_createFromFile(image(
+        "death/be_better"), NULL);
     sfml->win_lose->result_sprite = sfSprite_create();
-    sfSprite_setTexture(sfml->win_lose->result_sprite, sfml->win_lose->result_texture, sfTrue);
-    float scale = get_scale_factor(sfml);
-    sfSprite_setScale(sfml->win_lose->result_sprite, (sfVector2f){scale * 3.0f, scale * 3.0f});
-    sfSprite_setPosition(sfml->win_lose->result_sprite,
-        (sfVector2f){get_centered_x(sfml, sfml->win_lose->result_sprite), 50 * scale});
+    sfSprite_setTexture(sfml->win_lose->result_sprite,
+        sfml->win_lose->result_texture, sfTrue);
+    scale = get_scale_factor(sfml);
+    sfSprite_setScale(sfml->win_lose->result_sprite,
+        (sfVector2f){scale * 3.0f, scale * 3.0f});
+    sfSprite_setPosition(sfml->win_lose->result_sprite,(sfVector2f){
+        get_centered_x(sfml, sfml->win_lose->result_sprite), 50 * scale});
     sfml->win_lose->flash_timer = 0.0f;
     sfml->win_lose->fade_timer = 0.0f;
     sfml->win_lose->transition_phase = 0;
-    switch_state(sfml, (switch_state_args_t){WIN_LOSE, &update_win_lose, &events_win_lose});
+    switch_state(sfml, (switch_state_args_t){WIN_LOSE, &update_win_lose,
+        &events_win_lose});
     sfRenderWindow_setMouseCursorVisible(sfml->window, 1);
 }
