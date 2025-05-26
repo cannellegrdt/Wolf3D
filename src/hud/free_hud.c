@@ -29,40 +29,14 @@ static void free_hud_textures(hud_t *hud)
         sfTexture_destroy(hud->stbar_texture);
         hud->stbar_texture = NULL;
     }
-    if (hud->doom_sprite_texture) {
-        sfTexture_destroy(hud->doom_sprite_texture);
-        hud->doom_sprite_texture = NULL;
-    }
-}
-
-static void free_hud_clocks(hud_t *hud)
-{
-    if (hud->special_clock) {
-        sfClock_destroy(hud->special_clock);
-        hud->special_clock = NULL;
-    }
-    if (hud->doomguy_anim_clock) {
-        sfClock_destroy(hud->doomguy_anim_clock);
-        hud->doomguy_anim_clock = NULL;
-    }
-}
-
-static void free_hud_fonts(fonts_t *fonts)
-{
-    if ((fonts) && (fonts->doom_ui)) {
-        sfFont_destroy(fonts->doom_ui);
-        fonts->doom_ui = NULL;
-    }
 }
 
 void free_hud(sfml_t *sfml)
 {
-    if ((!sfml->game) || (!sfml->game->hud))
+    if (!sfml->game->hud)
         return;
     free_hud_sprites(sfml->game->hud);
     free_hud_textures(sfml->game->hud);
-    free_hud_clocks(sfml->game->hud);
-    free_hud_fonts(sfml->fonts);
     free(sfml->game->hud);
     sfml->game->hud = NULL;
 }

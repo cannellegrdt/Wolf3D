@@ -82,7 +82,9 @@ static void recreate_window(sfml_t *sfml, sfVideoMode mode,
 {
     sfRenderWindow_destroy(sfml->window);
     free_cameras(sfml);
+    free_hud(sfml);
     sfml->window = sfRenderWindow_create(mode, "Wolf3d", style, NULL);
+    init_hud(sfml);
     init_cameras(sfml);
     sfRenderWindow_setVerticalSyncEnabled(sfml->window, 1);
 }

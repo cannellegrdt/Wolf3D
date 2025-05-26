@@ -15,6 +15,7 @@ void init_player(sfml_t *sfml)
     sfml->game->player->y = TILE_SIZE + TILE_SIZE / 2;
     sfml->game->player->angle = PI / 2;
     sfml->game->player->hp = 100;
+    sfml->game->player->frags = 0;
     sfml->game->player->ammo.bullets = 150;
     sfml->game->player->ammo.shells = 16;
     sfml->game->player->weapon = NULL;

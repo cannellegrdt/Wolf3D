@@ -58,18 +58,6 @@ void handle_weapon_anim(sfml_t *sfml, weapon_t *weapon)
     }
 }
 
-static void play_particules(sfml_t *sfml, weapon_t *weapon)
-{
-    int max_val = 1;
-
-    if (weapon->type == SHOTGUN)
-        max_val = 7;
-    else if (weapon->type == SUPER_SHOTGUN)
-        max_val = 20;
-    for (int i = 0; i < max_val; i++)
-        play_weapon_particle(sfml, i);
-}
-
 void handle_shooting(sfml_t *sfml)
 {
     player_t *player = sfml->game->player;
