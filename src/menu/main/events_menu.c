@@ -11,12 +11,16 @@ static void handle_transition_state(sfml_t *sfml)
 {
     int end = 0;
 
+    if (sfml->music->current == sfml->music->menu_music)
+        change_music(sfml, sfml->music->music);
     if (sfml->transition->active == 1) {
         free_transition(sfml);
         init_transition(sfml);
+    } else {
+        sfRenderWindow_clear(sfml->window, sfBlack);
+        sfRenderWindow_drawSprite(sfml->window, sfml->menu->bg_sprite, NULL);
+        sfRenderWindow_display(sfml->window);
     }
-    if (sfml->music->current == sfml->music->menu_music)
-        change_music(sfml, sfml->music->music);
     while (!end) {
         end = handle_transition(sfml);
     }

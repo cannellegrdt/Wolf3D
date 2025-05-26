@@ -31,17 +31,17 @@ static void save_screen_sprite(sfml_t *sfml, sfSprite **sprite,
 
 static void init_transition_sprites(sfml_t *sfml)
 {
-    int columns = sfml->window_size->width / 5;
-
+    int columns = sfml->window_size->width / 15;
+    
     sfml->transition->columns_count = columns;
     sfml->transition->columns = salloc(sizeof(sfSprite *) * columns);
     for (int i = 0; i < columns; i++) {
         sfml->transition->columns[i] = sfSprite_copy(sfml->transition->front);
         sfSprite_setPosition(sfml->transition->columns[i], (sfVector2f){
-            i * 5.0f, 0.0f
+            i * 15.0f, 0.0f
         });
         sfSprite_setTextureRect(sfml->transition->columns[i], (sfIntRect){
-            i * 5, 0, 5, sfml->window_size->height
+            i * 15, 0, 15, sfml->window_size->height
         });
     }
 }
@@ -100,7 +100,7 @@ int handle_transition(sfml_t *sfml)
         if (sfSprite_getPosition(sfml->transition->columns[i]).y > 0 ||
             rand() % 4 == 0)
             sfSprite_move(sfml->transition->columns[i], (sfVector2f){
-                0.0f, 6
+                0.0f, 8
             });
         sfRenderWindow_drawSprite(sfml->window,
             sfml->transition->columns[i], NULL);
