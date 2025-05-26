@@ -7,13 +7,6 @@
 
 #include "wolf3d.h"
 
-typedef struct visibility_cache_s {
-    float player_x, player_y, player_angle;
-    float enemy_x, enemy_y;
-    enemy_visibility_t visibility;
-    int frame_calculated;
-} visibility_cache_t;
-
 static visibility_cache_t cache[NUM_ENEMIES];
 static int current_frame = 0;
 
@@ -24,44 +17,79 @@ static int is_point_visible(sfml_t *sfml, float x, float y)
     });
 }
 
-static enemy_visibility_t calculate_enemy_visibility(sfml_t *sfml, enemy_t *enemy)
+static visibility_points_t check_enemy_points_visibility(sfml_t *sfml,
+    enemy_t *enemy)
+{
+    visibility_points_t points = {0};
+    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
+    float half_width = enemy_size.x / 2.0f;
+
+    points.left_visible = is_point_visible(sfml, enemy->world_x - half_width,
+        enemy->world_y);
+    points.center_visible = is_point_visible(sfml, enemy->world_x,
+        enemy->world_y);
+    points.right_visible = is_point_visible(sfml, enemy->world_x + half_width,
+        enemy->world_y);
+    points.visible_parts = 0.0f;
+    if (points.left_visible)
+        points.visible_parts += 1.0f;
+    if (points.center_visible)
+        points.visible_parts += 2.0f;
+    if (points.right_visible)
+        points.visible_parts += 1.0f;
+    return points;
+}
+
+static void calculate_visibility_slices(visibility_points_t points,
+    enemy_visibility_t *result)
+{
+    result->left_slice = 4;
+    result->right_slice = -1;
+    if (points.left_visible) {
+        result->left_slice = 0;
+        result->right_slice = 0;
+    }
+    if (points.center_visible) {
+        if (result->left_slice == 4)
+            result->left_slice = 1;
+        result->right_slice = 2;
+    }
+    
+    if (points.right_visible) {
+        if (result->left_slice == 4)
+            result->left_slice = 3;
+        result->right_slice = 3;
+    }
+}
+
+static int calculate_slice_count(visibility_points_t points, int left_slice,
+    int right_slice)
+{
+    int slice_count;
+
+    if (right_slice >= left_slice)
+        slice_count = right_slice - left_slice + 1;
+    else
+        slice_count = 0;
+    if ((points.left_visible && points.center_visible && !points.right_visible)
+    || (!points.left_visible && points.center_visible && points.right_visible))
+        slice_count = 3;
+    else if (points.left_visible && !points.center_visible &&
+        points.right_visible)
+        slice_count = 2;
+    return slice_count;
+}
+
+static enemy_visibility_t calculate_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy)
 {
     enemy_visibility_t result = {0};
-    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
-    float enemy_width = enemy_size.x;
-    float half_width = enemy_width / 2.0f;
-    int left_visible = is_point_visible(sfml, enemy->world_x - half_width, enemy->world_y);
-    int center_visible = is_point_visible(sfml, enemy->world_x, enemy->world_y);
-    int right_visible = is_point_visible(sfml, enemy->world_x + half_width, enemy->world_y);
-    float visible_parts = 0.0f;
-    result.left_slice = 4;
-    result.right_slice = -1;
+    visibility_points_t points = check_enemy_points_visibility(sfml, enemy);
 
-    if (left_visible) {
-        visible_parts += 1.0f;
-        result.left_slice = 0;
-        result.right_slice = 0;
-    }
-    if (center_visible) {
-        visible_parts += 2.0f;
-        if (result.left_slice == 4)
-            result.left_slice = 1;
-        result.right_slice = 2;
-    }
-    if (right_visible) {
-        visible_parts += 1.0f;
-        if (result.left_slice == 4)
-            result.left_slice = 3;
-        result.right_slice = 3;
-    }
-    result.total_visibility = visible_parts / 4.0f;
-    result.slice_count = (result.right_slice >= result.left_slice) ?
-        (result.right_slice - result.left_slice + 1) : 0;
-    if (left_visible && center_visible && !right_visible ||
-        !left_visible && center_visible && right_visible)
-        result.slice_count = 3;
-    else if (left_visible && !center_visible && right_visible)
-        result.slice_count = 2;
+    calculate_visibility_slices(points, &result);
+    result.total_visibility = points.visible_parts / 4.0f;
+    result.slice_count = calculate_slice_count(points, result.left_slice,
+        result.right_slice);
     return result;
 }
 

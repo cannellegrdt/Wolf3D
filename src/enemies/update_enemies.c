@@ -13,10 +13,9 @@ static void handle_enemy_death(enemy_t *enemy)
         enemy->current = enemy->death;
         enemy->current->anim_timer = 0.0f;
         set_current_frame(enemy->current, 0);
-    } else {
+    } else
         set_current_frame(enemy->current,
             enemy->current->current_frame + 1);
-    }
 }
 
 static int is_enemy_visible(sfml_t *sfml, enemy_t *enemy, float distance,
@@ -97,29 +96,6 @@ void update_enemy(sfml_t *sfml, enemy_t *enemy, int enemy_id)
         update_enemy_anims(enemy);
         enemy_grunt(sfml, enemy);
     }
-}
-
-static void update_enemy_position_with_id(sfml_t *sfml, enemy_t *enemy,
-    int enemy_id)
-{
-    player_t *player = sfml->game->player;
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float dx = enemy->world_x - player->x;
-    float dy = enemy->world_y - player->y;
-    float distance = sqrt(dx * dx + dy * dy);
-    float enemy_angle = atan2(dy, dx);
-    float angle = normalize_angle_range(enemy_angle - player->angle);
-    sfColor current_color;
-
-    enemy->visible = is_enemy_visible(sfml, enemy, distance, angle, enemy_id);
-    if (!enemy->visible)
-        return;
-    enemy->distance = distance;
-    calculate_sprite_scale_and_position(sfml, enemy, window_size, angle);
-    update_sprite_properties(enemy);
-    current_color = sfSprite_getColor(enemy->current->sprite);
-    current_color.a = 255;
-    sfSprite_setColor(enemy->current->sprite, current_color);
 }
 
 void update_enemies(sfml_t *sfml)

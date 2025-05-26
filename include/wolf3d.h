@@ -536,6 +536,29 @@ typedef struct {
 } input_state_t;
 
 /// CODING STYLE ///
+
+typedef struct visibility_cache_s {
+    float player_x, player_y, player_angle;
+    float enemy_x, enemy_y;
+    enemy_visibility_t visibility;
+    int frame_calculated;
+} visibility_cache_t;
+
+typedef struct visibility_points_s {
+    int left_visible;
+    int center_visible;
+    int right_visible;
+    float visible_parts;
+} visibility_points_t;
+
+typedef struct precise_visibility_cache_s {
+    int enemy_id;
+    float last_player_x, last_player_y, last_player_angle;
+    float last_enemy_x, last_enemy_y;
+    precise_enemy_visibility_t cached_visibility;
+    int frame_calculated;
+} precise_visibility_cache_t;
+
 typedef struct layout_info_s {
     float scale;
     float char_width;
