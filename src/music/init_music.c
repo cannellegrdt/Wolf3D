@@ -10,7 +10,7 @@
 void init_music(sfml_t *sfml)
 {
     sfml->music = salloc(sizeof(music_t));
-    sfml->music->menu_music = sfMusic_createFromFile(music("E1M1"));
+    sfml->music->menu_music = sfMusic_createFromFile(music("intro"));
     sfml->music->music = sfMusic_createFromFile(music("doom_type_shi"));
     sfml->music->current = sfml->music->menu_music;
     sfMusic_setLoop(sfml->music->music, 1);

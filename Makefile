@@ -9,7 +9,7 @@ SRC =	$(wildcard src/*.c) \
 		$(wildcard src/**/*.c) \
 		$(wildcard src/**/***/*.c)
 
-OBJ = $(SRC:.c=.o)
+OBJ = $(patsubst src/%.c,objects/%.o,$(SRC))
 NAME = wolf3d
 
 CC = gcc
@@ -27,8 +27,12 @@ all: $(NAME)
 $(NAME): $(OBJ)
 	$(CC) $(CFLAGS) $(OBJ) $(CSFML_FLAGS) -lm -o $(NAME)
 
+objects/%.o: src/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 clean:
-	rm -f $(OBJ)
+	rm -rf objects
 
 fclean: clean
 	rm -f $(NAME)

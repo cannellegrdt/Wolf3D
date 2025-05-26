@@ -32,6 +32,7 @@ void hurt_enemy(sfml_t *sfml, enemy_t *enemy)
     enemy->hp -= 10;
     if (enemy->hp <= 0) {
         enemy->hp = 0;
+        sfml->game->player->frags++;
         play_sound(sfml, get_enemy_death_sound(enemy->type), 75);
         enemy->current = enemy->death;
         enemy->current->anim_timer = 0.0f;
