@@ -10,63 +10,99 @@
 static precise_visibility_cache_t visibility_cache[NUM_ENEMIES];
 static int current_visibility_frame = 0;
 
+static enemy_position_data_t calculate_enemy_pos(player_t *player,
+    enemy_t *enemy)
+{
+    enemy_position_data_t pos_data;
+
+    pos_data.dx = enemy->world_x - player->x;
+    pos_data.dy = enemy->world_y - player->y;
+    pos_data.distance = sqrtf(pos_data.dx * pos_data.dx + pos_data.dy
+        * pos_data.dy);
+    pos_data.relative_angle = normalize_angle_range(atan2f(pos_data.dy,
+        pos_data.dx) - player->angle);
+    return pos_data;
+}
+
+static float calculate_angular_size(enemy_t *enemy, float distance)
+{
+    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
+    return atan2f((enemy_size.x * enemy->scale) / 2.0f, distance);
+}
+
+typedef struct ray_indices_s {
+    int left_ray;
+    int right_ray;
+    int ray_count;
+} ray_indices_t;
+
+static ray_indices_t calculate_ray_indices(float relative_angle,
+    float angular_size)
+{
+    ray_indices_t indices;
+    int temp;
+    float left_angle = relative_angle - angular_size;
+    float right_angle = relative_angle + angular_size;
+    
+    indices.left_ray = (int)((left_angle + FOV / 2.0f) * NUM_RAYS / FOV);
+    indices.right_ray = (int)((right_angle + FOV / 2.0f) * NUM_RAYS / FOV);
+    indices.left_ray = fmaxf(0, fminf(NUM_RAYS - 1, indices.left_ray));
+    indices.right_ray = fmaxf(0, fminf(NUM_RAYS - 1, indices.right_ray));
+    if (indices.left_ray > indices.right_ray) {
+        temp = indices.left_ray;
+        indices.left_ray = indices.right_ray;
+        indices.right_ray = temp;
+    }
+    indices.ray_count = indices.right_ray - indices.left_ray + 1;
+    return indices;
+}
+
+static float *calculate_mask(sfml_t *sfml, ray_indices_t indices,
+    float enemy_distance, int *visible_count)
+{
+    float *visibility_mask;
+    ray_t *ray;
+
+    if (indices.ray_count <= 0) {
+        *visible_count = 0;
+        return NULL;
+    }
+    visibility_mask = salloc(indices.ray_count * sizeof(float));
+    *visible_count = 0;
+    for (int i = indices.left_ray; i <= indices.right_ray; i++) {
+        ray = &sfml->game->rays[i];
+        if (ray->distance < enemy_distance - 10.0f)
+            visibility_mask[i - indices.left_ray] = 0.0f;
+        else {
+            visibility_mask[i - indices.left_ray] = 1.0f;
+            (*visible_count)++;
+        }
+    }
+    return visibility_mask;
+}
+
 precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
     enemy_t *enemy)
 {
     precise_enemy_visibility_t visibility = {0};
-    player_t *player = sfml->game->player;
-    
-    float dx = enemy->world_x - player->x;
-    float dy = enemy->world_y - player->y;
-    float relative_angle = normalize_angle_range(atan2f(dy, dx) - player->angle);
-    
-    if (fabs(relative_angle) > FOV / 2.0f)
+    enemy_position_data_t pos_data = calculate_enemy_pos(sfml->game->player,
+        enemy);
+    ray_indices_t ind;
+    int visible_count;
+    float *vis_mask;
+
+    if (!(fabs(pos_data.relative_angle) <= FOV / 2.0f))
         return visibility;
-    float distance = sqrtf(dx * dx + dy * dy);
-    sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
-    float angular_size = atan2f((enemy_size.x * enemy->scale) / 2.0f, distance);
-    
-    float left_angle = relative_angle - angular_size;
-    float right_angle = relative_angle + angular_size;
-    
-    int left_ray = (int)((left_angle + FOV / 2.0f) * NUM_RAYS / FOV);
-    int right_ray = (int)((right_angle + FOV / 2.0f) * NUM_RAYS / FOV);
-    
-    left_ray = fmaxf(0, fminf(NUM_RAYS - 1, left_ray));
-    right_ray = fmaxf(0, fminf(NUM_RAYS - 1, right_ray));
-    
-    if (left_ray > right_ray) {
-        int temp = left_ray;
-        left_ray = right_ray;
-        right_ray = temp;
-    }
-    
-    visibility.start_ray = left_ray;
-    visibility.end_ray = right_ray;
-    int ray_count = right_ray - left_ray + 1;
-    
-    if (ray_count <= 0)
+    ind = calculate_ray_indices(pos_data.relative_angle,
+        calculate_angular_size(enemy, pos_data.distance));
+    if (ind.ray_count <= 0)
         return visibility;
-    
-    visibility.visibility_mask = salloc(ray_count * sizeof(float));
-    
-    int visible_count = 0;
-    float total_visibility = 0.0f;
-    
-    for (int i = left_ray; i <= right_ray; i++) {
-        ray_t *ray = &sfml->game->rays[i];
-        if (ray->distance < distance - 10.0f)
-            visibility.visibility_mask[i - left_ray] = 0.0f;
-        else {
-            visibility.visibility_mask[i - left_ray] = 1.0f;
-            visible_count++;
-            total_visibility += 1.0f;
-        }
-    }
-    
+    vis_mask = calculate_mask(sfml, ind, pos_data.distance, &visible_count);
+    visibility.start_ray = ind.left_ray;
+    visibility.end_ray = ind.right_ray;
+    visibility.visibility_mask = vis_mask;
     visibility.visible_rays = visible_count;
-    visibility.total_visibility = total_visibility / ray_count;
-    
+    visibility.total_visibility = (float)visible_count / ind.ray_count;
     return visibility;
 }
 
@@ -112,7 +148,7 @@ static void draw_enemy_with_partial_occlusion(sfml_t *sfml, sfSprite *sprite,
     float segment_width = (float)props.original_rect.width / ray_count;
     sfIntRect segment_rect;
     sfVector2f segment_pos;
-    
+
     for (int i = 0; i < ray_count; i++) {
         if (visibility.visibility_mask[i] > 0.5f) {
             segment_rect.left = props.original_rect.left + (int)(i *
@@ -133,7 +169,7 @@ static void draw_enemy_with_partial_occlusion(sfml_t *sfml, sfSprite *sprite,
 void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
     int enemy_id)
 {
-    precise_enemy_visibility_t visibility = 
+    precise_enemy_visibility_t visibility =
         get_cached_precise_enemy_visibility(sfml, enemy, enemy_id);
     sfSprite *sprite = enemy->current->sprite;
     sprite_properties_t props;
@@ -164,7 +200,7 @@ static int collect_visible_enemies(sfml_t *sfml,
             sfml->game->enemies[i], i);
         if (visibility.total_visibility > 0.01f) {
             visible_enemies[visible_count].enemy = sfml->game->enemies[i];
-            visible_enemies[visible_count].distance = 
+            visible_enemies[visible_count].distance =
                 sfml->game->enemies[i]->distance;
             visible_count++;
         }
@@ -175,9 +211,11 @@ static int collect_visible_enemies(sfml_t *sfml,
 static void sort_enemies_by_distance(enemy_depth_t *visible_enemies,
     int visible_count, int i)
 {
+    enemy_depth_t temp;
+
     for (int j = 0; j < visible_count - i - 1; j++) {
         if (visible_enemies[j].distance < visible_enemies[j + 1].distance) {
-            enemy_depth_t temp = visible_enemies[j];
+            temp = visible_enemies[j];
             visible_enemies[j] = visible_enemies[j + 1];
             visible_enemies[j + 1] = temp;
         }

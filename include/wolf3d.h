@@ -537,6 +537,13 @@ typedef struct {
 
 /// CODING STYLE ///
 
+typedef struct enemy_position_data_s {
+    float dx;
+    float dy;
+    float distance;
+    float relative_angle;
+} enemy_position_data_t;
+
 typedef struct sprite_properties_s {
     sfIntRect original_rect;
     sfVector2f original_pos;
