@@ -7,55 +7,63 @@
 
 #include "wolf3d.h"
 
-static void draw_hud_text_value(sfml_t *sfml, sfText *text, sfVector2f pos)
+void draw_hud_text_value(sfml_t *sfml, sfText *text, int x)
 {
-    sfText_setPosition(text, pos);
+    sfVector2u win = sfRenderWindow_getSize(sfml->window);
+    float y = win.y - (win.y / 6);
+
+    sfText_setPosition(text, (sfVector2f){x, y});
     sfRenderWindow_drawText(sfml->window, text, NULL);
     sfText_destroy(text);
 }
 
-static void draw_hud_value(sfml_t *sfml, sfFont *font, int value,
-    sfVector2f pos)
+static sfText *create_sf_text_hud(sfml_t *sfml, unsigned int font_size,
+    char *buffer)
 {
-    char buffer[32];
-    sfText *text_shadow;
     sfText *text;
 
-    snprintf(buffer, sizeof(buffer), "%03d", value);
-    text_shadow = sfText_create();
-    sfText_setFont(text_shadow, font);
-    sfText_setCharacterSize(text_shadow, 42);
-    sfText_setString(text_shadow, buffer);
-    sfText_setColor(text_shadow, sfColor_fromRGB(0, 0, 0));
-    draw_hud_text_value(sfml, text_shadow, (sfVector2f){pos.x + 2, pos.y + 2});
     text = sfText_create();
-    sfText_setFont(text, font);
-    sfText_setCharacterSize(text, 42);
+    sfText_setFont(text, sfml->fonts->doom_ui);
+    sfText_setCharacterSize(text, font_size);
     sfText_setString(text, buffer);
-    sfText_setColor(text, sfColor_fromRGB(201, 201, 201));
-    draw_hud_text_value(sfml, text, pos);
+    return text;
 }
 
-static void draw_hud_hp(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+void draw_hud_value(sfml_t *sfml, int value, int x,
+    int is_percentage)
 {
-    int hp;
-    sfVector2f pos;
+    char buffer[8];
+    sfText *text_shadow;
+    sfText *text;
+    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    unsigned int font_size = window_size.y / 10;
 
-    hp = sfml->game->player->hp;
-    pos.x = window_size.x / 2 - 160 - 315;
-    pos.y = window_size.y - 80 - 40;
-    draw_hud_value(sfml, font, hp, pos);
+    if (is_percentage)
+        snprintf(buffer, sizeof(buffer), "%03d%%", value);
+    else
+        snprintf(buffer, sizeof(buffer), "%03d", value);
+    text_shadow = create_sf_text_hud(sfml, font_size, buffer);
+    sfText_setColor(text_shadow, sfColor_fromRGB(0, 0, 0));
+    draw_hud_text_value(sfml, text_shadow, x + 6);
+    text = create_sf_text_hud(sfml, font_size, buffer);
+    sfText_setColor(text, sfColor_fromRGB(180, 180, 180));
+    draw_hud_text_value(sfml, text, x);
 }
 
-static void draw_hud_armor(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+static void draw_hud_hp(sfml_t *sfml, sfVector2u window_size)
 {
-    int armor;
-    sfVector2f pos;
+    int hp = sfml->game->player->hp;
+    int x = window_size.x / 5.55f;
 
-    armor = sfml->game->player->armor;
-    pos.x = window_size.x / 2 + 120 + 50;
-    pos.y = window_size.y - 80 - 40;
-    draw_hud_value(sfml, font, armor, pos);
+    draw_hud_value(sfml, hp, x, 1);
+}
+
+static void draw_hud_armor(sfml_t *sfml, sfVector2u window_size)
+{
+    int armor = sfml->game->player->armor;
+    int x = window_size.x / 1.72f;
+
+    draw_hud_value(sfml, armor, x, 1);
 }
 
 static int get_ammo_count(player_t *player)
@@ -72,33 +80,38 @@ static int get_ammo_count(player_t *player)
     }
 }
 
-static void draw_hud_ammo(sfml_t *sfml, sfFont *font, sfVector2u window_size)
+static void draw_hud_ammo(sfml_t *sfml, sfVector2u window_size)
 {
     player_t *player = sfml->game->player;
     int ammo_count = get_ammo_count(player);
-    sfVector2f pos;
+    int x = window_size.x / 32.5f;
 
-    pos.x = window_size.x / 2 - 320 - 425;
-    pos.y = window_size.y - 80 - 40;
-    draw_hud_value(sfml, font, ammo_count, pos);
+    draw_hud_value(sfml, ammo_count, x, 0);
 }
 
-static void draw_hud_text(sfml_t *sfml)
+static void draw_hud_frags(sfml_t *sfml, sfVector2u window_size)
 {
-    sfFont *font;
+    player_t *player = sfml->game->player;
+    int frags = player->frags;
+    int x = window_size.x / 2.925f;
+
+    draw_hud_value(sfml, frags, x, 0);
+}
+
+void draw_hud_text(sfml_t *sfml)
+{
     sfVector2u window_size;
 
-    font = sfml->fonts->doom_ui;
     window_size = sfRenderWindow_getSize(sfml->window);
-    draw_hud_hp(sfml, font, window_size);
-    draw_hud_armor(sfml, font, window_size);
-    draw_hud_ammo(sfml, font, window_size);
+    draw_hud_frags(sfml, window_size);
+    draw_hud_hp(sfml, window_size);
+    draw_hud_armor(sfml, window_size);
+    draw_hud_ammo(sfml, window_size);
 }
 
 void draw_hud(sfml_t *sfml)
 {
     sfRenderWindow_drawSprite(sfml->window, sfml->game->hud->stbar, NULL);
-    update_doom_guy_face(sfml);
     sfRenderWindow_drawSprite(sfml->window, sfml->game->hud->doom_guy, NULL);
     draw_hud_text(sfml);
 }

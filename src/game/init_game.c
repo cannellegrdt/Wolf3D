@@ -11,9 +11,9 @@ void init_game(sfml_t *sfml)
 {
     sfml->game = salloc(sizeof(game_t));
     sfml->game->game_substate = NORMAL;
+    init_player(sfml);
     init_hud(sfml);
     init_cameras(sfml);
-    init_player(sfml);
     init_weapons(sfml);
     init_mini_map(sfml);
     load_textures(sfml);
