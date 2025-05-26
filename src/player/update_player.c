@@ -7,17 +7,41 @@
 
 #include "wolf3d.h"
 
+int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y)
+{
+    float distance;
+    float rough_dx;
+    float rough_dy;
+
+    if (!sfml->game->enemies)
+        return 0;
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (sfml->game->enemies[i]->hp <= 0)
+            continue;
+        rough_dx = sfml->game->enemies[i]->world_x - new_x;
+        rough_dy = sfml->game->enemies[i]->world_y - new_y;
+        if (fabs(rough_dx) > 100.0f || fabs(rough_dy) > 100.0f)
+            continue;
+        distance = sqrt(rough_dx * rough_dx + rough_dy * rough_dy);
+        if (distance <= 20.0f)
+            return 1;
+    }
+    return 0;
+}
+
 static void apply_momentum(sfml_t *sfml, float dt_factor)
 {
     player_t *player = sfml->game->player;
     float new_x = player->x + player->momentum_x * dt_factor;
     float new_y = player->y + player->momentum_y * dt_factor;
 
-    if (!will_collide_with_wall(sfml, new_x, player->y))
+    if (!will_collide_with_wall(sfml, new_x, player->y) &&
+        !will_collide_with_enemy(sfml, new_x, player->y))
         player->x = new_x;
     else
         player->momentum_x = 0;
-    if (!will_collide_with_wall(sfml, player->x, new_y))
+    if (!will_collide_with_wall(sfml, player->x, new_y) &&
+        !will_collide_with_enemy(sfml, player->x, new_y))
         player->y = new_y;
     else
         player->momentum_y = 0;
