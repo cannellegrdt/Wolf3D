@@ -85,4 +85,5 @@ void handle_window_resize(sfml_t *sfml)
     }
     update_weapons_on_resize(sfml);
     update_menu_on_resize(sfml);
+    update_win_lose_positions(sfml);
 }

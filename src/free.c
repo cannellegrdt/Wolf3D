@@ -20,4 +20,5 @@ void free_sfml(sfml_t *sfml)
     free_cursor(sfml);
     free_window_size(sfml);
     free_window(sfml);
+    free_win_lose(sfml);
 }

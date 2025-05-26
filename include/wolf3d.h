@@ -143,7 +143,8 @@ typedef struct sfml_s sfml_t;
 
 enum GAME_STATE {
     MENU,
-    GAME
+    GAME,
+    WIN_LOSE
 };
 
 enum GAME_SUBSTATE {
@@ -509,6 +510,23 @@ typedef struct menu_s {
     saves_t *saves;
 } menu_t;
 
+typedef struct win_lose_s {
+    int is_win;
+    sfSprite *result_sprite;
+    sfTexture *result_texture;
+    menu_button_t *restart_button;
+    menu_button_t *main_menu_button;
+    menu_button_t *exit_button;
+    float game_time;
+    int enemies_killed;
+    int remaining_hp;
+    float flash_timer;
+    float fade_timer;
+    sfRectangleShape *flash_overlay;
+    sfRectangleShape *fade_overlay;
+    int transition_phase;
+} win_lose_t;
+
 typedef struct window_size_s {
     unsigned int width;
     unsigned int height;
@@ -542,6 +560,7 @@ typedef struct sfml_s {
     sound_handler_t *sound;
     window_size_t *window_size;
     transition_t *transition;
+    win_lose_t *win_lose;
 } sfml_t;
 
 typedef struct save_data_s {
@@ -1127,4 +1146,15 @@ void init_transition(sfml_t *sfml);
 int handle_transition(sfml_t *sfml);
 void handle_transition_state(sfml_t *sfml);
 void free_transition(sfml_t *sfml);
+
+/// WIN/LOSE MENU ///
+void init_win_lose(sfml_t *sfml);
+void update_win_lose(sfml_t *sfml);
+void events_win_lose(sfml_t *sfml);
+void free_win_lose(sfml_t *sfml);
+void trigger_game_win(sfml_t *sfml);
+void trigger_game_lose(sfml_t *sfml);
+void update_win_lose_positions(sfml_t *sfml);
+void update_win_lose_buttons_positions(sfml_t *sfml);
+
 #endif

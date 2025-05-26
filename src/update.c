@@ -20,6 +20,6 @@ void update(sfml_t *sfml)
 {
     update_clock(sfml);
     sfml->update_f(sfml);
-    if (sfml->state == MENU)
+    if (sfml->state == MENU || sfml->state == WIN_LOSE)
         update_mouse(sfml);
 }
