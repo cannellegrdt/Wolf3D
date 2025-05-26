@@ -537,6 +537,12 @@ typedef struct {
 
 /// CODING STYLE ///
 
+typedef struct ray_indices_s {
+    int left_ray;
+    int right_ray;
+    int ray_count;
+} ray_indices_t;
+
 typedef struct enemy_position_data_s {
     float dx;
     float dy;
@@ -750,6 +756,12 @@ typedef struct line_s {
     float x2;
     float y2;
 } line_t;
+
+typedef struct enemy_distance_s {
+    enemy_t *enemy;
+    int index;
+    float distance;
+} enemy_distance_t;
 
 /// CODING STYLE ///
 

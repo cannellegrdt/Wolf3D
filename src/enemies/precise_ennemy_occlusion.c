@@ -27,14 +27,9 @@ static enemy_position_data_t calculate_enemy_pos(player_t *player,
 static float calculate_angular_size(enemy_t *enemy, float distance)
 {
     sfVector2i enemy_size = get_enemy_frame_size(enemy->type);
+
     return atan2f((enemy_size.x * enemy->scale) / 2.0f, distance);
 }
-
-typedef struct ray_indices_s {
-    int left_ray;
-    int right_ray;
-    int ray_count;
-} ray_indices_t;
 
 static ray_indices_t calculate_ray_indices(float relative_angle,
     float angular_size)
@@ -43,7 +38,7 @@ static ray_indices_t calculate_ray_indices(float relative_angle,
     int temp;
     float left_angle = relative_angle - angular_size;
     float right_angle = relative_angle + angular_size;
-    
+
     indices.left_ray = (int)((left_angle + FOV / 2.0f) * NUM_RAYS / FOV);
     indices.right_ray = (int)((right_angle + FOV / 2.0f) * NUM_RAYS / FOV);
     indices.left_ray = fmaxf(0, fminf(NUM_RAYS - 1, indices.left_ray));
