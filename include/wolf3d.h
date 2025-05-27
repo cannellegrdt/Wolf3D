@@ -625,6 +625,18 @@ typedef struct {
 
 /// CODING STYLE ///
 
+typedef struct relative_pos_s {
+    float dx, dy;
+    float distance;
+    float angle;
+} relative_pos_t;
+
+typedef struct display_props_s {
+    float screen_x, screen_y;
+    float scale;
+    float brightness;
+} display_props_t;
+
 typedef struct ray_indices_s {
     int left_ray;
     int right_ray;
@@ -1108,6 +1120,13 @@ precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
 void draw_enemies_with_precise_occlusion(sfml_t *sfml);
 void cleanup_precise_visibility_cache(precise_visibility_manager_t *vis_mgn);
 precise_visibility_manager_t *init_precise_visibility_manager(void);
+relative_pos_t calculate_relative_position(player_t *player,
+    enemy_t *enemy);
+int check_basic_visibility(relative_pos_t pos);
+int check_line_of_sight(sfml_t *sfml, player_t *player, enemy_t *enemy);
+display_props_t calculate_display_properties(sfml_t *sfml,
+    enemy_t *enemy, relative_pos_t pos);
+int check_line_of_sight(sfml_t *sfml, player_t *player, enemy_t *enemy);
 
 /// TOOLS ///
 int print_help(void);

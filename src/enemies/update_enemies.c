@@ -7,74 +7,46 @@
 
 #include "wolf3d.h"
 
-static void calculate_sprite_scale_and_position(sfml_t *sfml, enemy_t *enemy,
-    sfVector2u window_size, float relative_angle)
-{
-    float distance_proj_plane = (window_size.x / 2.0f) / tan(FOV / 2.0f);
-    float screen_x = (window_size.x / 2.0f) +
-        (tan(relative_angle) * distance_proj_plane);
-    float sprite_scale = (distance_proj_plane / enemy->distance) * 0.525f;
-    sfIntRect sprite_rect = sfSprite_getTextureRect(enemy->current->sprite);
-    float sprite_width = sprite_rect.width * sprite_scale;
-    float sprite_height = sprite_rect.height * sprite_scale;
-    float screen_y = (window_size.y / 2.0f) - (sprite_height * 0.215f) +
-        sfml->game->player->height_offset;
-
-    screen_x -= sprite_width / 2.0f;
-    enemy->screen_x = screen_x;
-    enemy->screen_y = screen_y;
-    enemy->scale = sprite_scale;
-}
-
-static void update_sprite_properties(enemy_t *enemy)
+static void apply_sprite_transforms(enemy_t *enemy, display_props_t props)
 {
     sfSprite_setPosition(enemy->current->sprite,
-        (sfVector2f){enemy->screen_x, enemy->screen_y});
+        (sfVector2f){props.screen_x, props.screen_y});
     sfSprite_setScale(enemy->current->sprite,
-        (sfVector2f){enemy->scale, enemy->scale});
+        (sfVector2f){props.scale, props.scale});
+    sfSprite_setColor(enemy->current->sprite,
+        sfColor_fromRGB(255 * props.brightness,
+        255 * props.brightness, 255 * props.brightness));
 }
 
-static sfColor fetch_current_color(enemy_t *enemy, sfml_t *sfml,
-    float distance)
+static void update_enemy_display_data(enemy_t *enemy, relative_pos_t pos,
+    display_props_t props)
 {
-    sfColor current_color = sfSprite_getColor(enemy->current->sprite);
-    float final_brightness = apply_flashlight(sfml, enemy->world_x,
-        enemy->world_y, (1.0f / (1.0f + distance * 0.004f)));
-
-    current_color.r = (sfUint8)(255 * final_brightness);
-    current_color.g = (sfUint8)(255 * final_brightness);
-    current_color.b = (sfUint8)(255 * final_brightness);
-    current_color.a = 255;
-    return current_color;
+    enemy->distance = pos.distance;
+    enemy->screen_x = props.screen_x;
+    enemy->screen_y = props.screen_y;
+    enemy->scale = props.scale;
 }
 
-static void update_enemy_pos(sfml_t *sfml, enemy_t *enemy, int enemy_id)
+static void update_enemy_pos(sfml_t *sfml, enemy_t *enemy)
 {
     player_t *player = sfml->game->player;
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    float dx = enemy->world_x - player->x;
-    float dy = enemy->world_y - player->y;
-    float dist = sqrt(dx * dx + dy * dy);
-    float angle = normalize_angle_range(atan2(dy, dx) - player->angle);
-    enemy_visibility_t visibility;
-
     enemy->visible = 0;
-    if (dist >= 0.1f && dist <= 500.0f && fabs(angle) <= (FOV / 2.0f) + 0.2f) {
-        visibility = get_enemy_visibility(sfml, enemy, enemy_id);
-        enemy->visible = (visibility.slice_count > 0) ? 1 : enemy->visible;
-    }
-    if (!enemy->visible)
+    relative_pos_t pos = calculate_relative_position(player, enemy);
+    if (!check_basic_visibility(pos))
         return;
-    enemy->distance = dist;
-    calculate_sprite_scale_and_position(sfml, enemy, window_size, angle);
-    update_sprite_properties(enemy);
-    sfSprite_setColor(enemy->current->sprite, fetch_current_color(enemy, sfml,
-        dist));
+    if (!check_line_of_sight(sfml, player, enemy)) {
+        enemy->visible = 0;
+        return;
+    }
+    enemy->visible = 1;
+    display_props_t props = calculate_display_properties(sfml, enemy, pos);
+    update_enemy_display_data(enemy, pos, props);
+    apply_sprite_transforms(enemy, props);
 }
 
-void update_enemy(sfml_t *sfml, enemy_t *enemy, int enemy_id)
+void update_enemy(sfml_t *sfml, enemy_t *enemy)
 {
-    update_enemy_pos(sfml, enemy, enemy_id);
+    update_enemy_pos(sfml, enemy);
     if (enemy->current == enemy->death &&
         enemy->current->current_frame == enemy->current->frames - 1)
         return;
@@ -130,10 +102,8 @@ static void update_visible_enemies(sfml_t *sfml,
     enemy_distance_t *enemies_by_distance, int visible_count)
 {
     for (int i = 0; i < visible_count; i++) {
-        update_enemy_pos(sfml, enemies_by_distance[i].enemy,
-            enemies_by_distance[i].index);
-        update_enemy(sfml, enemies_by_distance[i].enemy,
-            enemies_by_distance[i].index);
+        update_enemy_pos(sfml, enemies_by_distance[i].enemy);
+        update_enemy(sfml, enemies_by_distance[i].enemy);
     }
 }
 
@@ -145,8 +115,8 @@ static void update_distant_enemies(sfml_t *sfml)
         distance = calculate_enemy_distance(sfml->game->enemies[i],
             sfml->game->player);
         if (distance >= 500.0f) {
-            update_enemy_pos(sfml, sfml->game->enemies[i], i);
-            update_enemy(sfml, sfml->game->enemies[i], i);
+            update_enemy_pos(sfml, sfml->game->enemies[i]);
+            update_enemy(sfml, sfml->game->enemies[i]);
         }
     }
 }
