@@ -11,6 +11,7 @@ relative_pos_t calculate_relative_position(player_t *player,
     enemy_t *enemy)
 {
     relative_pos_t pos;
+
     pos.dx = enemy->world_x - player->x;
     pos.dy = enemy->world_y - player->y;
     pos.distance = sqrt(pos.dx * pos.dx + pos.dy * pos.dy);

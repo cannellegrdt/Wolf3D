@@ -26,9 +26,11 @@ static int collect_visible_enemies(sfml_t *sfml,
 static void sort_enemies_by_distance(enemy_depth_t *visible_enemies,
     int visible_count, int i)
 {
+    enemy_depth_t temp;
+
     for (int j = 0; j < visible_count - i - 1; j++) {
         if (visible_enemies[j].distance < visible_enemies[j + 1].distance) {
-            enemy_depth_t temp = visible_enemies[j];
+            temp = visible_enemies[j];
             visible_enemies[j] = visible_enemies[j + 1];
             visible_enemies[j + 1] = temp;
         }

@@ -30,8 +30,11 @@ static void update_enemy_display_data(enemy_t *enemy, relative_pos_t pos,
 static void update_enemy_pos(sfml_t *sfml, enemy_t *enemy)
 {
     player_t *player = sfml->game->player;
+    display_props_t props;
+    relative_pos_t pos;
+
     enemy->visible = 0;
-    relative_pos_t pos = calculate_relative_position(player, enemy);
+    pos = calculate_relative_position(player, enemy);
     if (!check_basic_visibility(pos))
         return;
     if (!check_line_of_sight(sfml, player, enemy)) {
@@ -39,7 +42,7 @@ static void update_enemy_pos(sfml_t *sfml, enemy_t *enemy)
         return;
     }
     enemy->visible = 1;
-    display_props_t props = calculate_display_properties(sfml, enemy, pos);
+    props = calculate_display_properties(sfml, enemy, pos);
     update_enemy_display_data(enemy, pos, props);
     apply_sprite_transforms(enemy, props);
 }
