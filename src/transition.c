@@ -65,9 +65,9 @@ void init_transition(sfml_t *sfml)
 static void handle_start_transition(sfml_t *sfml)
 {
     sfRenderWindow_clear(sfml->window, sfBlack);
-    draw_game(sfml);
-    update_enemies(sfml);
+    update_enemies(sfml, sfml->game->ai_manager);
     draw_enemies(sfml);
+    draw_game(sfml);
     save_screen_sprite(sfml, &sfml->transition->back,
         &sfml->transition->back_texture);
     sfRenderWindow_clear(sfml->window, sfBlack);
@@ -115,6 +115,21 @@ static void free_columns(sfml_t *sfml)
         if (sfml->transition->columns[i])
             sfSprite_destroy(sfml->transition->columns[i]);
     }
+}
+
+void handle_transition_state(sfml_t *sfml)
+{
+    int end = 0;
+
+    if (sfml->music->current == sfml->music->menu_music)
+        change_music(sfml, sfml->music->music);
+    if (sfml->transition->active) {
+        free_transition(sfml);
+        init_transition(sfml);
+    }
+    while (!end)
+        end = handle_transition(sfml);
+    sfml->menu->game_started = 1;
 }
 
 void free_transition(sfml_t *sfml)

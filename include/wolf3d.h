@@ -133,8 +133,8 @@
     #define CONTROLLER_DEADZONE 30.0f
     #define CONTROLLER_ID 0
 
-    #define NUM_ENEMIES 15
-    #define ENEMY_SPEED 1.0f
+    #define NUM_ENEMIES 25
+    #define ENEMY_SPEED 1.5f
 
 extern char **menu_sections;
 extern char **options_sections;
@@ -143,7 +143,8 @@ typedef struct sfml_s sfml_t;
 
 enum GAME_STATE {
     MENU,
-    GAME
+    GAME,
+    WIN_LOSE
 };
 
 enum GAME_SUBSTATE {
@@ -170,6 +171,22 @@ enum ENEMY {
     SHOTGUY,
     IMP
 };
+
+typedef enum {
+    AI_STATE_DIRECT,
+    AI_STATE_WALL_FOLLOW,
+    AI_STATE_SEARCH
+} ai_state_t;
+
+typedef struct enemy_ai_data_s {
+    ai_state_t state;
+    float last_player_x;
+    float last_player_y;
+    float wall_follow_angle;
+    int wall_follow_clockwise;
+    int stuck_counter;
+    int update_frame;
+} enemy_ai_data_t;
 
 typedef struct {
     sfSound *sound;
@@ -238,6 +255,23 @@ typedef struct particle_s {
     float impact_x;
     float impact_y;
 } particle_t;
+
+typedef struct enemy_visibility_s {
+    float left_visibility;
+    float right_visibility;
+    float total_visibility;
+    int slice_count;
+    int left_slice;
+    int right_slice;
+} enemy_visibility_t;
+
+typedef struct {
+    int start_ray;
+    int end_ray;
+    int visible_rays;
+    float *visibility_mask;
+    float total_visibility;
+} precise_enemy_visibility_t;
 
 typedef struct enemy_s {
     float x;
@@ -312,6 +346,8 @@ typedef struct player_s {
     weapon_t *weapon;
     int flashlight_active;
     float muzzle_flash_timer;
+    float cos_angle;
+    float sin_angle;
 } player_t;
 
 typedef struct ray_data_s {
@@ -364,6 +400,41 @@ typedef struct bullet_impact_s {
     int hit_found;
 } bullet_impact_t;
 
+typedef struct enemy_ai_manager_s {
+    enemy_ai_data_t ai_cache[NUM_ENEMIES];
+    int current_frame;
+} enemy_ai_manager_t;
+
+typedef struct visibility_cache_s {
+    float player_x, player_y, player_angle;
+    float enemy_x, enemy_y;
+    enemy_visibility_t visibility;
+    int frame_calculated;
+} visibility_cache_t;
+
+typedef struct visibility_context_s {
+    visibility_cache_t cache[NUM_ENEMIES];
+    int current_frame;
+} visibility_context_t;
+
+typedef struct precise_visibility_cache_s {
+    int enemy_id;
+    float last_player_x, last_player_y, last_player_angle;
+    float last_enemy_x, last_enemy_y;
+    precise_enemy_visibility_t cached_visibility;
+    int frame_calculated;
+} precise_visibility_cache_t;
+
+typedef struct visibility_manager_s {
+    precise_visibility_cache_t cache[NUM_ENEMIES];
+    int current_frame;
+} visibility_manager_t;
+
+typedef struct precise_visibility_manager_s {
+    precise_visibility_cache_t visibility_cache[NUM_ENEMIES];
+    int current_visibility_frame;
+} precise_visibility_manager_t;
+
 typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
@@ -380,6 +451,9 @@ typedef struct game_s {
     particle_t **firesparks;
     particle_t **dusts;
     enemy_t **enemies;
+    enemy_ai_manager_t *ai_manager;
+    visibility_context_t visibility_ctx;
+    precise_visibility_manager_t *visibility_manager;
 } game_t;
 
 typedef struct config_s {
@@ -465,6 +539,23 @@ typedef struct menu_s {
     saves_t *saves;
 } menu_t;
 
+typedef struct win_lose_s {
+    int is_win;
+    sfSprite *result_sprite;
+    sfTexture *result_texture;
+    menu_button_t *restart_button;
+    menu_button_t *main_menu_button;
+    menu_button_t *exit_button;
+    float game_time;
+    int enemies_killed;
+    int remaining_hp;
+    float flash_timer;
+    float fade_timer;
+    sfRectangleShape *flash_overlay;
+    sfRectangleShape *fade_overlay;
+    int transition_phase;
+} win_lose_t;
+
 typedef struct window_size_s {
     unsigned int width;
     unsigned int height;
@@ -498,6 +589,7 @@ typedef struct sfml_s {
     sound_handler_t *sound;
     window_size_t *window_size;
     transition_t *transition;
+    win_lose_t *win_lose;
 } sfml_t;
 
 typedef struct save_data_s {
@@ -532,6 +624,33 @@ typedef struct {
 } input_state_t;
 
 /// CODING STYLE ///
+
+typedef struct ray_indices_s {
+    int left_ray;
+    int right_ray;
+    int ray_count;
+} ray_indices_t;
+
+typedef struct enemy_position_data_s {
+    float dx;
+    float dy;
+    float distance;
+    float relative_angle;
+} enemy_position_data_t;
+
+typedef struct sprite_properties_s {
+    sfIntRect original_rect;
+    sfVector2f original_pos;
+    sfVector2f scale;
+} sprite_properties_t;
+
+typedef struct visibility_points_s {
+    int left_visible;
+    int center_visible;
+    int right_visible;
+    float visible_parts;
+} visibility_points_t;
+
 typedef struct layout_info_s {
     float scale;
     float char_width;
@@ -704,6 +823,19 @@ typedef struct wall_check_args_s {
     float dy;
 } wall_check_args_t;
 
+typedef struct line_s {
+    float x1;
+    float y1;
+    float x2;
+    float y2;
+} line_t;
+
+typedef struct enemy_distance_s {
+    enemy_t *enemy;
+    int index;
+    float distance;
+} enemy_distance_t;
+
 typedef struct enemy_params_s {
     sfVector2i frame_size;
     char *name;
@@ -724,6 +856,7 @@ void events(sfml_t *sfml);
 void draw(sfml_t *sfml);
 void draw_game(sfml_t *sfml);
 void update(sfml_t *sfml);
+void game_over(sfml_t *sfml);
 void free_sfml(sfml_t *sfml);
 
 /// WINDOW ///
@@ -938,13 +1071,43 @@ void draw_particles(sfml_t *sfml);
 
 /// ENEMIES ///
 void init_enemies(sfml_t *sfml);
-void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy);
-void update_enemies(sfml_t *sfml);
+float calculate_direction_to_player(sfml_t *sfml, enemy_t *enemy);
+int is_position_free(sfml_t *sfml, float x, float y);
+void update_enemy_position(enemy_t *enemy, float new_x, float new_y);
+int try_direct_movement(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
+float get_dir(int index);
+void move_towards_player(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
+void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
+int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y);
+void update_enemies(sfml_t *sfml, enemy_ai_manager_t *ai_mgr);
+void cleanup_enemy_pathfinding(enemy_ai_manager_t *ai_mgr);
 void update_enemy_anims(enemy_t *enemy);
 void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
 void hurt_enemy(sfml_t *sfml, enemy_t *enemy);
+void handle_enemy_attack(sfml_t *sfml, enemy_t *enemy);
 void draw_enemies(sfml_t *sfml);
 void free_enemies(sfml_t *sfml);
+void attack_player(sfml_t *sfml, enemy_t *enemy);
+float calculate_enemy_visibility_percentage(sfml_t *sfml, enemy_t *enemy);
+int has_clear_line_of_sight(sfml_t *sfml, line_t line);
+int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
+sfVector2i get_enemy_frame_size(enum ENEMY type);
+int is_point_visible(sfml_t *sfml, float x, float y);
+void handle_enemy_death(enemy_t *enemy);
+void update_visibility_frame(sfml_t *sfml);
+float calculate_enemy_distance(enemy_t *enemy, player_t *player);
+enemy_ai_manager_t *init_enemy_pathfinding(void);
+void update_pathfinding_frame(enemy_ai_manager_t *ai_mgr);
+enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id);
+precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy);
+void draw_enemies_with_precise_occlusion(sfml_t *sfml);
+void cleanup_precise_visibility_cache(precise_visibility_manager_t *vis_mgn);
+precise_visibility_manager_t *init_precise_visibility_manager(void);
 
 /// TOOLS ///
 int print_help(void);
@@ -1012,5 +1175,17 @@ void parse_player_data(const char *json_content, save_data_t *data);
 /// TRANSITION ///
 void init_transition(sfml_t *sfml);
 int handle_transition(sfml_t *sfml);
+void handle_transition_state(sfml_t *sfml);
 void free_transition(sfml_t *sfml);
+
+/// WIN/LOSE MENU ///
+void init_win_lose(sfml_t *sfml);
+void update_win_lose(sfml_t *sfml);
+void events_win_lose(sfml_t *sfml);
+void free_win_lose(sfml_t *sfml);
+void trigger_game_win(sfml_t *sfml);
+void trigger_game_lose(sfml_t *sfml);
+void update_win_lose_positions(sfml_t *sfml);
+void update_win_lose_buttons_positions(sfml_t *sfml);
+
 #endif

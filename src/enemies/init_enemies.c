@@ -7,7 +7,7 @@
 
 #include "wolf3d.h"
 
-static sfVector2i get_enemy_frame_size(enum ENEMY type)
+sfVector2i get_enemy_frame_size(enum ENEMY type)
 {
     switch (type) {
         case SHOTGUY:
@@ -27,7 +27,7 @@ static void init_enemy_anims(enemy_t *enemy, char *enemy_name, sfVector2i size)
     char *hurt_anim_name = my_strcat(enemy_name, "_hurt");
 
     enemy->walk = create_sprite_sheet(walk_anim_name, size.x, size.y, 4);
-    enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 2);
+    enemy->shoot = create_sprite_sheet(shoot_anim_name, size.x, size.y, 6);
     enemy->death = create_sprite_sheet(death_anim_name, size.x, size.y, 5);
     enemy->hurt = create_sprite_sheet(hurt_anim_name, size.x, size.y, 2);
     enemy->current = enemy->walk;
@@ -88,4 +88,5 @@ void init_enemies(sfml_t *sfml)
     sfml->game->enemies = salloc(sizeof(enemy_t *) * NUM_ENEMIES);
     for (int i = 0; i < NUM_ENEMIES; i++)
         sfml->game->enemies[i] = init_enemy(sfml);
+    init_enemy_pathfinding();
 }

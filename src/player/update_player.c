@@ -7,17 +7,66 @@
 
 #include "wolf3d.h"
 
+static float calculate_distance(float x1, float y1, float x2, float y2)
+{
+    float dx = x2 - x1;
+    float dy = y2 - y1;
+
+    return sqrt(dx * dx + dy * dy);
+}
+
+int check_enemy_collision(enemy_t *enemy, player_t *player,
+    float new_x, float new_y)
+{
+    float distance_current;
+    float distance_new;
+
+    if (enemy->hp <= 0)
+        return 0;
+    if (!(fabs(enemy->world_x - player->x) <= 100.0f &&
+        fabs(enemy->world_y - player->y) <= 100.0f))
+        return 0;
+    distance_current = calculate_distance(enemy->world_x,
+        enemy->world_y, player->x, player->y);
+    distance_new = calculate_distance(enemy->world_x,
+        enemy->world_y, new_x, new_y);
+    if ((distance_current > 25.0f && distance_new > 25.0f) ||
+        distance_new >= distance_current - 0.1f)
+        return 0;
+    if (!((new_x - player->x) * (enemy->world_x - player->x) +
+    (new_y - player->y)
+        * (enemy->world_y - player->y) > 0))
+        return 0;
+    return (distance_new <= 20.0f);
+}
+
+int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y)
+{
+    player_t *player = sfml->game->player;
+
+    if (!sfml->game->enemies)
+        return 0;
+    for (int i = 0; i < NUM_ENEMIES; i++) {
+        if (check_enemy_collision(sfml->game->enemies[i],
+            player, new_x, new_y))
+            return 1;
+    }
+    return 0;
+}
+
 static void apply_momentum(sfml_t *sfml, float dt_factor)
 {
     player_t *player = sfml->game->player;
     float new_x = player->x + player->momentum_x * dt_factor;
     float new_y = player->y + player->momentum_y * dt_factor;
 
-    if (!will_collide_with_wall(sfml, new_x, player->y))
+    if (!will_collide_with_wall(sfml, new_x, player->y) &&
+        !will_collide_with_enemy(sfml, new_x, player->y))
         player->x = new_x;
     else
         player->momentum_x = 0;
-    if (!will_collide_with_wall(sfml, player->x, new_y))
+    if (!will_collide_with_wall(sfml, player->x, new_y) &&
+        !will_collide_with_enemy(sfml, player->x, new_y))
         player->y = new_y;
     else
         player->momentum_y = 0;
@@ -47,19 +96,17 @@ static void handle_mouse_movement(sfml_t *sfml)
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
     int center_x = window_size.x / 2;
     int center_y = window_size.y / 2;
-    float movement;
+    player_t *player = sfml->game->player;
+    float mvt;
 
     if (mouse_pos.x != center_x) {
-        sfml->game->player->angle += (mouse_pos.x - center_x) *
-            MOUSE_SENSITIVITY;
-        sfml->game->player->angle = normalize_angle(sfml->game->player->angle);
+        player->angle += (mouse_pos.x - center_x) * MOUSE_SENSITIVITY;
+        player->angle = normalize_angle(sfml->game->player->angle);
     }
     if (mouse_pos.y != center_y && !keyboard_movement()) {
-        movement = (center_y - mouse_pos.y) * MOUSE_SENSITIVITY * 10;
-        sfml->game->player->momentum_x += cos(sfml->game->player->angle)
-            * movement;
-        sfml->game->player->momentum_y += sin(sfml->game->player->angle)
-            * movement;
+        mvt = (center_y - mouse_pos.y) * MOUSE_SENSITIVITY * 10;
+        player->momentum_x += cos(sfml->game->player->angle) * mvt;
+        player->momentum_y += sin(sfml->game->player->angle) * mvt;
     }
     sfMouse_setPositionRenderWindow((sfVector2i){center_x, center_y},
         sfml->window);

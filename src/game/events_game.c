@@ -56,6 +56,10 @@ static void handle_keys(sfml_t *sfml)
         free_enemies(sfml);
         generate_procedural_map(sfml);
         init_enemies(sfml);
+        if (sfml->game->ai_manager) {
+            cleanup_enemy_pathfinding(sfml->game->ai_manager);
+            sfml->game->ai_manager = init_enemy_pathfinding();
+        }
     }
     if (sfml->event.key.code == sfKeyTab) {
         render_mini_map(sfml);

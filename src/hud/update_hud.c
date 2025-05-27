@@ -23,6 +23,11 @@ void update_doomguy_face(sfml_t *sfml, hud_t *hud)
 {
     hud->doomguy_anim_clock += sfml->clocks->deltaTime;
     if (hud->doomguy_anim_clock >= FRAME_DURATION * 4) {
+        if (sfml->game->hud->doomguy_face_column >= 4) {
+            sfml->game->hud->doomguy_face_column = 0;
+            regular_doom_face(sfml);
+            return;
+        }
         if (rand() % 2 == 0)
             regular_doom_face(sfml);
         hud->doomguy_anim_clock = 0;
