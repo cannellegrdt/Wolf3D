@@ -9,6 +9,6 @@
 
 void draw_enemies(sfml_t *sfml)
 {
-    update_visibility_frame();
+    update_visibility_frame(sfml);
     draw_enemies_with_precise_occlusion(sfml);
 }

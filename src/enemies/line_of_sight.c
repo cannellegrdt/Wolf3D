@@ -7,9 +7,6 @@
 
 #include "wolf3d.h"
 
-static visibility_cache_t cache[NUM_ENEMIES];
-static int current_frame = 0;
-
 static visibility_points_t check_enemy_points_visibility(sfml_t *sfml,
     enemy_t *enemy)
 {
@@ -89,9 +86,10 @@ enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
     int enemy_id)
 {
     player_t *player = sfml->game->player;
-    visibility_cache_t *cached = &cache[enemy_id];
+    visibility_context_t *ctx = &sfml->game->visibility_ctx;
+    visibility_cache_t *cached = &ctx->cache[enemy_id];
 
-    if (cached->frame_calculated == current_frame &&
+    if (cached->frame_calculated == ctx->current_frame &&
         fabs(cached->player_x - player->x) < 2.0f &&
         fabs(cached->player_y - player->y) < 2.0f &&
         fabs(cached->enemy_x - enemy->world_x) < 2.0f &&
@@ -104,15 +102,17 @@ enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
     cached->player_angle = player->angle;
     cached->enemy_x = enemy->world_x;
     cached->enemy_y = enemy->world_y;
-    cached->frame_calculated = current_frame;
+    cached->frame_calculated = ctx->current_frame;
     return cached->visibility;
 }
 
-void update_visibility_frame(void)
+void update_visibility_frame(sfml_t *sfml)
 {
-    current_frame++;
-    if (current_frame > 1000000)
-        current_frame = 0;
+    visibility_context_t *ctx = &sfml->game->visibility_ctx;
+
+    ctx->current_frame++;
+    if (ctx->current_frame > 1000000)
+        ctx->current_frame = 0;
 }
 
 int has_clear_line_of_sight(sfml_t *sfml, line_t line)

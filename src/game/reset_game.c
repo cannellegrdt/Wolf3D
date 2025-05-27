@@ -15,6 +15,10 @@ static void frees_game(sfml_t *sfml)
     free_hud(sfml);
     if (sfml->game->ai_manager)
         cleanup_enemy_pathfinding(sfml->game->ai_manager);
+    if (sfml->game->visibility_manager) {
+        cleanup_precise_visibility_cache(sfml->game->visibility_manager);
+        sfml->game->visibility_manager = init_precise_visibility_manager();
+    }
 }
 
 void reset_game(sfml_t *sfml)

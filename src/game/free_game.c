@@ -7,9 +7,17 @@
 
 #include "wolf3d.h"
 
+void free_game_2(sfml_t *sfml)
+{
+    if (sfml->game && sfml->game->visibility_manager) {
+        cleanup_precise_visibility_cache(sfml->game->visibility_manager);
+        sfml->game->visibility_manager = NULL;
+    }
+}
+
 void free_game(sfml_t *sfml)
 {
-    cleanup_precise_visibility_cache();
+    free_game_2(sfml);
     free_cameras(sfml);
     free_player(sfml);
     free_enemies(sfml);

@@ -7,16 +7,14 @@
 
 #include "wolf3d.h"
 
-static precise_visibility_cache_t visibility_cache[NUM_ENEMIES];
-static int current_visibility_frame = 0;
-
-precise_enemy_visibility_t get_cached_precise_enemy_visibility(sfml_t *sfml,
-    enemy_t *enemy, int enemy_id)
+static precise_enemy_visibility_t get_cached_precise_enemy_visibility(
+    sfml_t *sfml, enemy_t *enemy, int id,
+    precise_visibility_manager_t *vis_manager)
 {
     player_t *player = sfml->game->player;
-    precise_visibility_cache_t *cache = &visibility_cache[enemy_id];
+    precise_visibility_cache_t *cache = &vis_manager->visibility_cache[id];
 
-    if (cache->frame_calculated == current_visibility_frame &&
+    if (cache->frame_calculated == vis_manager->current_visibility_frame &&
         fabs(cache->last_player_x - player->x) < 5.0f &&
         fabs(cache->last_player_y - player->y) < 5.0f &&
         fabs(cache->last_player_angle - player->angle) < 0.02f &&
@@ -31,7 +29,7 @@ precise_enemy_visibility_t get_cached_precise_enemy_visibility(sfml_t *sfml,
     cache->last_player_angle = player->angle;
     cache->last_enemy_x = enemy->world_x;
     cache->last_enemy_y = enemy->world_y;
-    cache->frame_calculated = current_visibility_frame;
+    cache->frame_calculated = vis_manager->current_visibility_frame;
     return cache->cached_visibility;
 }
 
@@ -70,11 +68,12 @@ static void draw_enemy_with_partial_occlusion(sfml_t *sfml, sfSprite *sprite,
     }
 }
 
-void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
-    int enemy_id)
+static void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id, precise_visibility_manager_t *vis_manager)
 {
     precise_enemy_visibility_t visibility =
-        get_cached_precise_enemy_visibility(sfml, enemy, enemy_id);
+        get_cached_precise_enemy_visibility(sfml, enemy, enemy_id,
+            vis_manager);
     sfSprite *sprite = enemy->current->sprite;
     sprite_properties_t props;
 
@@ -91,17 +90,17 @@ void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
 }
 
 static int collect_visible_enemies(sfml_t *sfml,
-    enemy_depth_t *visible_enemies)
+    enemy_depth_t *visible_enemies, precise_visibility_manager_t *vis_manager)
 {
     int visible_count = 0;
     precise_enemy_visibility_t visibility;
 
-    current_visibility_frame++;
+    vis_manager->current_visibility_frame++;
     for (int i = 0; i < NUM_ENEMIES; i++) {
         if (!sfml->game->enemies[i]->visible)
             continue;
         visibility = get_cached_precise_enemy_visibility(sfml,
-            sfml->game->enemies[i], i);
+            sfml->game->enemies[i], i, vis_manager);
         if (visibility.total_visibility > 0.01f) {
             visible_enemies[visible_count].enemy = sfml->game->enemies[i];
             visible_enemies[visible_count].distance =
@@ -136,7 +135,7 @@ static int find_enemy_id(sfml_t *sfml, enemy_t *target_enemy)
 }
 
 static void draw_visible_enemies(sfml_t *sfml, enemy_depth_t *visible_enemies,
-    int visible_count)
+    int visible_count, precise_visibility_manager_t *vis_manager)
 {
     int enemy_id = -1;
 
@@ -144,26 +143,36 @@ static void draw_visible_enemies(sfml_t *sfml, enemy_depth_t *visible_enemies,
         enemy_id = find_enemy_id(sfml, visible_enemies[i].enemy);
         if (enemy_id != -1)
             draw_enemy_with_precise_occlusion(sfml, visible_enemies[i].enemy,
-                enemy_id);
+                enemy_id, vis_manager);
     }
 }
 
 void draw_enemies_with_precise_occlusion(sfml_t *sfml)
 {
     enemy_depth_t visible_enemies[NUM_ENEMIES];
-    int visible_count = collect_visible_enemies(sfml, visible_enemies);
+    precise_visibility_manager_t *vis_manager = sfml->game->visibility_manager;
+    int visible_count;
 
+    if (!vis_manager)
+        return;
+    visible_count = collect_visible_enemies(sfml, visible_enemies,
+        vis_manager);
     for (int i = 0; i < visible_count - 1; i++)
         sort_enemies_by_distance(visible_enemies, visible_count, i);
-    draw_visible_enemies(sfml, visible_enemies, visible_count);
+    draw_visible_enemies(sfml, visible_enemies, visible_count, vis_manager);
 }
 
-void cleanup_precise_visibility_cache(void)
+void cleanup_precise_visibility_cache(precise_visibility_manager_t *vis_mgn)
 {
+    if (!vis_mgn)
+        return;
     for (int i = 0; i < NUM_ENEMIES; i++) {
-        if (visibility_cache[i].cached_visibility.visibility_mask) {
-            free(visibility_cache[i].cached_visibility.visibility_mask);
-            visibility_cache[i].cached_visibility.visibility_mask = NULL;
+        if (vis_mgn->visibility_cache[i].cached_visibility.visibility_mask) {
+            free(vis_mgn->visibility_cache[i].cached_visibility.
+                visibility_mask);
+            vis_mgn->visibility_cache[i].cached_visibility.visibility_mask =
+            NULL;
         }
     }
+    free(vis_mgn);
 }

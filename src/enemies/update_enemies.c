@@ -48,7 +48,7 @@ static sfColor fetch_current_color(enemy_t *enemy, sfml_t *sfml,
     return current_color;
 }
 
-static void update_enemy_position(sfml_t *sfml, enemy_t *enemy, int enemy_id)
+static void update_enemy_pos(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 {
     player_t *player = sfml->game->player;
     sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
@@ -74,7 +74,7 @@ static void update_enemy_position(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 
 void update_enemy(sfml_t *sfml, enemy_t *enemy, int enemy_id)
 {
-    update_enemy_position(sfml, enemy, enemy_id);
+    update_enemy_pos(sfml, enemy, enemy_id);
     if (enemy->current == enemy->death &&
         enemy->current->current_frame == enemy->current->frames - 1)
         return;
@@ -130,7 +130,7 @@ static void update_visible_enemies(sfml_t *sfml,
     enemy_distance_t *enemies_by_distance, int visible_count)
 {
     for (int i = 0; i < visible_count; i++) {
-        update_enemy_position(sfml, enemies_by_distance[i].enemy,
+        update_enemy_pos(sfml, enemies_by_distance[i].enemy,
             enemies_by_distance[i].index);
         update_enemy(sfml, enemies_by_distance[i].enemy,
             enemies_by_distance[i].index);
@@ -145,7 +145,7 @@ static void update_distant_enemies(sfml_t *sfml)
         distance = calculate_enemy_distance(sfml->game->enemies[i],
             sfml->game->player);
         if (distance >= 500.0f) {
-            update_enemy_position(sfml, sfml->game->enemies[i], i);
+            update_enemy_pos(sfml, sfml->game->enemies[i], i);
             update_enemy(sfml, sfml->game->enemies[i], i);
         }
     }

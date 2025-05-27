@@ -293,15 +293,6 @@ typedef struct enemy_s {
     sprite_sheet_t *current;
 } enemy_t;
 
-enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
-    int enemy_id);
-precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
-    enemy_t *enemy);
-void draw_enemy_with_precise_occlusion(sfml_t *sfml, enemy_t *enemy,
-    int enemy_id);
-void draw_enemies_with_precise_occlusion(sfml_t *sfml);
-void cleanup_precise_visibility_cache(void);
-
 typedef struct {
     enemy_t *enemy;
     float distance;
@@ -414,6 +405,36 @@ typedef struct enemy_ai_manager_s {
     int current_frame;
 } enemy_ai_manager_t;
 
+typedef struct visibility_cache_s {
+    float player_x, player_y, player_angle;
+    float enemy_x, enemy_y;
+    enemy_visibility_t visibility;
+    int frame_calculated;
+} visibility_cache_t;
+
+typedef struct visibility_context_s {
+    visibility_cache_t cache[NUM_ENEMIES];
+    int current_frame;
+} visibility_context_t;
+
+typedef struct precise_visibility_cache_s {
+    int enemy_id;
+    float last_player_x, last_player_y, last_player_angle;
+    float last_enemy_x, last_enemy_y;
+    precise_enemy_visibility_t cached_visibility;
+    int frame_calculated;
+} precise_visibility_cache_t;
+
+typedef struct visibility_manager_s {
+    precise_visibility_cache_t cache[NUM_ENEMIES];
+    int current_frame;
+} visibility_manager_t;
+
+typedef struct precise_visibility_manager_s {
+    precise_visibility_cache_t visibility_cache[NUM_ENEMIES];
+    int current_visibility_frame;
+} precise_visibility_manager_t;
+
 typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
@@ -431,6 +452,8 @@ typedef struct game_s {
     particle_t **dusts;
     enemy_t **enemies;
     enemy_ai_manager_t *ai_manager;
+    visibility_context_t visibility_ctx;
+    precise_visibility_manager_t *visibility_manager;
 } game_t;
 
 typedef struct config_s {
@@ -621,27 +644,12 @@ typedef struct sprite_properties_s {
     sfVector2f scale;
 } sprite_properties_t;
 
-typedef struct visibility_cache_s {
-    float player_x, player_y, player_angle;
-    float enemy_x, enemy_y;
-    enemy_visibility_t visibility;
-    int frame_calculated;
-} visibility_cache_t;
-
 typedef struct visibility_points_s {
     int left_visible;
     int center_visible;
     int right_visible;
     float visible_parts;
 } visibility_points_t;
-
-typedef struct precise_visibility_cache_s {
-    int enemy_id;
-    float last_player_x, last_player_y, last_player_angle;
-    float last_enemy_x, last_enemy_y;
-    precise_enemy_visibility_t cached_visibility;
-    int frame_calculated;
-} precise_visibility_cache_t;
 
 typedef struct layout_info_s {
     float scale;
@@ -1063,6 +1071,14 @@ void draw_particles(sfml_t *sfml);
 
 /// ENEMIES ///
 void init_enemies(sfml_t *sfml);
+float calculate_direction_to_player(sfml_t *sfml, enemy_t *enemy);
+int is_position_free(sfml_t *sfml, float x, float y);
+void update_enemy_position(enemy_t *enemy, float new_x, float new_y);
+int try_direct_movement(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
+float get_dir(int index);
+void move_towards_player(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
 void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy, int enemy_id,
     enemy_ai_manager_t *ai_mgr);
 int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y);
@@ -1081,10 +1097,17 @@ int is_enemy_visible_with_walls(sfml_t *sfml, enemy_t *enemy);
 sfVector2i get_enemy_frame_size(enum ENEMY type);
 int is_point_visible(sfml_t *sfml, float x, float y);
 void handle_enemy_death(enemy_t *enemy);
-void update_visibility_frame(void);
+void update_visibility_frame(sfml_t *sfml);
 float calculate_enemy_distance(enemy_t *enemy, player_t *player);
 enemy_ai_manager_t *init_enemy_pathfinding(void);
 void update_pathfinding_frame(enemy_ai_manager_t *ai_mgr);
+enemy_visibility_t get_enemy_visibility(sfml_t *sfml, enemy_t *enemy,
+    int enemy_id);
+precise_enemy_visibility_t calculate_precise_enemy_visibility(sfml_t *sfml,
+    enemy_t *enemy);
+void draw_enemies_with_precise_occlusion(sfml_t *sfml);
+void cleanup_precise_visibility_cache(precise_visibility_manager_t *vis_mgn);
+precise_visibility_manager_t *init_precise_visibility_manager(void);
 
 /// TOOLS ///
 int print_help(void);
