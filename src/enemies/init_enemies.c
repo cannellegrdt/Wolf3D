@@ -88,5 +88,5 @@ void init_enemies(sfml_t *sfml)
     sfml->game->enemies = salloc(sizeof(enemy_t *) * NUM_ENEMIES);
     for (int i = 0; i < NUM_ENEMIES; i++)
         sfml->game->enemies[i] = init_enemy(sfml);
-    init_enemy_pathfinding();
+    sfml->game->ai_manager = init_enemy_pathfinding();
 }

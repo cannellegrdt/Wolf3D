@@ -50,7 +50,6 @@ void free_win_lose(sfml_t *sfml)
 {
     if (!sfml->win_lose)
         return;
-    sfRenderWindow_setMouseCursorVisible(sfml->window, 0);
     free_win_lose_button(sfml->win_lose->restart_button);
     free_win_lose_button(sfml->win_lose->main_menu_button);
     free_win_lose_button(sfml->win_lose->exit_button);

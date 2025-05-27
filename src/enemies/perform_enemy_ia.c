@@ -9,7 +9,7 @@
 
 enemy_ai_manager_t *init_enemy_pathfinding(void)
 {
-    enemy_ai_manager_t *ai_mgr = malloc(sizeof(enemy_ai_manager_t));
+    enemy_ai_manager_t *ai_mgr = salloc(sizeof(enemy_ai_manager_t));
 
     if (!ai_mgr)
         return NULL;
@@ -33,8 +33,9 @@ void update_pathfinding_frame(enemy_ai_manager_t *ai_mgr)
 
 void cleanup_enemy_pathfinding(enemy_ai_manager_t *ai_mgr)
 {
-    if (ai_mgr)
-        free(ai_mgr);
+    if (!ai_mgr)
+        return;
+    free(ai_mgr);
 }
 
 static int enemy_can_see_player(sfml_t *sfml, enemy_t *enemy)
