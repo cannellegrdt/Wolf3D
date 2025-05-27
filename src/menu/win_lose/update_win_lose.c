@@ -7,14 +7,6 @@
 
 #include "wolf3d.h"
 
-static void format_game_time(float game_time, char *time_str, size_t size)
-{
-    int minutes = (int)(game_time / 60);
-    int seconds = (int)(game_time) % 60;
-
-    snprintf(time_str, size, "%02d:%02d", minutes, seconds);
-}
-
 static void create_stats_string(sfml_t *sfml, const char *time_str,
     char *stats_str, size_t size)
 {
@@ -68,8 +60,10 @@ static void draw_statistics(sfml_t *sfml)
     char stats_str[256];
     sfText *stats_text;
     sfVector2u window_size;
+    int minutes = (int)(sfml->win_lose->game_time / 60);
+    int seconds = (int)(sfml->win_lose->game_time) % 60;
 
-    format_game_time(sfml->win_lose->game_time, time_str, sizeof(time_str));
+    snprintf(time_str, sizeof(time_str), "%02d:%02d", minutes, seconds);
     create_stats_string(sfml, time_str, stats_str, sizeof(stats_str));
     stats_text = create_configured_text(sfml, stats_str);
     window_size = sfRenderWindow_getSize(sfml->window);
@@ -118,19 +112,24 @@ static void draw_menu_phase(sfml_t *sfml)
         sfml->win_lose->exit_button->sprite, NULL);
 }
 
+static void handle_zero_case(sfml_t *sfml)
+{
+    update_flash_phase(sfml);
+    draw_game(sfml);
+    sfRectangleShape_setFillColor(sfml->win_lose->flash_overlay,
+        sfColor_fromRGBA(255, 0, 0, (int)(128 *
+        (sinf(sfml->win_lose->flash_timer * 15.0f) * 0.5f + 0.5f))));
+    sfRenderWindow_drawRectangleShape(sfml->window,
+        sfml->win_lose->flash_overlay, NULL);
+}
+
 void update_win_lose(sfml_t *sfml)
 {
     if (!sfml->win_lose)
         return;
     switch (sfml->win_lose->transition_phase) {
         case 0:
-            update_flash_phase(sfml);
-            draw_game(sfml);
-            sfRectangleShape_setFillColor(sfml->win_lose->flash_overlay,
-                sfColor_fromRGBA(255, 0, 0, (int)(128 *
-                (sinf(sfml->win_lose->flash_timer * 15.0f) * 0.5f + 0.5f))));
-            sfRenderWindow_drawRectangleShape(sfml->window,
-                sfml->win_lose->flash_overlay, NULL);
+            handle_zero_case(sfml);
             break;
         case 1:
             update_fade_phase(sfml);

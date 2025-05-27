@@ -409,6 +409,11 @@ typedef struct bullet_impact_s {
     int hit_found;
 } bullet_impact_t;
 
+typedef struct enemy_ai_manager_s {
+    enemy_ai_data_t ai_cache[NUM_ENEMIES];
+    int current_frame;
+} enemy_ai_manager_t;
+
 typedef struct game_s {
     cameras_t *cameras;
     hud_t *hud;
@@ -425,6 +430,7 @@ typedef struct game_s {
     particle_t **firesparks;
     particle_t **dusts;
     enemy_t **enemies;
+    enemy_ai_manager_t *ai_manager;
 } game_t;
 
 typedef struct config_s {
@@ -1057,9 +1063,11 @@ void draw_particles(sfml_t *sfml);
 
 /// ENEMIES ///
 void init_enemies(sfml_t *sfml);
-void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy, int enemy_id);
+void perform_enemy_ia(sfml_t *sfml, enemy_t *enemy, int enemy_id,
+    enemy_ai_manager_t *ai_mgr);
 int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y);
-void update_enemies(sfml_t *sfml);
+void update_enemies(sfml_t *sfml, enemy_ai_manager_t *ai_mgr);
+void cleanup_enemy_pathfinding(enemy_ai_manager_t *ai_mgr);
 void update_enemy_anims(enemy_t *enemy);
 void enemy_grunt(sfml_t *sfml, enemy_t *enemy);
 void hurt_enemy(sfml_t *sfml, enemy_t *enemy);
@@ -1075,8 +1083,8 @@ int is_point_visible(sfml_t *sfml, float x, float y);
 void handle_enemy_death(enemy_t *enemy);
 void update_visibility_frame(void);
 float calculate_enemy_distance(enemy_t *enemy, player_t *player);
-void init_enemy_pathfinding(void);
-void update_pathfinding_frame(void);
+enemy_ai_manager_t *init_enemy_pathfinding(void);
+void update_pathfinding_frame(enemy_ai_manager_t *ai_mgr);
 
 /// TOOLS ///
 int print_help(void);

@@ -7,12 +7,19 @@
 
 #include "wolf3d.h"
 
-void reset_game(sfml_t *sfml)
+static void frees_game(sfml_t *sfml)
 {
     free_cameras(sfml);
     free_player(sfml);
     free_enemies(sfml);
     free_hud(sfml);
+    if (sfml->game->ai_manager)
+        cleanup_enemy_pathfinding(sfml->game->ai_manager);
+}
+
+void reset_game(sfml_t *sfml)
+{
+    frees_game(sfml);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
     free(sfml->game->rays);
@@ -21,6 +28,7 @@ void reset_game(sfml_t *sfml)
     init_hud(sfml);
     init_cameras(sfml);
     init_enemies(sfml);
+    sfml->game->ai_manager = init_enemy_pathfinding();
     sfml->game->player->weapon =
         (sfml->game->weapons) ? sfml->game->weapons[PISTOL] : NULL;
     set_current_frame(sfml->game->player->weapon->sheet, 0);

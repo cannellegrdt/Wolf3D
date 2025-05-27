@@ -24,4 +24,5 @@ void init_game(sfml_t *sfml)
     sfml->game->rays = salloc(sizeof(ray_t) * NUM_RAYS);
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
+    sfml->game->ai_manager = init_enemy_pathfinding();
 }

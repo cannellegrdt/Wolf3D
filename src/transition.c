@@ -65,7 +65,7 @@ void init_transition(sfml_t *sfml)
 static void handle_start_transition(sfml_t *sfml)
 {
     sfRenderWindow_clear(sfml->window, sfBlack);
-    update_enemies(sfml);
+    update_enemies(sfml, sfml->game->ai_manager);
     draw_enemies(sfml);
     draw_game(sfml);
     save_screen_sprite(sfml, &sfml->transition->back,

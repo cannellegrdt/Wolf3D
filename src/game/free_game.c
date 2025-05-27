@@ -18,6 +18,10 @@ void free_game(sfml_t *sfml)
     free_textures(sfml);
     free_particles(sfml);
     free_sprites(sfml);
+    if (sfml->game->ai_manager) {
+        cleanup_enemy_pathfinding(sfml->game->ai_manager);
+        sfml->game->ai_manager = NULL;
+    }
     for (int i = 0; i < NUM_RAYS; i++)
         init_rays(&sfml->game->rays[i]);
     free(sfml->game->rays);

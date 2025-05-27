@@ -151,17 +151,17 @@ static void update_distant_enemies(sfml_t *sfml)
     }
 }
 
-void update_enemies(sfml_t *sfml)
+void update_enemies(sfml_t *sfml, enemy_ai_manager_t *ai_mgr)
 {
     static float last_update = 0.0f;
     enemy_distance_t enemies_by_distance[NUM_ENEMIES];
     int visible_count = 0;
 
-    update_pathfinding_frame();
+    update_pathfinding_frame(ai_mgr);
     last_update += sfml->clocks->deltaTime;
     if (last_update >= GAME_TIC) {
         for (int i = 0; i < NUM_ENEMIES; i++)
-            perform_enemy_ia(sfml, sfml->game->enemies[i], i);
+            perform_enemy_ia(sfml, sfml->game->enemies[i], i, ai_mgr);
     }
     visible_count = get_visible_enemies(sfml, enemies_by_distance);
     sort_enemies_by_distance(enemies_by_distance, visible_count);
