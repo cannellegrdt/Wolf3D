@@ -15,7 +15,7 @@ static float calculate_distance(float x1, float y1, float x2, float y2)
     return sqrt(dx * dx + dy * dy);
 }
 
-int check_enemy_collision(enemy_t *enemy, float player_x, float player_y,
+int check_enemy_collision(enemy_t *enemy, player_t *player,
     float new_x, float new_y)
 {
     float distance_current;
@@ -23,18 +23,19 @@ int check_enemy_collision(enemy_t *enemy, float player_x, float player_y,
 
     if (enemy->hp <= 0)
         return 0;
-    if (!(fabs(enemy->world_x - player_x) <= 100.0f &&
-        fabs(enemy->world_y - player_y) <= 100.0f))
+    if (!(fabs(enemy->world_x - player->x) <= 100.0f &&
+        fabs(enemy->world_y - player->y) <= 100.0f))
         return 0;
     distance_current = calculate_distance(enemy->world_x,
-        enemy->world_y, player_x, player_y);
+        enemy->world_y, player->x, player->y);
     distance_new = calculate_distance(enemy->world_x,
         enemy->world_y, new_x, new_y);
     if ((distance_current > 25.0f && distance_new > 25.0f) ||
         distance_new >= distance_current - 0.1f)
         return 0;
-    if (!((new_x - player_x) * (enemy->world_x - player_x) + (new_y - player_y)
-        * (enemy->world_y - player_y) > 0))
+    if (!((new_x - player->x) * (enemy->world_x - player->x) +
+    (new_y - player->y)
+        * (enemy->world_y - player->y) > 0))
         return 0;
     return (distance_new <= 20.0f);
 }
@@ -47,7 +48,7 @@ int will_collide_with_enemy(sfml_t *sfml, float new_x, float new_y)
         return 0;
     for (int i = 0; i < NUM_ENEMIES; i++) {
         if (check_enemy_collision(sfml->game->enemies[i],
-            player->x, player->y, new_x, new_y))
+            player, new_x, new_y))
             return 1;
     }
     return 0;

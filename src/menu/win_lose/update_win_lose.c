@@ -7,41 +7,75 @@
 
 #include "wolf3d.h"
 
+static void format_game_time(float game_time, char *time_str, size_t size)
+{
+    int minutes = (int)(game_time / 60);
+    int seconds = (int)(game_time) % 60;
+
+    snprintf(time_str, size, "%02d:%02d", minutes, seconds);
+}
+
+static void create_stats_string(sfml_t *sfml, const char *time_str,
+    char *stats_str, size_t size)
+{
+    snprintf(stats_str, size,
+        "Game Time: %s\nEnemies Killed: %d\nRemaining HP: %d%%",
+        time_str, sfml->win_lose->enemies_killed,
+        sfml->win_lose->remaining_hp);
+}
+
+static sfText *create_configured_text(sfml_t *sfml, const char *text_string)
+{
+    sfText *text = sfText_create();
+
+    sfText_setFont(text, sfml->fonts->doom_ui);
+    sfText_setCharacterSize(text, 32 * get_scale_factor(sfml));
+    sfText_setString(text, text_string);
+    sfText_setColor(text, sfColor_fromRGB(200, 200, 200));
+    return text;
+}
+
+static void center_text_horizontally(sfml_t *sfml, sfText *text,
+    float vertical_position)
+{
+    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
+    sfFloatRect text_bounds = sfText_getLocalBounds(text);
+
+    sfText_setPosition(text, (sfVector2f){
+        (window_size.x - text_bounds.width) / 2,
+        vertical_position
+    });
+}
+
+static void draw_text_with_shadow(sfml_t *sfml, sfText *text)
+{
+    sfText *shadow_text = sfText_copy(text);
+    sfVector2f original_pos = sfText_getPosition(text);
+
+    sfText_setColor(shadow_text, sfColor_fromRGB(0, 0, 0));
+    sfText_setPosition(shadow_text, (sfVector2f){
+        original_pos.x + 2,
+        original_pos.y + 2
+    });
+    sfRenderWindow_drawText(sfml->window, shadow_text, NULL);
+    sfRenderWindow_drawText(sfml->window, text, NULL);
+    sfText_destroy(shadow_text);
+}
+
 static void draw_statistics(sfml_t *sfml)
 {
     char time_str[32];
     char stats_str[256];
-    int minutes = (int)(sfml->win_lose->game_time / 60);
-    int seconds = (int)(sfml->win_lose->game_time) % 60;
-    
-    snprintf(time_str, sizeof(time_str), "%02d:%02d", minutes, seconds);
-    snprintf(stats_str, sizeof(stats_str), 
-        "Game Time: %s\nEnemies Killed: %d\nRemaining HP: %d%%",
-        time_str, sfml->win_lose->enemies_killed, sfml->win_lose->remaining_hp);
-    
-    sfText *stats_text = sfText_create();
-    sfText_setFont(stats_text, sfml->fonts->doom_ui);
-    sfText_setCharacterSize(stats_text, 32 * get_scale_factor(sfml));
-    sfText_setString(stats_text, stats_str);
-    sfText_setColor(stats_text, sfColor_fromRGB(200, 200, 200));
-    
-    sfVector2u window_size = sfRenderWindow_getSize(sfml->window);
-    sfFloatRect text_bounds = sfText_getLocalBounds(stats_text);
-    sfText_setPosition(stats_text, (sfVector2f){
-        (window_size.x - text_bounds.width) / 2,
-        window_size.y * 0.4f
-    });
+    sfText *stats_text;
+    sfVector2u window_size;
 
-    sfText *shadow_text = sfText_copy(stats_text);
-    sfText_setColor(shadow_text, sfColor_fromRGB(0, 0, 0));
-    sfText_setPosition(shadow_text, (sfVector2f){
-        sfText_getPosition(stats_text).x + 2,
-        sfText_getPosition(stats_text).y + 2
-    });
-    sfRenderWindow_drawText(sfml->window, shadow_text, NULL);
-    sfRenderWindow_drawText(sfml->window, stats_text, NULL);
+    format_game_time(sfml->win_lose->game_time, time_str, sizeof(time_str));
+    create_stats_string(sfml, time_str, stats_str, sizeof(stats_str));
+    stats_text = create_configured_text(sfml, stats_str);
+    window_size = sfRenderWindow_getSize(sfml->window);
+    center_text_horizontally(sfml, stats_text, window_size.y * 0.4f);
+    draw_text_with_shadow(sfml, stats_text);
     sfText_destroy(stats_text);
-    sfText_destroy(shadow_text);
 }
 
 static void update_flash_phase(sfml_t *sfml)
