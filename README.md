@@ -1,92 +1,253 @@
-# Wolf3d (DOOM)
+# Wolf3D
 
-## [PDF](https://intra.epitech.eu/module/2024/G-ING-210/LYN-2-1/acti-666283/project/file/G-ING-210_wolf3d.pdf)
-## [Github](https://github.com/EpitechPGEPromo2029/G-ING-210-LYN-2-1-wolf3d-evan.lafolie)
+> 3D first-person shooter using raycasting - EPITECH G-ING-210 Project
 
-## TO CODE
+---
 
-### MUST
+## Table of contents
+1. [Overview](#overview)
+2. [Compilation](#compilation)
+3. [Usage](#usage)
+4. [Controls](#controls)
+5. [Features](#features)
+    a) [Gameplay & Mechanics](#gameplay--mechanics)
+    b) [Weapons](#weapons)
+    c) [Enemies](#enemies)
+    d) [Environment](#environment)
+    e) [User Interface](#user-interface)
+6. [Map format](#map-format)
+7. [Save system](#save-system)
+8. [Project architecture](#project-architecture)
 
-General:
+---
 
-- [x] The window must be closed using events.
-- [x] The windows must have differents modes:
-- Window mode
-- Full - screen mode
-- [x] The game manages inputs from the mouse click and keyboard.
-- [x] The game contains animated sprites rendered thanks to sprite sheets.
-- [x] Animations in your program are frame rate independent.
-- [x] Animations and movements in your program are timed by clocks.
+## Overview
 
-Gameplay and mechanics:
+**Wolf3D** is a clone of the classic game *Wolfenstein 3D*, developed in C using the CSFML library. It implements a 3D first-person view inside a maze using the **raycasting** rendering technique.
 
-- [x] Basic movements (forward, backward, left and right).
-- [x] First-person perspective.
-- [x] Use of textures and sprites for objects.
-- [x] Light (flashlight).
-- [x] A basic weapon (knife or pistol): possibility to hit the walls without enemies, enemies are
-NOT a MUST feature.
-- [x] Backup system.
+The project features a complete gameplay loop: a main menu, procedurally generated levels, multiple enemy types with AI, several weapons, a flashlight, particle effects, a HUD, a mini-map, and a save system.
 
-Environment:
+Subject is in [G-ING-210_wolf3d.pdf](G-ING-210_wolf3d.pdf).
 
-- [x] Map display (floor, ceiling and walls).
-- [x] Collision system.
+---
 
-Sounds and Graphics:
+## Compilation
 
-- [x] At least one animation: Movement, shots, enemies, etc. . .
-- [x] Sound effects and music to enhance the gaming experience.
-- [x] Use particles for explosions, shots, etc. . .
+```sh
+# Compile the project
+make
 
-User interface:
+# Clean object files
+make clean
 
-- [x] Interface (HUD) displaying essential information such as health, ammunition, etc. . .
-- [x] The main menu must contain:
-    - [x] A " start the game " button
-    - [x] Setting buttons such as :
-        - [x] Volume options for sound and music.
-        - [x] Window resolution options.
-    - [x] A " leave the game " button
+# Remove everything (objects + binary)
+make fclean
 
-### SHOULD
+# Recompile from scratch
+make re
+```
 
-- [x] Weapons: Several weapons ranging from knife to missile launcher, through machine guns.
-- [x] Map or Mini-Map: Display of the level map to help navigation.
-- [x] Procedural labyrinthine levels: Procedural generation of levels with walls, doors, floor, ceiling.
-- [x] Various enemies: Different types of enemies with distinct behaviors.
-- [ ] Inventory: Interface to manage the collected items.
-- [ ] Localized damage system: Different damage values based on the enemies’ affected areas.
-- [ ] Health system: Player’s health indicator.
-- [x] Ammunition: Ammunition management for each weapon.
-- [ ] Doors and Secrets: Locked doors requiring keys, hidden walls with secrets.
-- [ ] Collectibles: Treasures, keys and other collectibles.
-- [ ] Environmental interactions: Firing on explosive barrels or triggering traps.
+---
 
-### COULD
+## Usage
 
-- [ ] Ladder management for different floors: Mechanical to move between different levels.
-- [ ] Advanced health system: Understand health effects such as bleeding or bandages.
-- [ ] Special weapons: Unique weapons with special effects.
-- [ ] Dynamic weather: Changing weather conditions affecting visibility and gameplay.
-- [ ] Difficulty levels: Different difficulty levels adjusting the game settings.
-- [ ] Score and Time: Scoring and timing system to measure player performance.
-- [ ] Destructible environment: Elements of the decor that can be destroyed or modified.
-- [ ] More complex shapes: Display and manage shapes other than squares.
-- [ ] Map editor.
+```sh
+./wolf3d [OPTIONS]
+```
 
-## Authorized functions
+The game opens in windowed mode by default. Resolution and window mode can be changed from the settings menu or via command-line options.
 
-### from the C library
+If an error occurs, the program exits with code `84`. On success, it exits with code `0`.
 
-- All functions
+### Options
 
-### from the CSFML library
+| Option | Description | Default |
+| --- | --- | --- |
+| `-h`, `--help` | Display the help message | — |
+| `-w`, `--width` | Set window width (range: 800–3840) | `1600` |
+| `-hg`, `--height` | Set window height (range: 600–2160) | `900` |
+| `-t`, `--title` | Set window title | `"Wolf3d"` |
+| `-f`, `--framerate` | Set target framerate | `60` |
+| `-l`, `--load` | Load game from a `.json` save file | — |
+| `-vm`, `--vol_music` | Set music volume (range: 0–100) | `50` |
+| `-vs`, `--vol_sfx` | Set SFX volume (range: 0–100) | `50` |
 
-- All functions
+---
 
-### from the math library
+## Controls
 
-- All functions
+### Movement
 
-### BONUS
+| Key | Action |
+| --- | --- |
+| `Z` / `W` / `↑` | Move forward |
+| `S` / `↓` | Move backward |
+| `Q` / `A` | Strafe left |
+| `D` | Strafe right |
+| `←` / `→` | Rotate camera |
+| `Shift` | Sprint |
+| `Mouse` | Look around / Move forward & backward |
+
+### Combat
+
+| Key | Action |
+| --- | --- |
+| `Left click` / `Ctrl` | Shoot / Attack |
+| `1` – `5` | Switch weapon (Fist / Pistol / Shotgun / Super Shotgun / Chaingun) |
+| `Scroll wheel` | Cycle weapons |
+
+### Interface
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Toggle mini-map |
+| `Scroll wheel` | Zoom mini-map (when active) |
+| `L` | Toggle flashlight |
+| `F` | Toggle fullscreen |
+| `R` | Reset map |
+| `Escape` | Pause / Back to menu |
+
+### Menu navigation
+
+| Key | Action |
+| --- | --- |
+| `↑` / `↓` | Navigate options |
+| `Enter` / `Space` | Select |
+| `Mouse` | Click to select |
+| `Escape` | Back / Cancel |
+
+### Gamepad (Xbox / PlayStation)
+
+Plug-and-play support — no configuration needed.
+
+| Input | Action |
+| --- | --- |
+| Left stick | Move / Strafe |
+| Right trigger | Shoot |
+| Left trigger | Sprint |
+| `LB` / `L1` | Previous weapon |
+| `RB` / `R1` | Next weapon |
+| Button 6 | Toggle mini-map |
+| Button 7 | Pause / Menu |
+
+---
+
+## Features
+
+### Gameplay & Mechanics
+
+- **First-person perspective** rendered via raycasting
+- **Basic movements**: forward, backward, left, right, mouse look
+- **Collision system**: prevents walking through walls
+- **Flashlight**: toggleable light source illuminating the environment
+- **Particle effects**: bullet impacts, explosions, muzzle flash
+- **Frame-rate independent** animations and movements (clock-based)
+- **Animated sprites** via sprite sheets (enemies, weapons, particles)
+
+### Weapons
+
+Five weapons are available, each with its own sprite, animations, sound effects, and ammunition count:
+
+| Weapon | Key |
+| --- | --- |
+| Fist | `1` |
+| Pistol | `2` |
+| Shotgun | `3` |
+| Super Shotgun | `4` |
+| Chaingun | `5` |
+
+### Enemies
+
+Three enemy types with distinct behaviors, line-of-sight detection, pathfinding, and animations (walk, shoot, hurt, death):
+
+| Enemy | Behavior |
+| --- | --- |
+| Soldier | Standard patrol and shoot |
+| Shotgun Guy | Shotgun burst at close range |
+| Imp | Fast, aggressive melee/ranged |
+
+### Environment
+
+- **Raycasting renderer**: textured walls, floor, and ceiling
+- **Procedurally generated levels**: each run generates a unique labyrinthine map
+- **Wall textures** with orientation-based shading
+- **Floor & ceiling** rendering
+
+### User Interface
+
+- **HUD**: displays health, ammo, current weapon, and Doomguy face reacting to damage
+- **Mini-map**: toggleable overlay showing the current map layout (zoom supported)
+- **Main menu**: Start game, Settings, Quit
+- **Settings menu**: volume controls (music & SFX), window resolution options
+- **Save/Load system**: named save slots accessible from the menu
+- **Win / Game Over screens**
+
+---
+
+## Map format
+
+Maps are loaded from files and can also be procedurally generated. The procedural generator builds labyrinthine levels with walls, floors, and ceilings, adjusting density and region layout each run.
+
+Custom maps can be placed in the `src/map/` directory. The engine reads the map, finds all passable regions, and places the player and enemies accordingly.
+
+---
+
+## Save system
+
+The game supports named save slots. From the main menu, players can:
+
+- Create a new save with a custom name
+- Load an existing save
+- Overwrite or delete saves
+
+Saves store the current map state, player position, health, ammo, and equipped weapon.
+
+---
+
+## Project architecture
+
+```
+.
+├── include/
+│   └── wolf3d.h                # Master header — all structs and prototypes
+├── src/
+│   ├── main.c
+│   ├── init.c / free.c / update.c / draw.c / events.c
+│   ├── config.c / controller.c / transition.c / mouse.c
+│   ├── cameras/                # Camera bob effect
+│   ├── raycasting/             # Ray casting, wall/floor/ceiling rendering, textures
+│   ├── player/                 # Player init, movement, update
+│   ├── enemies/                # Enemy AI, pathfinding, animations, line of sight
+│   ├── weapons/                # Weapon init, draw, update, switch, ammo
+│   ├── map/                    # Map loading, procedural generation, regions
+│   ├── mini_map/               # Mini-map render, toggle, zoom
+│   ├── hud/                    # HUD init, draw, update, Doomguy face
+│   ├── flashlight/             # Flashlight + muzzle flash
+│   ├── particles/              # Particle system (bullet impact, explosions)
+│   ├── sprites/                # Sprite sorting and rendering
+│   ├── game/                   # Game state init, reset, events
+│   ├── menu/
+│   │   ├── main/               # Main menu
+│   │   ├── options/            # Settings menu
+│   │   ├── saves/              # Save/load menu
+│   │   └── win_lose/           # Win/Game Over screens
+│   ├── music/                  # Music and SFX management
+│   ├── clock/                  # Clock and delta time utilities
+│   ├── tools/                  # Generic utility functions
+│   ├── backup/                 # Save file serialization
+│   ├── window/                 # Window creation and mode handling
+│   └── fonts/                  # Font loading
+├── assets/
+│   ├── images/
+│   │   ├── enemies/            # Sprite sheets: soldier, shotguy, imp
+│   │   ├── weapons/            # Sprite sheets: fist, pistol, shotgun, super shotgun, chaingun
+│   │   ├── hud/                # HUD elements
+│   │   ├── particles/          # Particle sprites
+│   │   ├── menu/               # Menu backgrounds and buttons
+│   │   ├── wall.png / floor.png / ceiling.png
+│   │   └── cursor.png / arrow.png
+│   ├── sounds/                 # Sound effects
+│   ├── music/                  # Background music tracks
+│   └── fonts/                  # Game fonts
+└── Makefile
+```
