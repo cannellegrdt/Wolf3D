@@ -24,6 +24,19 @@ endif
 
 all: $(NAME)
 
+OS := $(shell uname -s 2>/dev/null || echo Windows)
+
+install:
+ifeq ($(OS), Linux)
+	sudo apt-get update
+	sudo apt-get install -y libcsfml-dev
+else ifeq ($(OS), Darwin)
+	brew install csfml
+else
+	@echo "Windows detected: install MSYS2 (https://www.msys2.org) then run:"
+	@echo "  pacman -S mingw-w64-x86_64-csfml"
+endif
+
 $(NAME): $(OBJ)
 	$(CC) $(CFLAGS) $(OBJ) $(CSFML_FLAGS) -lm -o $(NAME)
 
@@ -48,4 +61,4 @@ cs: fclean
 	cat coding-style-reports.log
 	$(RM) coding-style-reports.log
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re install

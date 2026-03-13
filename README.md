@@ -6,18 +6,19 @@
 
 ## Table of contents
 1. [Overview](#overview)
-2. [Compilation](#compilation)
-3. [Usage](#usage)
-4. [Controls](#controls)
-5. [Features](#features)
+2. [Dependencies](#dependencies)
+3. [Compilation](#compilation)
+4. [Usage](#usage)
+5. [Controls](#controls)
+6. [Features](#features)
     a) [Gameplay & Mechanics](#gameplay--mechanics)
     b) [Weapons](#weapons)
     c) [Enemies](#enemies)
     d) [Environment](#environment)
     e) [User Interface](#user-interface)
-6. [Map format](#map-format)
-7. [Save system](#save-system)
-8. [Project architecture](#project-architecture)
+7. [Map format](#map-format)
+8. [Save system](#save-system)
+9. [Project architecture](#project-architecture)
 
 ---
 
@@ -28,6 +29,24 @@
 The project features a complete gameplay loop: a main menu, procedurally generated levels, multiple enemy types with AI, several weapons, a flashlight, particle effects, a HUD, a mini-map, and a save system.
 
 Subject is in [G-ING-210_wolf3d.pdf](G-ING-210_wolf3d.pdf).
+
+---
+
+## Dependencies
+
+The project requires the **CSFML** library. Use `make install` to install it automatically:
+
+```sh
+make install
+```
+
+| OS | Package manager | Package installed |
+| --- | --- | --- |
+| Linux (Debian/Ubuntu) | `apt-get` | `libcsfml-dev` |
+| macOS | `brew` | `csfml` |
+| Windows | MSYS2 `pacman` | `mingw-w64-x86_64-csfml` |
+
+> On Windows, [MSYS2](https://www.msys2.org) must be installed first. `make install` will display the command to run in the MSYS2 terminal.
 
 ---
 
